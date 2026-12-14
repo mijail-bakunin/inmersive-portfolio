@@ -1,0 +1,72 @@
+import { create } from 'zustand'
+import { catalog, site, type Locale, initialLocale } from '@/config/site'
+export type Status = 'loading' | 'ready' | 'static'
+type State = {
+  locale: Locale
+  light: boolean
+  scene: number
+  status: Status
+  reduced: boolean
+  menu: boolean
+  brief: boolean
+  project: number | null
+  hover: number | null
+  audio: boolean
+  volume: number
+  quality: number
+  manual: boolean
+  debug: boolean
+  still: boolean
+}
+export const useStudio = create<State>(() => ({
+  locale: initialLocale,
+  light: false,
+  scene: 0,
+  status: 'loading',
+  reduced: false,
+  menu: false,
+  brief: false,
+  project: null,
+  hover: null,
+  audio: false,
+  volume: site.volume,
+  quality: 1,
+  manual: false,
+  debug: false,
+  still: false,
+}))
+export const set = useStudio.setState,
+  get = useStudio.getState
+// Transient inputs never subscribe the React tree to the render loop.
+export const motion = {
+  pick: null as [number, number] | null,
+  sector: -1,
+  scroll: 0,
+  x: 0,
+  y: 0,
+  hold: false,
+  over: false,
+  inside: false,
+  artwork: false,
+  contactX: 0,
+  contactY: 0,
+  focus: 0,
+  expanded: -1,
+  label: null as number | null,
+  time: 0,
+  skipArrival: -1,
+  go: (index: number, fast = false) => {
+    void fast
+    void index
+  },
+  fps: 0,
+  draws: 0,
+  triangles: 0,
+  dpr: 1,
+  textures: 0,
+  geometries: 0,
+}
+
+export function useText() {
+  return useStudio((s) => catalog[s.locale])
+}

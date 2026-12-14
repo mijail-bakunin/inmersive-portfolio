@@ -1,0 +1,283 @@
+import { exit } from '@/scenes/Exit'
+import { machine } from '@/scenes/Machine'
+import { gallery } from '@/scenes/Gallery'
+import { human } from '@/scenes/Human'
+import * as T from 'three'
+import { easing } from 'maath'
+import { Kit, type V } from '@/geometry/kit'
+import { stoneNoise } from '@/geometry/noise'
+import { entrance } from '@/scenes/Entrance'
+import { quadVertex, postFragment } from '@/shaders/post'
+import { levels, options } from '@/config/quality'
+import { compose, transition, clamp, smooth } from './transition'
+import { get, motion, set } from './state'
+
+const lamps: V[] = [
+  [0.66, 2.6, -1.72],
+  [4, 1, 3],
+  [0, 3, 1],
+  [2.3, 3, 0],
+  [3.3, 3, -1],
+]
+const backgrounds = [0xbab9c2, 0x111114, 0x17151d, 0x1a181c, 0x131215]
+const stages = [entrance, human, gallery, machine, exit]
+
+export class Renderer {
+  kits: (Kit | undefined)[] = []
+  world = new T.Scene()
+  sky = new T.Color()
+  texture = stoneNoise()
+  reflection = new T.WebGLRenderTarget(1, 1)
+  frames: T.WebGLRenderTarget[]
+  quadCamera = new T.OrthographicCamera()
+  uniforms = {
+    first: { value: null as T.Texture | null },
+    second: { value: null as T.Texture | null },
+    px: { value: new T.Vector2() },
+    progress: { value: 0 },
+    energy: { value: 0 },
+    time: { value: 0 },
+    grain: { value: 0 },
+    curve: { value: 0 },
+    exposure: { value: 1 },
+    bloom: { value: 0 },
+    crt: { value: 0 },
+    cut: { value: 0 },
+    daylight: { value: 0 },
+    drive: { value: 0 },
+  }
+  quad = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.ShaderMaterial({
+      vertexShader: quadVertex,
+      fragmentShader: postFragment,
+      uniforms: this.uniforms,
+      depthTest: false,
+      depthWrite: false,
+    }),
+  )
+  ray = new T.Raycaster()
+  mouse = new T.Vector2()
+  hits: T.Intersection[] = []
+  pointer = { x: 0, y: 0 }
+  measureResources = new URLSearchParams(location.search).has('measure')
+  width = 0
+  height = 0
+  frameCount = 0
+  elapsed = 0
+  slow = 0
+  started = false
+  pose = [0, 0, 0, 0, 0, 0]
+  room = -1
+  arrival = 0
+  expanding = 0
+  constructor(a: T.WebGLRenderTarget, b: T.WebGLRenderTarget) {
+    this.frames = [a, b]
+    this.uniforms.first.value = a.texture
+    this.uniforms.second.value = b.texture
+    this.quad.frustumCulled = false
+    this.world.background = this.sky
+  }
+  prepare(i: number) {
+    if (!this.kits[i]) {
+      const k = new Kit(i, this.texture, this.reflection.texture, lamps[i])
+      stages[i](k)
+      this.kits[i] = k
+    }
+    return this.kits[i]!
+  }
+  render(gl: T.WebGLRenderer, camera: T.PerspectiveCamera, dt: number) {
+    const state = get(),
+      q = levels[state.quality]
+    const info = transition(motion.scroll, state.reduced)
+    const { index, active } = info
+    const isolate = active === 2 && state.project !== null
+    const blend = isolate ? Number(index === 1) : info.blend
+    const energy = isolate ? 0 : info.energy
+    const staticFrame = state.reduced || state.still
+    this.width = gl.domElement.width
+    this.height = gl.domElement.height
+    if (!this.width || !this.height) return
+    gl.info.autoReset = false
+    gl.info.reset()
+    const delta = Math.min(0.2, dt)
+    if (!staticFrame) motion.time += delta
+    easing.damp(this.pointer, 'x', staticFrame ? 0 : motion.x, 0.31, delta)
+    easing.damp(this.pointer, 'y', staticFrame ? 0 : motion.y, 0.31, delta)
+    if (active !== this.room) {
+      this.room = active
+      this.arrival = motion.time - (motion.skipArrival === active ? 10 : 0)
+    }
+    if (state.project !== null) motion.expanded = state.project
+    this.expanding = staticFrame
+      ? Number(state.project !== null)
+      : clamp(this.expanding + (state.project === null ? -delta / 0.65 : delta / 0.88))
+    motion.focus = smooth(this.expanding)
+    if (this.expanding === 0) motion.expanded = -1
+    const w = this.width,
+      h = this.height,
+      aspect = w / h
+    const mobile = 1 - T.MathUtils.smoothstep(aspect, 0.62, 1.45)
+    this.reflection.setSize(Math.ceil(w * q.reflection), Math.ceil(h * q.reflection))
+    for (let j = 0; j < 2; j++) {
+      if ((j === 1 && blend === 0) || (j === 0 && blend === 1)) continue
+      const i = index + j,
+        k = this.prepare(i),
+        frame = this.frames[j]
+      const offset = state.reduced ? 0 : motion.scroll - i
+      k.take = compose(
+        this.pose,
+        i,
+        offset,
+        mobile,
+        staticFrame || active !== i ? 100 : motion.time - this.arrival,
+      )
+      k.shared.phase.value = offset
+      k.shared.daylight.value = Number(state.light)
+      this.world.add(k.root)
+      k.active = active === i
+      k.quality = state.quality
+      k.resolution.set(w, h)
+      k.shared.time.value = motion.time
+      this.sky.setHex(state.light ? 0xe4e4e0 : backgrounds[i], T.LinearSRGBColorSpace)
+      frame.setSize(w, h)
+      const parallax = options.parallax * (1 - motion.focus)
+      const pose = this.pose
+      const x = pose[0] + this.pointer.x * 0.155 * parallax
+      const y = pose[1] + this.pointer.y * 0.105 * parallax
+      const z = pose[2]
+      const pitch = pose[3]
+      camera.position.set(x, y, z)
+      camera.aspect = aspect
+      camera.fov = pose[5] + energy * 3.4
+      camera.rotation.set(pitch, pose[4] - this.pointer.x * 0.011 * parallax, 0, 'YXZ')
+      camera.updateProjectionMatrix()
+      camera.updateMatrixWorld()
+      if (k.active && k.picks.length && state.project === null && !state.menu && !state.still) {
+        // A click may arrive between frames, particularly on touch screens.
+        const click = i === 2 ? motion.pick : null
+        if (click) this.mouse.set(...click)
+        else this.mouse.set(motion.x, motion.y)
+        this.ray.setFromCamera(this.mouse, camera)
+        let id: number | null = null
+        k.root.updateMatrixWorld()
+        for (const pick of k.picks) {
+          this.hits.length = 0
+          this.ray.intersectObject(pick.object, false, this.hits)
+          if (this.hits.length && (motion.inside || click)) {
+            id = pick.id
+            const local = pick.object.worldToLocal(this.hits[0].point)
+            k.shared.hit.value.copy(local)
+            motion.contactX = local.x
+            motion.contactY = local.y
+            break
+          }
+        }
+        if (click) {
+          motion.pick = null
+          if (id !== null) set({ project: id })
+        }
+        motion.over = id !== null
+        if (i === 2 && state.hover !== (motion.label ?? id)) set({ hover: motion.label ?? id })
+      }
+      const over =
+        k.active &&
+        !state.menu &&
+        state.project === null &&
+        motion.over &&
+        motion.inside &&
+        !staticFrame
+      k.shared.proximity.value = T.MathUtils.damp(
+        k.shared.proximity.value,
+        Number(over),
+        over ? 9 : 5,
+        delta,
+      )
+      if (k.active) {
+        const action = over ? (i === 2 ? 'open' : i === 1 ? 'hold' : 'probe') : ''
+        if (document.documentElement.dataset.action !== action)
+          document.documentElement.dataset.action = action
+        if (this.measureResources) gl.domElement.dataset.proximity = k.shared.proximity.value.toFixed(3)
+      }
+      k.ticks.forEach((fn) => fn(motion.time, delta, offset))
+      if (k.floor && !(i === 2 && motion.focus === 1)) {
+        k.floor.visible = false
+        camera.position.y = -y
+        camera.rotation.x = -pitch
+        gl.setRenderTarget(this.reflection)
+        gl.render(this.world, camera)
+        k.floor.visible = true
+        camera.position.y = y
+        camera.rotation.x = pitch
+      }
+      gl.setRenderTarget(frame)
+      gl.render(this.world, camera)
+      this.world.remove(k.root)
+    }
+    const u = this.uniforms
+    u.px.value.set(1 / w, 1 / h)
+    u.time.value = motion.time
+    u.daylight.value = Number(state.light)
+    u.progress.value = blend
+    u.energy.value = energy
+    u.grain.value = options.grain
+    u.curve.value = options.curve
+    u.exposure.value = options.exposure
+    u.bloom.value = q.bloom
+    u.cut.value = index
+    u.drive.value = state.reduced || isolate ? 0 : smooth(Math.abs(motion.scroll - active) / 0.38)
+    u.crt.value = state.reduced ? 0 : 0.3 + 0.62 * (index === 1 ? 1 - blend : index === 0 ? blend : 0)
+    gl.setRenderTarget(null)
+    gl.render(this.quad, this.quadCamera)
+    if (this.measureResources) {
+      const data = gl.domElement.dataset
+      data.offset = motion.scroll.toFixed(4)
+      data.take = this.kits[active]?.take.toFixed(3)
+      data.focus = motion.focus.toFixed(3)
+      data.expanded = String(motion.expanded)
+      data.dispersion = String(this.kits[1]?.dispersed ?? 0)
+      data.blend = blend.toFixed(3)
+      data.pose = this.pose.join(',')
+      gl.domElement.dataset.resources = gl.info.memory.geometries + '/' + gl.info.memory.textures
+    }
+    if (!this.started) {
+      this.started = true
+      set({ status: 'ready' })
+    }
+    // Generate only the next environment, and only once the current view has settled.
+    if (
+      energy < 0.01 &&
+      state.quality > 0 &&
+      active < 4 &&
+      !this.kits[active + 1] &&
+      this.frameCount > 8
+    )
+      this.prepare(active + 1)
+    if (!state.still) this.measure(gl, dt)
+  }
+  measure(gl: T.WebGLRenderer, dt: number) {
+    this.elapsed += dt
+    this.frameCount++
+    if (this.elapsed < 1.5) return
+    motion.fps = Math.round(this.frameCount / this.elapsed)
+    motion.draws = gl.info.render.calls
+    motion.triangles = gl.info.render.triangles
+    motion.textures = gl.info.memory.textures
+    motion.geometries = gl.info.memory.geometries
+    motion.dpr = gl.getPixelRatio()
+    this.elapsed = 0
+    this.frameCount = 0
+    this.slow = motion.fps < 32 ? this.slow + 1 : 0
+    if (this.slow >= 2 && get().quality > 0 && !get().manual) {
+      set({ quality: get().quality - 1 })
+      this.slow = 0
+    }
+  }
+  dispose() {
+    this.kits.forEach((k) => k?.dispose())
+    this.texture.dispose()
+    this.reflection.dispose()
+    this.quad.geometry.dispose()
+    this.quad.material.dispose()
+  }
+}

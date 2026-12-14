@@ -1,0 +1,42 @@
+# Arquitectura implementada
+
+## Entrada y navegación
+
+Next.js sirve la ruta raíz. `src/experience/Experience.tsx` separa los controles HTML de `World.tsx`, que crea un Canvas de React Three Fiber. Los cinco constructores de `src/scenes` reciben un Kit. Zustand comunica estados discretos mientras `motion` conserva los valores de alta frecuencia fuera de React.
+
+Lenis recibe el reloj de GSAP. ScrollTrigger mide la longitud desplazable y `useJourney.ts` la convierte en una posición entre 0 y 4. Los enteros corresponden a las composiciones principales. El movimiento corto deja el plano donde lo soltó el visitante. En el intervalo donde se ven dos espacios, `landing` completa la transición según el último sentido del gesto. Las flechas y el menú apuntan a enteros.
+
+El teclado usa un reloj de 480 ms con requestAnimationFrame. Cada pulsación parte de la posición actual y calcula la próxima parada desde el destino ya solicitado. Se omite la toma de llegada para esos saltos. Al cambiar el tamaño de la ventana se sincronizan las dimensiones de Lenis y ScrollTrigger y se conserva el progreso.
+
+## Cámara y composición
+
+- `src/experience/transition.ts` contiene `shots` y la función pura `compose`. Las seis coordenadas de cada pose son x, y, z, inclinación, giro horizontal y campo visual. Los ángulos de giro se expresan en radianes y el campo visual en grados. Cada toma declara la pose base y los desplazamientos de entrada, salida, llegada y móvil.
+- `Renderer.ts` calcula una pose por espacio visible. El parámetro de llegada dura de 1,65 a 2,45 segundos de animación y se atenúa fuera del centro. No desplaza el documento. Con movimiento reducido se dibuja directamente la pose estable.
+- Los dos destinos de render de Drei se reutilizan. Se dibuja un solo espacio salvo entre 0,285 y 0,715 de cada intervalo. El suelo utiliza una cámara reflejada y un destino de menor resolución. `src/shaders/post.ts` curva las dos vistas, modula la unión y realiza la conversión a luminancia, grano, viñeta y trama de barrido. El tiempo se congela en las vistas fijas.
+- `geometry/trace.ts` genera semillas una sola vez. Los shaders calculan las trayectorias y el barrido de malla sobre la esfera y el núcleo. La escultura utiliza su propia muestra de la superficie en `Human.ts` y `shaders/face.ts`. El portal lineal se construye en `Exit.ts`.
+
+## Geometría e interacción
+
+`src/geometry/anatomy.ts` construye el rostro y los mechones ondulados. El material de mármol, el alambre y las partículas de la escultura se animan con los mismos desplazamientos de superficie. El puntero modula el revelado local y una pulsación sostenida dispersa la figura. `Renderer.ts` comprueba la intersección del puntero con los volúmenes interactivos de la escena activa y suaviza la intensidad al entrar y salir. La interfaz distingue entre explorar, mantener pulsado y abrir una obra.
+
+`src/geometry/assembly.ts` distribuye dos filas de 16 brazos a lo largo de la cinta. Los componentes repetidos comparten geometría y material mediante InstancedMesh. La matriz de cada pieza varía con la fase de su brazo. La cámara recorre el eje longitudinal de la nave y desemboca en el reactor. La prueba de composición comprueba la progresión de profundidad tanto en escritorio como en móvil.
+
+## Idiomas, iluminación y audio
+
+`src/config/site.ts` contiene el catálogo y el idioma inicial. `src/experience/preferences.ts` valida los valores guardados, sincroniza lang y data-theme del documento y conserva las preferencias en memoria si el navegador bloquea localStorage. Las etiquetas y los metadatos se actualizan con el idioma. La iluminación y el procesado final usan el tema sin reemplazar el Canvas. Las instrucciones para sumar idiomas están en CONTENT_AND_CONFIG.md.
+
+`src/audio/score.ts` define la melodía, los acordes y el pulso en una cuadrícula de semicorcheas. La pieza dura 16 compases en 4/4 a 72 bpm. `music.ts` programa los eventos con el reloj del AudioContext. `ambience.ts` mezcla la partitura con el ambiente y controla el volumen de salida.
+
+## Galería y accesibilidad
+
+`Gallery.ts` organiza los paneles en el espacio. El raycaster toma las coordenadas del clic. Los títulos HTML proporcionan una vía equivalente para teclado y tacto. La selección comparte el mismo índice con el diálogo nativo de `ui/Projects.tsx`.
+
+`panelVertex` curva la malla subdividida y lleva sus vértices desde la proyección de cámara hasta los límites de la pantalla. La apertura dura 0,88 segundos de animación y la vuelta 0,65. El índice expandido se retiene durante el repliegue. El cambio de obra mezcla coordenadas de la nueva y la anterior sobre la misma superficie durante 0,58 segundos. Al abrir, Lenis detiene el recorrido. El diálogo permite navegación circular, gesto horizontal y Escape. Al cerrar se restaura el foco con preventScroll.
+
+Ante la pérdida o ausencia de WebGL2 se usa el recorrido HTML con 32 vistas WebP, ocho por combinación de tema y orientación, generadas por `scripts/posters.mjs`. El audio se inicia exclusivamente por acción explícita.
+
+## Presupuesto y mantenimiento
+
+Los niveles de `config/quality.ts` controlan DPR, reflejos, difusión de luces y recuentos de partículas. Auto reduce el nivel tras dos ventanas lentas consecutivas. Cada Kit conserva sus geometrías y materiales entre visitas y libera los recursos al desmontar. Los módulos de escena comparten ruido procedural y el destino de reflejos. Los clones repetidos de la fábrica usan instancing cuando corresponde.
+
+Un solo controlador escribe la pose de cámara. Evitá crear objetos Three, listeners o geometrías dentro del bucle de render. Si agregás un recurso, definí quién lo libera y repetí la prueba de diez vueltas. La lista exacta de dependencias está en package-lock.json. La tercera iteración mantiene el mismo conjunto de dependencias.
