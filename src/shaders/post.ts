@@ -5,6 +5,7 @@ export const postFragment = `
 uniform sampler2D first, second;
 uniform float progress,energy,time,grain,curve,exposure,bloom,crt,cut,drive,daylight,machine,human;
 uniform vec2 px;
+uniform vec4 humanBounds;
 uniform vec4 factorySparks[5];
 varying vec2 vUv;
 float random(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -62,7 +63,9 @@ void main(){
   vec3 base=mix(lum*silver*exposure,printTone,daylight);
   float rawHigh=max(raw.r,max(raw.g,raw.b));
   float rawLow=min(raw.r,min(raw.g,raw.b));
-  float chroma=smoothstep(.025,.13,rawHigh-rawLow)*human;
+  vec2 portraitCoord=abs((vUv-humanBounds.xy)/max(humanBounds.zw,vec2(.001)));
+  float portraitMask=1.-smoothstep(.92,1.14,max(portraitCoord.x,portraitCoord.y));
+  float chroma=smoothstep(.025,.13,rawHigh-rawLow)*human*portraitMask;
   vec3 rawGray=vec3(dot(raw,vec3(.333333)));
   base+=(raw-rawGray)*chroma*2.15;
   vec3 sparkColor=vec3(0.);

@@ -48,6 +48,7 @@ export class Renderer {
     cut: { value: 0 },
     daylight: { value: 0 },
     human: { value: 0 },
+    humanBounds: { value: new T.Vector4(0.5, 0.5, 0.3, 0.42) },
     drive: { value: 0 },
     machine: { value: 0 },
     factorySparks: { value: this.factorySparks },
@@ -65,6 +66,7 @@ export class Renderer {
   ray = new T.Raycaster()
   mouse = new T.Vector2()
   hits: T.Intersection[] = []
+  portraitCorners = [new T.Vector3(), new T.Vector3(), new T.Vector3(), new T.Vector3()]
   pointer = { x: 0, y: 0 }
   measureResources = new URLSearchParams(location.search).has('measure')
   width = 0
@@ -108,6 +110,7 @@ export class Renderer {
     gl.info.reset()
     const delta = Math.min(0.2, dt)
     if (!staticFrame) motion.time += delta
+    motion.facePulse = Math.max(0, motion.facePulse - delta * 2.6)
     easing.damp(this.pointer, 'x', staticFrame ? 0 : motion.x, 0.31, delta)
     easing.damp(this.pointer, 'y', staticFrame ? 0 : motion.y, 0.31, delta)
     if (active !== this.room) {
@@ -180,7 +183,7 @@ export class Renderer {
           )
         })
       }
-      if (k.active && k.picks.length && state.project === null && !state.still) {
+      if (k.active && k.picks.length && state.project === null && !state.menu && !state.still) {
         // A click may arrive between frames, particularly on touch screens.
         const click = i === 2 ? motion.pick : null
         if (click) this.mouse.set(...click)
@@ -200,6 +203,10 @@ export class Renderer {
             break
           }
         }
+        if (i === 1 && motion.faceClick) {
+          if (id === 0 && !state.reduced) motion.facePulse = 1
+          motion.faceClick = false
+        }
         if (click) {
           motion.pick = null
           if (id !== null) set({ project: id })
@@ -209,6 +216,7 @@ export class Renderer {
       }
       const over =
         k.active &&
+        !state.menu &&
         state.project === null &&
         motion.over &&
         motion.inside &&
@@ -226,6 +234,7 @@ export class Renderer {
         if (this.measureResources) gl.domElement.dataset.proximity = k.shared.proximity.value.toFixed(3)
       }
       k.ticks.forEach((fn) => fn(motion.time, delta, offset))
+      if (i === 1 && k.portraitHead) this.updatePortraitBounds(k, camera)
       if (k.floor && !(i === 2 && motion.focus === 1)) {
         k.floor.visible = false
         camera.position.y = -y
@@ -282,6 +291,34 @@ export class Renderer {
     )
       this.prepare(active + 1)
     if (!state.still) this.measure(gl, dt)
+  }
+  updatePortraitBounds(k: Kit, camera: T.PerspectiveCamera) {
+    const head = k.portraitHead
+    if (!head) return
+    k.root.updateMatrixWorld(true)
+    const halfWidth = k.portraitSize.x * 0.5
+    const halfHeight = k.portraitSize.y * 0.5
+    const points = this.portraitCorners
+    points[0]!.set(-halfWidth, -halfHeight, 0).applyMatrix4(head.matrixWorld).project(camera)
+    points[1]!.set(halfWidth, -halfHeight, 0).applyMatrix4(head.matrixWorld).project(camera)
+    points[2]!.set(halfWidth, halfHeight, 0).applyMatrix4(head.matrixWorld).project(camera)
+    points[3]!.set(-halfWidth, halfHeight, 0).applyMatrix4(head.matrixWorld).project(camera)
+    let minX = Infinity
+    let minY = Infinity
+    let maxX = -Infinity
+    let maxY = -Infinity
+    for (const point of points) {
+      minX = Math.min(minX, point.x)
+      minY = Math.min(minY, point.y)
+      maxX = Math.max(maxX, point.x)
+      maxY = Math.max(maxY, point.y)
+    }
+    this.uniforms.humanBounds.value.set(
+      0.5 + (minX + maxX) * 0.25,
+      0.5 + (minY + maxY) * 0.25,
+      Math.max((maxX - minX) * 0.275, 0.012),
+      Math.max((maxY - minY) * 0.275, 0.012),
+    )
   }
   measure(gl: T.WebGLRenderer, dt: number) {
     this.elapsed += dt

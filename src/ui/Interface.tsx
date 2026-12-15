@@ -2,7 +2,8 @@ import Preferences from './Preferences'
 import Sound from './Sound'
 import Contact from './Contact'
 import Projects from './Projects'
-import { motion, useStudio, useText } from '@/experience/state'
+import { useEffect, useRef } from 'react'
+import { motion, set, useStudio, useText } from '@/experience/state'
 import { number, site } from '@/config/site'
 
 export function Arrow({ angle = 0 }: { angle?: number }) {
@@ -21,10 +22,42 @@ export function Arrow({ angle = 0 }: { angle?: number }) {
     </svg>
   )
 }
+function SceneMenu() {
+  const t = useText()
+  const { menu, scene } = useStudio()
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = ref.current
+    if (!dialog) return
+    if (menu && !dialog.open) dialog.showModal()
+    else if (!menu && dialog.open) dialog.close()
+  }, [menu])
+  return (
+    <dialog ref={ref} className="scene-menu" aria-label={t.sceneMenu} onCancel={() => set({ menu: false })}>
+      <button type="button" className="close micro" aria-label={t.close} onClick={() => set({ menu: false })}>
+        <span aria-hidden>×</span>
+      </button>
+      <nav aria-label={t.jump}>
+        {t.scenes.map(({ name }, i) => (
+          <button
+            type="button"
+            key={name}
+            aria-current={scene === i ? 'step' : undefined}
+            onClick={() => motion.go(i)}
+          >
+            <small className="micro">{number(i)}</small>
+            {name}
+            <Arrow angle={-45} />
+          </button>
+        ))}
+      </nav>
+    </dialog>
+  )
+}
 export default function Interface() {
   const t = useText(),
     { scenes, areas } = t
-  const { scene, status } = useStudio()
+  const { scene, status, menu } = useStudio()
   const current = scenes[scene]
   return (
     <div className="ui">
@@ -46,6 +79,16 @@ export default function Interface() {
         <div className="tools">
           <Preferences />
           <Sound />
+          <button
+            type="button"
+            className="menu"
+            aria-label={t.sceneMenu}
+            aria-haspopup="dialog"
+            aria-expanded={menu}
+            onClick={() => set({ menu: true })}
+          >
+            <span aria-hidden />
+          </button>
         </div>
       </header>
       <article key={scene} className={'copy s' + scene}>
@@ -105,6 +148,7 @@ export default function Interface() {
       </nav>
       <div className="progress" />
       <div className="pointer" />
+      <SceneMenu />
       {status === 'loading' && (
         <div className="loading micro" role="status">
           {site.name}™<i />

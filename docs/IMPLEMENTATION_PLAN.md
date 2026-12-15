@@ -23,8 +23,8 @@ El prototipo de cinco escenas, Canvas persistente, interfaz HTML, navegación di
 | Línea de montaje con 32 brazos y una toma que atraviesa la nave | Entrar y salir con scroll lento. Comprobar la continuidad del eje de la cinta y la llegada al reactor. |
 | Cursor, partículas y malla en los cinco espacios | Acercar y alejar el puntero. Probar táctil y movimiento reducido. |
 | Flechas rápidas y cambios de dirección | Encadenar dos pulsaciones y luego invertir el desplazamiento. Comprobar la posición después de girar la pantalla. |
-| Inglés, español y temas claro y oscuro | Recargar y navegar desde la barra lateral, la galería y el contacto. Comprobar las alternativas en `/?static`. |
-| Partitura de sintetizadores | Activar y pausar desde el icono de barras; el volumen no se ajusta en la interfaz. |
+| Inglés, español y temas claro y oscuro | Recargar y navegar desde el menú, la barra lateral, la galería y el contacto. Comprobar las alternativas en `/?static`. |
+| Partitura de sintetizadores | Activar y pausar desde el icono de barras; el selector de volumen aparece mientras el audio está activo. |
 | Pruebas, documentación y respaldo | Comparar con `docs/captures/v3` y comprobar las 32 vistas en `public/stills`. |
 
 ## Siguiente trabajo útil

@@ -56,9 +56,13 @@ function samplePortrait(image: CanvasImageSource, count: number, random: () => n
 
 export function human(k: Kit) {
   const head = k.group([2.57, 3.82, 1])
+  k.portraitHead = head
+  k.portraitSize.set(portraitWidth * 1.08, portraitHeight * 1.08)
   const params = {
     cursor: { value: new T.Vector2(0.5, 0.5) },
+    flow: { value: new T.Vector2() },
     pressure: { value: 0 },
+    pulse: { value: 0 },
     amount: { value: 0 },
   }
   const portraitGeometry = k.geometry(
@@ -143,7 +147,6 @@ export function human(k: Kit) {
   k.picks.push({ object: proxy, id: 0 })
   const inspection = { yaw: 0, pitch: 0, roll: 0 }
   k.glow([2.6, 3.9, -1.7], 12, 12, 0.37, [0.41, 0.32, 0.54])
-  k.glow([0.91, 2.03, 0], 4.8, 1.7, 0.22)
   const vault = k.shader(
     common +
       `
@@ -166,8 +169,11 @@ export function human(k: Kit) {
 
   const yaw =
     process.env.NODE_ENV === 'development' ? new URLSearchParams(location.search).get('yaw') : null
+  let lastCursorX = 0.5
+  let lastCursorY = 0.5
+  let cursorReady = false
   k.ticks.push((time, dt, offset) => {
-    const active = k.active
+    const active = k.active && !get().menu
     const target = active && motion.hold ? 1 : 0.26 * T.MathUtils.smoothstep(Math.abs(offset), 0.11, 0.38)
     params.amount.value = T.MathUtils.damp(
       params.amount.value,
@@ -183,12 +189,23 @@ export function human(k: Kit) {
       6,
       dt,
     )
-    if (active && motion.over) {
-      params.cursor.value.set(
-        motion.contactX / portraitWidth + 0.5,
-        motion.contactY / portraitHeight + 0.5,
-      )
+    if (active && motion.over && motion.inside) {
+      const cursorX = motion.contactX / portraitWidth + 0.5
+      const cursorY = motion.contactY / portraitHeight + 0.5
+      params.cursor.value.set(cursorX, cursorY)
+      if (cursorReady && dt > 0)
+        params.flow.value
+          .set((cursorX - lastCursorX) / dt, (cursorY - lastCursorY) / dt)
+          .clampLength(0, 2.8)
+      else params.flow.value.set(0, 0)
+      lastCursorX = cursorX
+      lastCursorY = cursorY
+      cursorReady = true
+    } else {
+      params.flow.value.multiplyScalar(Math.exp(-dt * 2.7))
+      cursorReady = false
     }
+    params.pulse.value = T.MathUtils.damp(params.pulse.value, motion.facePulse, 12, dt)
     const inspecting = active && motion.over && motion.inside && !get().reduced
     const localX = T.MathUtils.clamp(motion.contactX / (portraitWidth * 0.5), -1, 1)
     const localY = T.MathUtils.clamp(motion.contactY / (portraitHeight * 0.5), -1, 1)

@@ -3,7 +3,7 @@ import { useStudio, set, useText } from '@/experience/state'
 import { Ambience } from '@/audio/ambience'
 export default function Sound() {
   const t = useText()
-  const audio = useStudio((s) => s.audio)
+  const { audio, volume } = useStudio()
   const sound = useRef<Ambience | null>(null)
   const [unavailable, fail] = useState(false)
   useEffect(
@@ -24,6 +24,7 @@ export default function Sound() {
     }
   }
   return (
+    <div className="audio">
     <button
       type="button"
       className="sound"
@@ -38,5 +39,17 @@ export default function Sound() {
         ))}
       </span>
     </button>
+      {audio && (
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step=".01"
+          value={volume}
+          aria-label={t.volume}
+          onChange={(e) => set({ volume: e.currentTarget.valueAsNumber })}
+        />
+      )}
+    </div>
   )
 }

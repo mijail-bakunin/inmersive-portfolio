@@ -33,12 +33,12 @@ Todos los textos editables del sitio están en `src/config/site.ts`, incluidos t
 ## Recorrido
 
 - Usá la rueda, el gesto vertical, la barra lateral, las flechas, Page Up/Down, Inicio y Fin. Los saltos de teclado duran 480 ms.
-- En The Human Element, el puntero separa partículas y activa glitches de color en una zona localizada. El rostro gira con el cursor. Mantené presionado el rostro o el botón «+» para dispersar la imagen completa; al soltar, se recompone.
+- En The Human Element, el puntero arrastra partículas en un campo fluido, con un parche pequeño de wireframe y glitches localizados. Un clic da un impulso breve. El rostro gira con el cursor. Mantené presionado el botón «+» para dispersar la imagen completa; al soltar, se recompone.
 - En Selected Works elegí un panel. La ficha abre a pantalla completa. Usá sus flechas, las teclas izquierda/derecha o un deslizamiento para cambiar de proyecto; el icono «×» o Escape cierra y devuelve el foco.
 - En The Machine recorré la cinta entre dos filas de 16 brazos articulados hasta el reactor original. En escritorio, pasar por las áreas modifica la fase de los brazos y del núcleo.
 - En The Exit, Start a project permite redactar y copiar un texto. El borrador se conserva mientras la sección permanece montada. No se envían formularios. Al configurar el correo aparece la opción de abrir el cliente de correo.
-- El icono de barras activa o pausa la música; el volumen se gestiona automáticamente. El audio se atenúa si la pestaña pierde visibilidad.
-- La barra lateral es la única navegación visual por escenas. La calidad se adapta automáticamente y el sistema respeta `prefers-reduced-motion`.
+- El icono de barras activa o pausa la música. Al activarla aparece el selector de volumen; el audio se atenúa si la pestaña pierde visibilidad.
+- El menú de la cabecera y la barra lateral permiten recorrer las escenas. La calidad se adapta automáticamente y el sistema respeta `prefers-reduced-motion`.
 
 ## Personalización
 

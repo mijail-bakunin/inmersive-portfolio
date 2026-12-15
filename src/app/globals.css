@@ -128,6 +128,47 @@ header {
   height: 40px;
   text-shadow: 0 1px 7px #000;
 }
+.audio {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.audio input {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  z-index: 2;
+  width: clamp(96px, 9vw, 142px);
+  height: 20px;
+  margin: 0;
+  accent-color: var(--fire);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.menu {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+}
+.menu span {
+  position: relative;
+  width: 24px;
+  height: 12px;
+  border-block: 1px solid currentColor;
+  transition: border-color 0.2s;
+}
+.menu span::after {
+  position: absolute;
+  top: 5px;
+  right: 0;
+  width: 16px;
+  border-top: 1px solid currentColor;
+  content: '';
+  transition: width 0.2s;
+}
+.menu:hover span::after {
+  width: 24px;
+}
 .bars {
   gap: 3px;
 }
@@ -282,6 +323,26 @@ dialog::backdrop {
 dialog small {
   color: var(--fire);
 }
+dialog.scene-menu {
+  width: min(760px, 90vw);
+  max-height: min(82svh, 700px);
+  overflow: auto;
+}
+dialog.scene-menu nav button {
+  width: 100%;
+  gap: 2vw;
+  justify-content: start;
+  font: 500 clamp(20px, 4vw, 46px)/1.1 var(--head);
+  letter-spacing: -0.05em;
+  border-bottom: 1px solid #ffffff30;
+  padding: 2.2vh 0;
+}
+dialog.scene-menu nav svg {
+  margin-left: auto;
+}
+dialog.scene-menu nav [aria-current] {
+  color: var(--fire);
+}
 @media (pointer: coarse) {
   .pointer {
     display: none;
@@ -309,6 +370,13 @@ dialog small {
   }
   .tools {
     gap: 5vw;
+  }
+  .menu {
+    width: 28px;
+    min-width: 28px;
+  }
+  .menu span {
+    width: 22px;
   }
   .bars {
     gap: 2px;
@@ -1075,6 +1143,10 @@ dialog small {
   }
   .tools .sound {
     min-width: 29px;
+  }
+  .audio input {
+    right: -20px;
+    width: 90px;
   }
 }
 @media (max-width: 370px) {
