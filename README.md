@@ -22,9 +22,9 @@ La instalación inicial obtiene los paquetes de npm. Las fuentes se distribuyen 
 
 ## Tercera iteración
 
-La entrada, el busto, la galería, la fábrica y el portal comparten una cámara. El modo oscuro conserva la imagen de plata sobre carbón y el naranja de la interfaz. El nuevo modo claro trabaja el entorno en marfil, plata y grafito. La cabecera ofrece idioma, tema y sonido. El botón con el sol abre el modo claro y la luna devuelve el modo oscuro.
+La entrada, el retrato, la galería, la fábrica y el portal comparten una cámara. The Human Element usa la imagen de referencia que aportaste, con profundidad 2.5D y descomposición localizada en partículas y glitch CRT al pasar el puntero. El modo oscuro conserva la imagen de plata sobre carbón y el naranja de la interfaz. El modo claro trabaja el entorno en marfil, plata y grafito. La cabecera ofrece idioma, tema y un icono de audio.
 
-Una visita nueva abre en inglés y en modo oscuro. El idioma y el tema quedan guardados en el navegador cuando hay almacenamiento disponible. El sonido requiere activación explícita en cada visita.
+Una visita nueva abre en inglés y en modo oscuro. El idioma y el tema quedan guardados en el navegador cuando hay almacenamiento disponible. El sonido opcional se inicia con el icono de barras y requiere una acción explícita en cada visita.
 
 ## Traducciones
 
@@ -32,19 +32,20 @@ Todos los textos editables del sitio están en `src/config/site.ts`, incluidos t
 
 ## Recorrido
 
-- Usá la rueda, el gesto vertical, las flechas arriba y abajo, Page Up, Page Down, Inicio y Fin. Los saltos de teclado tienen una duración nominal de 480 ms y admiten pulsaciones consecutivas. Los números del lateral y Menu permiten ir a cualquier escena.
-- En The Human Element, pasá el puntero por el mármol para descubrir la malla y las partículas. Acercá el puntero y mantené presionado el rostro o Hold to disperse. Con el foco en el botón también funcionan Espacio y Enter. Soltá para reconstruirlo.
-- En Selected Works elegí un panel o su título. La malla se despliega en una ficha a pantalla completa. Usá las flechas del detalle, las teclas izquierda y derecha o un deslizamiento horizontal para cambiar de proyecto. Gallery o Escape restauran el punto y el foco de origen.
+- Usá la rueda, el gesto vertical, la barra lateral, las flechas, Page Up/Down, Inicio y Fin. Los saltos de teclado duran 480 ms.
+- En The Human Element, el puntero separa partículas y activa glitches de color en una zona localizada. El rostro gira con el cursor. Mantené presionado el rostro o el botón «+» para dispersar la imagen completa; al soltar, se recompone.
+- En Selected Works elegí un panel. La ficha abre a pantalla completa. Usá sus flechas, las teclas izquierda/derecha o un deslizamiento para cambiar de proyecto; el icono «×» o Escape cierra y devuelve el foco.
 - En The Machine recorré la cinta entre dos filas de 16 brazos articulados hasta el reactor original. En escritorio, pasar por las áreas modifica la fase de los brazos y del núcleo.
 - En The Exit, Start a project permite redactar y copiar un texto. El borrador se conserva mientras la sección permanece montada. No se envían formularios. Al configurar el correo aparece la opción de abrir el cliente de correo.
-- Sound off inicia la música de sintetizadores y el ambiente espacial. En móvil se usa el botón con barras. Aparece un control de volumen. El audio se atenúa si la pestaña pierde visibilidad.
-- Menu contiene Auto, Low, Medium y High, además del control independiente Reduce motion. La preferencia de movimiento del sistema se respeta al abrir la página.
+- El icono de barras activa o pausa la música; el volumen se gestiona automáticamente. El audio se atenúa si la pestaña pierde visibilidad.
+- La barra lateral es la única navegación visual por escenas. La calidad se adapta automáticamente y el sistema respeta `prefers-reduced-motion`.
 
 ## Personalización
 
 | Archivo | Cambios |
 | --- | --- |
 | src/config/site.ts | Nombre, textos, proyectos, capacidades y contacto |
+| public/images/luminous-echoe-medium-shot.webp | Retrato de referencia suministrado por el usuario; textura de The Human Element |
 | src/config/quality.ts | Límites de DPR, densidades de polvo y dispersión, resolución del reflejo, curva, exposición y grano |
 | src/app/globals.css | Variables CSS de interfaz, tipografía, tamaños y composición responsive |
 | src/experience/transition.ts | Puntos principales, recorrido de cámara y tramos de transición |
@@ -68,7 +69,7 @@ Reemplazá los campos de contacto REPLACE_WITH_ por un correo y enlaces HTTPS. L
 - Lenis recibe el reloj de GSAP. ScrollTrigger mide el documento y entrega el progreso. Zustand comparte estados discretos. Las posiciones de alta frecuencia circulan por referencias sin provocar renderizados React por cada frame.
 - Renderer actualiza una cámara principal y reutiliza los dos destinos de renderizado de Drei. Fuera del cruce solo se dibuja una escena. Durante el cruce se dibujan los dos espacios vecinos. Un shader transforma las coordenadas de pantalla para curvar ambos planos, refractar el borde y procesar la luminancia. El mismo cálculo admite ambos sentidos del scroll. En movimiento reducido se salta al encuadre estable.
 - Las escenas se construyen bajo demanda. La siguiente geometría se prepara por adelantado en calidades media y alta. Las visitadas permanecen en caché, sin animarse ni dibujarse fuera de plano. El cierre libera buffers, shaders, texturas y listeners. Se comparte una textura de ruido sembrado y se reutilizan materiales y primitivas dentro de cada Kit.
-- La geometría facial procede de perfiles interpolados, relieves anatómicos y superficies adicionales para ojos, orejas, pelo y cuello. La nube muestrea las posiciones originales y se desplaza en GPU. El retorno no depende de integrar una simulación física.
+- The Human Element renderiza el retrato local como textura en una malla subdividida con profundidad derivada de luminancia. La retícula y los glitches se aplican en GLSL; la nube de partículas se muestrea de la silueta de la propia imagen y se desplaza en GPU. El retorno no depende de integrar una simulación física.
 - Las reflexiones se obtienen al invertir la cámara respecto del piso, ocultar el piso y dibujar a menor resolución. Los materiales emplean iluminación calculada en GLSL. Las sombras de contacto y la niebla son aproximaciones artísticas.
 - Se eligió un compositor GLSL propio para mantener juntos los dos puntos de vista del recorrido. Los paquetes de postprocessing quedan disponibles para experimentar con otras pasadas, fuera del bucle actual. Para presionar y desplazar se usan Pointer Events nativos. Leva se carga solo en desarrollo.
 

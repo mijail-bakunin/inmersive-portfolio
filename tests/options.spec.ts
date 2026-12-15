@@ -26,8 +26,8 @@ test('header switches locale and theme independently, persists them and translat
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await expect(page.locator('.language select')).toHaveValue('es')
   await expect(page).toHaveTitle(/Estudio creativo/)
-  await page.getByRole('button', { name: 'Menú', exact: true }).click()
-  await page.locator('dialog nav button').nth(2).click()
+  await page.locator('.rail button').nth(2).click()
+  await expect(page.locator('main')).toHaveAttribute('data-scene', '2')
   await page.getByRole('button', { name: /Inteligencia artificial/ }).click()
   await expect(page.getByRole('dialog')).toHaveAccessibleName('Detalles del proyecto')
   await page.getByLabel('Proyecto siguiente').click()
@@ -179,7 +179,7 @@ test('light Spanish views and header fit phone and landscape layouts', async ({ 
       const outside = await page.evaluate(() =>
         [
           ...document.querySelectorAll(
-            'header,.brand,.language,.theme,.sound,.menu,.copy,.projects,.scroll,.rail,.chapter',
+            'header,.brand,.language,.theme,.sound,.copy,.projects,.rail',
           ),
         ]
           .filter((el) => {

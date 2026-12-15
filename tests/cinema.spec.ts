@@ -163,16 +163,14 @@ test('mobile details leave control space below every caption and support horizon
   expect(axe.violations.map((v) => v.id)).toEqual([])
 })
 
-test('switching to reduced motion disables travel and cuts directly to full artwork', async ({
+test('system reduced motion disables travel and cuts directly to full artwork', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 640, height: 440 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?measure')
   await rendered(page)
   await seek(page, 1.48)
-  await page.locator('button.menu').click()
-  await page.getByRole('checkbox', { name: 'Reduce motion' }).check()
-  await page.keyboard.press('Escape')
   await expect(canvas(page)).toHaveAttribute('data-take', '0.000')
   await expect(canvas(page)).toHaveAttribute('data-blend', '0.000')
   await expect(page.locator('article')).toHaveCSS('opacity', '1')

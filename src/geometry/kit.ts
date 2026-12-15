@@ -11,6 +11,7 @@ export class Kit {
   picks: Pick[] = []
   geometries = new Map<string, T.BufferGeometry>()
   materials = new Map<string, T.Material>()
+  textures = new Set<T.Texture>()
   floor?: T.Mesh
   resolution = new T.Vector2()
   quality = 1
@@ -39,6 +40,10 @@ export class Kit {
   material(key: string, create: () => T.Material) {
     if (!this.materials.has(key)) this.materials.set(key, create())
     return this.materials.get(key)!
+  }
+  trackTexture(texture: T.Texture) {
+    this.textures.add(texture)
+    return texture
   }
   shader(fragmentShader: string, extra: Record<string, T.IUniform> = {}, vertexShader = worldVertex) {
     return new T.ShaderMaterial({
@@ -183,6 +188,7 @@ export class Kit {
       if (o instanceof T.InstancedMesh) o.dispose()
     })
     resources.forEach((r) => r.dispose())
+    this.textures.forEach((texture) => texture.dispose())
     this.root.clear()
   }
 }

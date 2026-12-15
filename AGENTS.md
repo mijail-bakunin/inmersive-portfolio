@@ -2,13 +2,13 @@
 
 ## Estado de partida
 
-La aplicación está implementada. El usuario pidió conservar la base y enriquecerla en iteraciones. Mantené los cinco espacios originales, la identidad Strata, la interfaz y la navegación. El pedido más reciente fija un acabado analógico casi monocromático, partículas y wireframe vinculados a la geometría, movimiento combinado de scroll y tomas automáticas breves, y obras que se abren a pantalla completa. Leé primero `docs/CODEX_FIRST_TASK.md`.
+La aplicación está implementada. El usuario pidió conservar la base y enriquecerla en iteraciones. Mantené los cinco espacios originales y la identidad Strata. En The Human Element, al pasar el puntero solo se separa una zona localizada del retrato; sus partículas y glitches combinan cian, violeta, rojo, azul y verde. La interfaz evita menús duplicados y texto de estado redundante, sin perder el acceso al audio, la galería ni los diálogos. Conservá también la iteración anterior de materiales finos y chispas sutiles naranja/rojo en The Machine. Leé primero `docs/CODEX_FIRST_TASK.md`.
 
 ## Decisiones vigentes de la tercera versión
 
 - Arranque en inglés y modo oscuro. Mantener español, el selector de idiomas dinámico y los dos modos. Cada idioma se registra exclusivamente en `src/config/site.ts`. Centralizar también textos de ayuda, accesibilidad, mensajes y metadatos.
 - Mantener la paleta original para el modo oscuro. En el claro, conservar el mármol, el metal y la atmósfera en plata, marfil y grafito, con controles oscuros. Ambos modos disponen de sus propias vistas sin WebGL.
-- El busto representa a una diosa griega original, de mármol, con el pelo ondulado. Preservar el revelado de malla y partículas al pasar el puntero en los cinco espacios, el gesto sostenido para dispersar y la alternativa táctil.
+- The Human Element usa la imagen de referencia aportada por el usuario como textura real del rostro; no volver a la anatomía facial procedural. El hover desarma localmente la imagen en partículas y activa franjas cromáticas tipo CRT; el wireframe aparece solo dentro de esa zona. El gesto sostenido sigue descomponiendo y reconstruyendo toda la imagen.
 - La cámara de la fábrica atraviesa dos filas de brazos articulados instanciados y llega al reactor. Preservar la profundidad de ese recorrido.
 - Los saltos de teclado duran 480 ms y admiten cambios de dirección. El scroll mantiene el ritmo cinematográfico. Respetar las teclas nativas de selectores, campos de entrada y diálogos.
 - La música se activa con un gesto explícito. La partitura y los sintetizadores Web Audio son originales, con un pulso industrial bajo el ambiente.
@@ -34,11 +34,12 @@ La aplicación está implementada. El usuario pidió conservar la base y enrique
 - Materiales: hormigón oscuro rugoso, piedra negra, metal cepillado, vidrio ahumado, superficies mate y emisiones controladas.
 - Conservar el contraste escultórico, el grano y la trama de barrido. El shader final transforma la luz interna en luminancia. Concentrar la distorsión en el borde entre escenas.
 - Sonido ambiental opcional, siempre activado por decisión explícita del usuario.
+- Mantener la navegación de escenas en el lateral, sin duplicarla en un diálogo de menú. Los controles esenciales conservan sus nombres accesibles aunque su texto visible se reduzca a iconos.
 - Marca y nombre del estudio provisionales y centralizados en configuración.
 
 ## Las cinco escenas
 1. **The Entrance:** arquitectura brutalista monumental, columnas, muros, plataformas, bloques suspendidos, suelo oscuro y reflejos; avance de cámara y partículas ambientales.
-2. **The Human Element:** rostro humano de piedra reconocible, con malla/wireframe y partículas. Debe deformarse, dispersarse y reconstruirse. No sustituirlo por una esfera, una máscara abstracta ni una cabeza genérica sin rasgos anatómicos convincentes.
+2. **The Human Element:** retrato escultórico refinado basado en la imagen aportada por el usuario. La imagen es la fuente visual del rostro; la profundidad 2.5D, el wireframe, los glitches y las partículas se procesan en la aplicación. Debe girar, dispersarse y reconstruirse sin dejar rectángulos de fondo visibles.
 3. **Selected Works:** galería espacial con paneles flotantes, vidrio ahumado y proyectos seleccionables. Los proyectos de muestra deben estar identificados como demostraciones/conceptos; nunca inventar clientes ni resultados.
 4. **The Machine:** fábrica industrial surrealista con mecanismo central, brazos robóticos, cintas, engranajes, pistones, tuberías y cinco áreas: Engineering, Experience, Intelligence, Automation y Research.
 5. **The Exit:** corredor oscuro y portal de luz blanca, suelo reflectante, partículas discretas y llamadas a la acción de contacto.
@@ -54,7 +55,7 @@ La aplicación está implementada. El usuario pidió conservar la base y enrique
 - No sumar librerías por moda. Justificar cada dependencia.
 
 ## Recursos visuales
-La experiencia debe construirse programáticamente: geometrías, materiales, shaders, partículas, luces, texturas procedurales y animaciones. No descargar ni incorporar modelos 3D, fotografías, videos, escenas prefabricadas o fondos de stock.
+El entorno, las escenas y sus efectos se construyen programáticamente. La única excepción es el retrato proporcionado por el usuario en `public/images/luminous-echoe-medium-shot.webp`, usado como fuente visual de The Human Element. No descargar ni incorporar otros modelos 3D, fotografías, videos, escenas prefabricadas o fondos de stock.
 La tipografía y los iconos de interfaz sí pueden utilizar recursos de librerías apropiadas. Mantener una estrategia de licencias y atribución clara.
 
 ## Calidad de implementación

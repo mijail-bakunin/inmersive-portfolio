@@ -1,70 +1,149 @@
 import * as T from 'three'
 import { Kit } from '@/geometry/kit'
-import { bust } from '@/geometry/anatomy'
-import { get, motion } from '@/experience/state'
-import { common } from '@/shaders/environment'
-import { faceVertex, faceFragment, dustFragment } from '@/shaders/face'
+import { get, motion, set } from '@/experience/state'
+import { site } from '@/config/site'
 import { levels } from '@/config/quality'
 import { rng } from '@/lib/math'
+import { common } from '@/shaders/environment'
+import {
+  portraitDustFragment,
+  portraitDustVertex,
+  portraitFragment,
+  portraitVertex,
+} from '@/shaders/portrait'
+
+const portraitWidth = 3.02
+const portraitHeight = 4.53
+
+function samplePortrait(image: CanvasImageSource, count: number, random: () => number) {
+  const width = 600
+  const height = 900
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext('2d', { willReadFrequently: true })
+  if (!context) throw new Error('Could not create a canvas to sample portrait particles')
+  context.drawImage(image, 0, 0, width, height)
+  const pixels = context.getImageData(0, 0, width, height).data
+  const subject: number[] = []
+  for (let i = 0; i < width * height; i++) {
+    const brightness = (pixels[i * 4] + pixels[i * 4 + 1] + pixels[i * 4 + 2]) / 3
+    if (brightness > 24) subject.push(i)
+  }
+  if (subject.length === 0) throw new Error('Portrait image contains no visible subject pixels')
+
+  const positions = new Float32Array(count * 3)
+  const imageUv = new Float32Array(count * 2)
+  const seed = new Float32Array(count * 3)
+  for (let i = 0; i < count; i++) {
+    const pixel = subject[Math.floor(random() * subject.length)] ?? subject[0]!
+    const x = pixel % width
+    const y = Math.floor(pixel / width)
+    const u = (x + random()) / width
+    const v = 1 - (y + random()) / height
+    const brightness = (pixels[pixel * 4]! + pixels[pixel * 4 + 1]! + pixels[pixel * 4 + 2]!) / (3 * 255)
+    positions[i * 3] = (u - 0.5) * portraitWidth
+    positions[i * 3 + 1] = (v - 0.5) * portraitHeight
+    positions[i * 3 + 2] = (brightness - 0.08) * 0.18
+    imageUv[i * 2] = u
+    imageUv[i * 2 + 1] = v
+    seed[i * 3] = random()
+    seed[i * 3 + 1] = random()
+    seed[i * 3 + 2] = random()
+  }
+  return { positions, imageUv, seed }
+}
 
 export function human(k: Kit) {
   const head = k.group([2.57, 3.82, 1])
-  const parts = bust(innerWidth < 720)
-  const params = { cursor: { value: new T.Vector2() }, pressure: { value: 0 }, amount: { value: 0 } }
-  const materials = [0, 1, 2, 3].map((i) => {
-    const mat = k.shader(faceFragment, { ...params, part: { value: i } }, faceVertex)
-    mat.side = T.DoubleSide
-    return mat
-  })
-  parts.forEach((g, i) => {
-    const part = i < 2 || i >= 14 ? 0 : [5, 11].includes(i) ? 2 : [6, 12].includes(i) ? 3 : 1
-    head.add(new T.Mesh(g, materials[part]))
-  })
+  const params = {
+    cursor: { value: new T.Vector2(0.5, 0.5) },
+    pressure: { value: 0 },
+    amount: { value: 0 },
+  }
+  const portraitGeometry = k.geometry(
+    'portrait-image',
+    () => new T.PlaneGeometry(portraitWidth, portraitHeight, 144, 216),
+  )
+  const particleGeometry = new T.BufferGeometry()
+  const count = levels[2].points
+  particleGeometry.setAttribute('position', new T.BufferAttribute(new Float32Array(count * 3), 3))
+  particleGeometry.setAttribute('imageUv', new T.BufferAttribute(new Float32Array(count * 2), 2))
+  particleGeometry.setAttribute('seed', new T.BufferAttribute(new Float32Array(count * 3), 3))
+  particleGeometry.setDrawRange(0, 0)
+  let particlesReady = false
+  let portraitMaterial: T.ShaderMaterial | null = null
+
+  const portrait = k.trackTexture(
+    new T.TextureLoader().load(
+      site.portrait,
+      (texture) => {
+        if (!(texture.image instanceof HTMLImageElement)) {
+          console.error('The portrait asset did not decode to an image')
+          set({ status: 'static' })
+          return
+        }
+        try {
+          const random = rng(537)
+          const samples = samplePortrait(texture.image, count, random)
+          particleGeometry.setAttribute('position', new T.BufferAttribute(samples.positions, 3))
+          particleGeometry.setAttribute('imageUv', new T.BufferAttribute(samples.imageUv, 2))
+          particleGeometry.setAttribute('seed', new T.BufferAttribute(samples.seed, 3))
+          particleGeometry.setDrawRange(0, count)
+          particlesReady = true
+          if (portraitMaterial) portraitMaterial.visible = true
+        } catch (error) {
+          console.error('Could not prepare portrait particles', error)
+          set({ status: 'static' })
+        }
+      },
+      undefined,
+      (error) => {
+        console.error('Could not load the portrait asset', error)
+        set({ status: 'static' })
+      },
+    ),
+  )
+  portrait.colorSpace = T.SRGBColorSpace
+  portrait.minFilter = T.LinearMipmapLinearFilter
+  portrait.magFilter = T.LinearFilter
+  portrait.generateMipmaps = true
+
+  portraitMaterial = k.shader(
+    portraitFragment,
+    { ...params, portrait: { value: portrait } },
+    portraitVertex,
+  )
+  portraitMaterial.side = T.DoubleSide
+  portraitMaterial.transparent = true
+  portraitMaterial.depthWrite = false
+  portraitMaterial.visible = false
+  const image = new T.Mesh(portraitGeometry, portraitMaterial)
+  image.frustumCulled = false
+  image.renderOrder = 1
+  head.add(image)
+
+  const dust = k.shader(portraitDustFragment, { ...params, portrait: { value: portrait } }, portraitDustVertex)
+  dust.transparent = true
+  dust.depthWrite = false
+  dust.blending = T.AdditiveBlending
+  const particles = new T.Points(particleGeometry, dust)
+  particles.frustumCulled = false
+  particles.renderOrder = 2
+  head.add(particles)
+
   const proxy = k.mesh(
-    new T.SphereGeometry(1, 32, 24).scale(1.12, 1.84, 1.2).translate(0, 0.19, 0),
+    new T.SphereGeometry(1, 32, 24).scale(1.26, 1.92, 0.35),
     k.flat(),
-    [0, 0, 0],
+    [0, 0.03, 0],
     [1, 1, 1],
     head,
   )
   proxy.visible = false
   k.picks.push({ object: proxy, id: 0 })
-  const n = levels[2].points,
-    r = rng(537)
-  const geo = new T.BufferGeometry()
-  for (const key of ['position', 'normal', 'seed'])
-    geo.setAttribute(key, new T.BufferAttribute(new Float32Array(n * 3), 3))
-  // Each particle starts on the original mesh, independent of frame rate or play direction.
-  for (let i = 0; i < n; i++) {
-    const sample = r(),
-      g =
-        parts[
-          sample < 0.63
-            ? 0
-            : sample < 0.8
-              ? 15
-              : sample < 0.85
-                ? 14
-                : sample < 0.96
-                  ? 1
-                  : 2 + Math.floor(r() * 12)
-        ]
-    const j = Math.floor(r() * g.attributes.position.count)
-    for (const key of ['position', 'normal'])
-      (geo.attributes[key] as T.BufferAttribute).copyAt(i, g.attributes[key] as T.BufferAttribute, j)
-    geo.attributes.seed.setXYZ(i, r(), r(), r())
-  }
-  const dust = k.shader(dustFragment, params, faceVertex)
-  dust.defines = { DUST: 1 }
-  dust.transparent = true
-  dust.depthWrite = false
-  dust.blending = T.AdditiveBlending
-  const particles = new T.Points(geo, dust)
-  particles.frustumCulled = false
-  head.add(particles)
+  const inspection = { yaw: 0, pitch: 0, roll: 0 }
   k.glow([2.6, 3.9, -1.7], 12, 12, 0.37, [0.41, 0.32, 0.54])
   k.glow([0.91, 2.03, 0], 4.8, 1.7, 0.22)
-  // A curved drafting grid behind the sculpture emerges on the travelling shots.
   const vault = k.shader(
     common +
       `
@@ -84,31 +163,48 @@ export function human(k: Kit) {
   vault.blending = T.AdditiveBlending
   k.plane([0, 4, -5], 52, 30, vault)
   k.dust(89)
+
   const yaw =
     process.env.NODE_ENV === 'development' ? new URLSearchParams(location.search).get('yaw') : null
   k.ticks.push((time, dt, offset) => {
-    const active = k.active && !get().menu
-    const target =
-      active && motion.hold ? 1 : 0.26 * T.MathUtils.smoothstep(Math.abs(offset), 0.11, 0.38)
-    const amount = params.amount
-    amount.value = T.MathUtils.damp(amount.value, target, get().reduced ? 18 : target ? 1.75 : 3.7, dt)
-    k.dispersed = amount.value
-    if (amount.value < 0.002) amount.value = 0
+    const active = k.active
+    const target = active && motion.hold ? 1 : 0.26 * T.MathUtils.smoothstep(Math.abs(offset), 0.11, 0.38)
+    params.amount.value = T.MathUtils.damp(
+      params.amount.value,
+      target,
+      get().reduced ? 18 : target ? 1.75 : 3.7,
+      dt,
+    )
+    k.dispersed = params.amount.value
+    if (params.amount.value < 0.002) params.amount.value = 0
     params.pressure.value = T.MathUtils.damp(
       params.pressure.value,
       active && motion.over && motion.inside && !get().reduced ? 1 : 0,
       6,
       dt,
     )
-    if (active && motion.over) params.cursor.value.set(motion.contactX, motion.contactY)
-    particles.visible = true
+    if (active && motion.over) {
+      params.cursor.value.set(
+        motion.contactX / portraitWidth + 0.5,
+        motion.contactY / portraitHeight + 0.5,
+      )
+    }
+    const inspecting = active && motion.over && motion.inside && !get().reduced
+    const localX = T.MathUtils.clamp(motion.contactX / (portraitWidth * 0.5), -1, 1)
+    const localY = T.MathUtils.clamp(motion.contactY / (portraitHeight * 0.5), -1, 1)
+    inspection.yaw = T.MathUtils.damp(inspection.yaw, inspecting ? localX * 0.5 : 0, 3.6, dt)
+    inspection.pitch = T.MathUtils.damp(inspection.pitch, inspecting ? -localY * 0.3 : 0, 3.6, dt)
+    inspection.roll = T.MathUtils.damp(inspection.roll, inspecting ? -localX * 0.055 : 0, 3.6, dt)
     dust.blending = get().light ? T.NormalBlending : T.AdditiveBlending
-    geo.setDrawRange(0, levels[k.quality].points)
+    particleGeometry.setDrawRange(0, particlesReady ? levels[k.quality].points : 0)
     const narrow = 1 - T.MathUtils.smoothstep(innerWidth / innerHeight, 0.52, 1.39)
     head.scale.setScalar(1.36 - 0.355 * narrow)
     head.position.y = 3.71 + 0.435 * narrow
-    head.rotation.y = yaw ? Number(yaw) : -0.48 + 0.255 * narrow + offset * 2.24 - k.take * 0.68
-    head.rotation.z = -0.065 + 0.05 * offset
-    head.rotation.x = 0.059 + 0.056 * Math.sin(offset * 6) - k.take * 0.091
+    head.rotation.y =
+      (yaw ? Number(yaw) : -0.48 + 0.255 * narrow + offset * 2.24 - k.take * 0.68) +
+      inspection.yaw
+    head.rotation.z = -0.065 + 0.05 * offset + inspection.roll
+    head.rotation.x = 0.059 + 0.056 * Math.sin(offset * 6) - k.take * 0.091 + inspection.pitch
+    void time
   })
 }

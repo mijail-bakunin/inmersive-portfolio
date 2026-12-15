@@ -1,5 +1,6 @@
 import { exit } from '@/scenes/Exit'
 import { machine } from '@/scenes/Machine'
+import { assemblyLayout } from '@/geometry/assembly'
 import { gallery } from '@/scenes/Gallery'
 import { human } from '@/scenes/Human'
 import * as T from 'three'
@@ -24,6 +25,8 @@ const stages = [entrance, human, gallery, machine, exit]
 
 export class Renderer {
   kits: (Kit | undefined)[] = []
+  factorySparks = assemblyLayout.sparkStations.map(() => new T.Vector4())
+  sparkAnchor = new T.Vector3()
   world = new T.Scene()
   sky = new T.Color()
   texture = stoneNoise()
@@ -44,7 +47,10 @@ export class Renderer {
     crt: { value: 0 },
     cut: { value: 0 },
     daylight: { value: 0 },
+    human: { value: 0 },
     drive: { value: 0 },
+    machine: { value: 0 },
+    factorySparks: { value: this.factorySparks },
   }
   quad = new T.Mesh(
     new T.PlaneGeometry(2, 2),
@@ -153,7 +159,28 @@ export class Renderer {
       camera.rotation.set(pitch, pose[4] - this.pointer.x * 0.011 * parallax, 0, 'YXZ')
       camera.updateProjectionMatrix()
       camera.updateMatrixWorld()
-      if (k.active && k.picks.length && state.project === null && !state.menu && !state.still) {
+      if (i === 3) {
+        assemblyLayout.sparkStations.forEach((station, emitter) => {
+          const side = emitter % 2 ? -1 : 1
+          this.sparkAnchor
+            .set(
+              assemblyLayout.center + side * 0.72,
+              1.12,
+              5 + station * assemblyLayout.pitch,
+            )
+            .project(camera)
+          const visible =
+            Number(this.sparkAnchor.z > -1 && this.sparkAnchor.z < 1) *
+            Number(Math.abs(this.sparkAnchor.x) < 1 && Math.abs(this.sparkAnchor.y) < 1)
+          this.factorySparks[emitter].set(
+            (this.sparkAnchor.x + 1) * 0.5,
+            (this.sparkAnchor.y + 1) * 0.5,
+            visible,
+            emitter * 0.187,
+          )
+        })
+      }
+      if (k.active && k.picks.length && state.project === null && !state.still) {
         // A click may arrive between frames, particularly on touch screens.
         const click = i === 2 ? motion.pick : null
         if (click) this.mouse.set(...click)
@@ -182,7 +209,6 @@ export class Renderer {
       }
       const over =
         k.active &&
-        !state.menu &&
         state.project === null &&
         motion.over &&
         motion.inside &&
@@ -218,6 +244,8 @@ export class Renderer {
     u.px.value.set(1 / w, 1 / h)
     u.time.value = motion.time
     u.daylight.value = Number(state.light)
+    u.human.value = Number(active === 1 && motion.inside && motion.over && !state.reduced && !isolate)
+    u.machine.value = isolate ? 0 : index === 3 ? 1 - blend : index === 2 ? blend : 0
     u.progress.value = blend
     u.energy.value = energy
     u.grain.value = options.grain

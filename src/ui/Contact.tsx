@@ -31,11 +31,6 @@ export default function Contact() {
   }
   return (
     <>
-      <p className="closing">
-        {t.closing[0]}
-        <br />
-        {t.closing[1]}
-      </p>
       <button className="start micro" onClick={() => set({ brief: true })}>
         {t.contact} <Arrow angle={-45} />
       </button>
@@ -57,8 +52,8 @@ export default function Contact() {
         data-scroll-inner
         onCancel={() => set({ brief: false })}
       >
-        <button className="close micro" onClick={() => set({ brief: false })}>
-          {t.close} <span>×</span>
+        <button className="close" aria-label={t.close} onClick={() => set({ brief: false })}>
+          <span aria-hidden>×</span>
         </button>
         <h2>{t.contact}</h2>
         <label htmlFor="idea">{t.idea}</label>
@@ -72,7 +67,6 @@ export default function Contact() {
           }}
           placeholder={t.placeholder}
         />
-        {!email && <p>{t.draft}</p>}
         <div className="pair">
           <button className="start micro" disabled={!draft.trim()} onClick={copy}>
             {t.copy}

@@ -32,11 +32,12 @@ Para repetir una parte se puede usar `npm run test:e2e -- tests/cinema.spec.ts`.
 - [ ] Recorrer la nave hacia delante y hacia atrás, observando las articulaciones, la cinta y la distancia hasta el núcleo.
 - [ ] Pulsar dos veces la flecha abajo y luego arriba. Verificar que los campos y selectores con foco sigan respondiendo al teclado.
 - [ ] Alternar idioma y tema. Revisar el título de la pestaña, los textos y la posición actual. Recargar para comprobar persistencia. Repetir en /?static.
-- [ ] Mantener pulsado el busto y soltarlo. Revisar los ojos, la continuidad de la retícula y la reconstrucción de la silueta.
-- [ ] Abrir cada obra desde un panel y desde su título. Recorrer los extremos de la lista. Cerrar con Escape y con Gallery. Comprobar el origen del foco y la posición de scroll.
+- [ ] Pasar el puntero por rostro y pelo. Comprobar que solo la zona cercana pierde fragmentos, que el wireframe queda localizado y que aparecen partículas y bandas CRT en los cinco colores. Alejar el puntero y verificar la reconstrucción; usar el botón «+» para dispersar toda la imagen.
+- [ ] Abrir cada obra desde su panel. Recorrer los extremos de la lista. Cerrar con «×» y con Escape. Comprobar el origen del foco y la posición de scroll.
 - [ ] Probar los mismos pasos en orientación vertical y apaisada. Verificar que los botones no oculten el arte ni el texto.
-- [ ] Cambiar entre Auto, Low, Medium y High. Confirmar que se mantiene la composición y que la aplicación conserva un único Canvas en modo WebGL.
-- [ ] Activar Reduce motion desde el sistema y desde Menu. Comprobar que se detienen las tomas y las transiciones prolongadas.
-- [ ] Probar el sintetizador tras el primer gesto, modificar el volumen y volver a primer plano. Confirmar que no arranque antes de la acción.
+- [ ] Activar `prefers-reduced-motion` desde el sistema. Comprobar que se detienen las tomas y que las transiciones pasan directamente al encuadre estable.
+- [ ] Confirmar que la calidad se ajusta automáticamente y que la aplicación conserva un único Canvas en modo WebGL.
+- [ ] Revisar que el retrato local responda sin errores de shader, que el recorte no deje un plano rectangular y que la reconstrucción conserve la silueta.
+- [ ] Activar y pausar el sintetizador con el icono de barras. Confirmar que no arranque antes de la acción y que el volumen inicial sea automático.
 - [ ] Comprobar el borrador de contacto y que los canales sin configurar permanezcan ocultos.
 - [ ] Revisar el mismo flujo con lector de pantalla y hardware móvil real. Registrar los resultados en VALIDATION.md.

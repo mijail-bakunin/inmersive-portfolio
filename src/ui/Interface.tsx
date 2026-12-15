@@ -2,8 +2,7 @@ import Preferences from './Preferences'
 import Sound from './Sound'
 import Contact from './Contact'
 import Projects from './Projects'
-import { useEffect, useRef } from 'react'
-import { motion, set, useStudio, useText } from '@/experience/state'
+import { motion, useStudio, useText } from '@/experience/state'
 import { number, site } from '@/config/site'
 
 export function Arrow({ angle = 0 }: { angle?: number }) {
@@ -20,42 +19,6 @@ export function Arrow({ angle = 0 }: { angle?: number }) {
     >
       <path d="M3 12H21M14 5L21 12L14 19" />
     </svg>
-  )
-}
-function Menu() {
-  const t = useText(),
-    { scenes } = t
-  const { menu, scene, manual, quality, reduced } = useStudio()
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    if (menu) ref.current?.showModal()
-    else ref.current?.close()
-  }, [menu])
-  return (
-    <dialog ref={ref} aria-label={t.sceneMenu} onCancel={() => set({ menu: false })}>
-      <button className="close micro" onClick={() => set({ menu: false })}>
-        {t.close} <span>×</span>
-      </button>
-      <nav aria-label={t.jump}>
-        {scenes.map(({ name }, i) => (
-          <button
-            key={name}
-            aria-current={scene === i ? 'step' : undefined}
-            onClick={() => motion.go(i)}
-          >
-            <small className="micro">{number(i)}</small>
-            {name}
-            <Arrow angle={-45} />
-          </button>
-        ))}
-      </nav>
-
-      {process.env.NEXT_PUBLIC_SOURCE_ZIP === 'enabled' && (
-        <a className="source micro" download href="/immersive-portfolio.zip">
-          {t.download} <Arrow angle={90} />
-        </a>
-      )}
-    </dialog>
   )
 }
 export default function Interface() {
@@ -83,19 +46,9 @@ export default function Interface() {
         <div className="tools">
           <Preferences />
           <Sound />
-          <button className="menu micro" onClick={() => set({ menu: true })}>
-            {t.menu}
-            <span aria-hidden />
-          </button>
         </div>
       </header>
       <article key={scene} className={'copy s' + scene}>
-        {scene === 0 && (
-          <div className="eyebrow micro">
-            <i />
-            {t.descriptor}
-          </div>
-        )}
         <h1>
           {current.lines.map((l, i) => (
             <span key={l}>
@@ -120,7 +73,9 @@ export default function Interface() {
         )}
         {scene === 1 && status === 'ready' && (
           <button
-            className="micro interact"
+            type="button"
+            className="interact"
+            aria-label={t.disperse}
             onPointerDown={() => (motion.hold = true)}
             onKeyDown={(e) => {
               if (e.key === ' ' || e.key === 'Enter') motion.hold = true
@@ -128,8 +83,7 @@ export default function Interface() {
             onKeyUp={() => (motion.hold = false)}
             onBlur={() => (motion.hold = false)}
           >
-            <span className="circle">+</span>
-            {t.disperse}
+            <span className="circle" aria-hidden>+</span>
           </button>
         )}
         {scene === 4 && <Contact />}
@@ -149,23 +103,8 @@ export default function Interface() {
           </button>
         ))}
       </nav>
-      <footer>
-        <button className="scroll micro" onClick={() => motion.go(scene === 4 ? 0 : scene + 1)}>
-          <span className="circle">
-            <Arrow angle={scene === 4 ? -90 : 90} />
-          </span>
-          {scene === 4 ? t.top : t.explore}
-        </button>
-        <div className="chapter micro" aria-live="polite">
-          <b>{number(scene)}</b>
-          <span>/ {number(scenes.length - 1)}</span>
-          <i />
-          {current.name}
-        </div>
-      </footer>
       <div className="progress" />
       <div className="pointer" />
-      <Menu />
       {status === 'loading' && (
         <div className="loading micro" role="status">
           {site.name}™<i />

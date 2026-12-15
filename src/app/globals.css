@@ -84,8 +84,7 @@ button {
     linear-gradient(90deg, #06070991, transparent 57%),
     linear-gradient(180deg, #05050574, transparent 21%, transparent 72%, #040507a6);
 }
-header,
-footer {
+header {
   display: flex;
   position: absolute;
   left: var(--edge);
@@ -95,9 +94,6 @@ footer {
 }
 header {
   top: clamp(25px, 5vh, 64px);
-}
-footer {
-  bottom: clamp(26px, 5.6vh, 68px);
 }
 .brand {
   font: 700 32px/0.95 var(--head);
@@ -120,17 +116,13 @@ footer {
 }
 .tools,
 .sound,
-.menu,
 .bars,
-.scroll,
-.circle,
-.chapter,
-.eyebrow {
+.circle {
   display: flex;
   align-items: center;
 }
 .tools {
-  gap: clamp(30px, 4vw, 70px);
+  gap: clamp(18px, 2.4vw, 38px);
 }
 .tools button {
   height: 40px;
@@ -138,7 +130,6 @@ footer {
 }
 .bars {
   gap: 3px;
-  margin-right: 12px;
 }
 .bars i {
   width: 2px;
@@ -153,30 +144,12 @@ footer {
 .bars i:nth-child(3n) {
   animation-delay: -0.16s;
 }
-.menu {
-  gap: 14px;
-}
-.menu span {
-  width: 30px;
-  height: 9px;
-  border-block: 1.6px solid;
-}
 .copy {
   position: absolute;
   left: calc(var(--edge) + 1.6vw);
   top: 51%;
   transform: perspective(1050px) translateY(calc(-50% + var(--travel))) rotateX(var(--turn, 0deg));
   opacity: var(--opacity);
-}
-.eyebrow {
-  gap: 14px;
-  margin: 0 0 2.45vw 0.28vw;
-  letter-spacing: 0.115em;
-}
-.eyebrow i {
-  width: 32px;
-  height: 2px;
-  background-color: var(--fire);
 }
 h1 {
   font: 650 min(7.5vw, 13.2vh)/0.922 var(--head);
@@ -235,9 +208,6 @@ h1 em {
   width: 35px;
   height: 2px;
 }
-.scroll {
-  gap: 17px;
-}
 .circle {
   width: 48px;
   height: 48px;
@@ -245,26 +215,6 @@ h1 em {
   border-radius: 50%;
   justify-content: center;
   transition: border-color 0.2s;
-}
-.scroll:hover .circle {
-  border-color: var(--fire);
-}
-.chapter {
-  gap: 10px;
-}
-.chapter i {
-  display: block;
-  width: 56px;
-  height: 1px;
-  background: #ffffff89;
-  margin: 0 9px;
-}
-.chapter span {
-  color: #bbb;
-}
-.chapter b {
-  color: var(--fire);
-  font-weight: 400;
 }
 .progress {
   position: absolute;
@@ -329,19 +279,6 @@ dialog::backdrop {
 .close span {
   font-size: 27px;
 }
-dialog nav button {
-  width: 100%;
-  gap: 2vw;
-  justify-content: start;
-  font: 500 clamp(20px, 4vw, 46px)/1.1 var(--head);
-  letter-spacing: -0.05em;
-  border-bottom: 1px solid #ffffff30;
-  padding: 2.2vh 0;
-}
-dialog nav svg {
-  margin-left: auto;
-}
-dialog nav [aria-current],
 dialog small {
   color: var(--fire);
 }
@@ -356,9 +293,6 @@ dialog small {
   }
   header {
     top: 3.3svh;
-  }
-  footer {
-    bottom: 4svh;
   }
   .brand {
     font-size: 25px;
@@ -378,14 +312,6 @@ dialog small {
   }
   .bars {
     gap: 2px;
-    margin-right: 7px;
-  }
-  .menu {
-    font-size: 0;
-    gap: 0;
-  }
-  .menu span {
-    width: 26px;
   }
   .copy {
     top: 72%;
@@ -396,10 +322,6 @@ dialog small {
   }
   .s1 h1 {
     font-size: 11vw;
-  }
-  .eyebrow {
-    margin: 0 0 22px 2px;
-    font-size: 9px;
   }
   .rail {
     top: 33%;
@@ -415,14 +337,6 @@ dialog small {
   }
   .rail button[aria-current] i {
     width: 22px;
-  }
-  .chapter i,
-  .chapter b,
-  .chapter span {
-    display: none;
-  }
-  .scroll {
-    gap: 9px;
   }
   .circle {
     width: 37px;
@@ -483,7 +397,7 @@ dialog small {
 .projects {
   position: absolute;
   left: 8%;
-  right: 8%;
+  right: calc(8% + clamp(64px, 7vw, 88px));
   bottom: 18%;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -585,11 +499,6 @@ dialog small {
 .s4 h1 {
   font-size: clamp(56px, 7.2vw, 129px);
 }
-.closing {
-  font: 450 clamp(20px, 1.9vw, 38px)/1.12 var(--head);
-  letter-spacing: -0.028em;
-  margin: 28px 0;
-}
 .start {
   background: var(--fire);
   color: #100e0c;
@@ -652,10 +561,6 @@ dialog small {
   .s4 h1 {
     font-size: min(11vw, 7svh);
   }
-  .closing {
-    font-size: 18px;
-    margin: 16px 0;
-  }
   .start {
     padding: 11px 14px;
   }
@@ -666,19 +571,6 @@ dialog small {
   .brief {
     padding: 53px 21px 12px;
   }
-}
-.audio {
-  position: relative;
-}
-.audio input {
-  position: absolute;
-  pointer-events: auto;
-  top: 34px;
-  margin: 0;
-  width: 100%;
-  accent-color: var(--fire);
-  height: 21px;
-  cursor: pointer;
 }
 .diagnostics {
   position: fixed;
@@ -700,9 +592,6 @@ dialog small {
 @media (max-height: 550px) and (orientation: landscape) {
   header {
     top: 12px;
-  }
-  footer {
-    bottom: 13px;
   }
   .circle {
     width: 32px;
@@ -744,10 +633,6 @@ dialog small {
   .projects small {
     font-size: 8px;
   }
-  .closing {
-    font-size: 15px;
-    margin: 13px 0;
-  }
   .start {
     padding: 7px 12px;
   }
@@ -756,9 +641,6 @@ dialog small {
   }
   .interact {
     margin-top: 14px;
-  }
-  dialog nav button {
-    font-size: 22px;
   }
   dialog {
     padding-top: 62px;
@@ -885,10 +767,10 @@ dialog small {
 .projects button:is(:hover, :focus-visible, .hot) svg {
   translate: 3px -3px;
 }
-.ui :is(.s2, .projects, .rail, header, footer, .shade, .progress) {
+.ui :is(.s2, .projects, .rail, header, .shade, .progress) {
   transition: filter 0.3s ease;
 }
-.ui:has(.details[open]) :is(.s2, .projects, .rail, header, footer, .shade, .progress, .pointer) {
+.ui:has(.details[open]) :is(.s2, .projects, .rail, header, .shade, .progress, .pointer) {
   filter: opacity(0);
 }
 .details {
@@ -935,16 +817,6 @@ dialog small {
   min-height: 42px;
   justify-self: end;
   text-shadow: 0 1px 4px black;
-}
-.edition {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.edition i {
-  width: 44px;
-  height: 1px;
-  background: currentColor;
 }
 .story {
   grid-column: 1/-1;
@@ -1021,12 +893,6 @@ dialog small {
     max-width: 52ch;
     margin: 1.4svh 0;
   }
-  .edition {
-    gap: 9px;
-  }
-  .edition i {
-    width: 18px;
-  }
   .pair {
     grid-row: 4;
     justify-content: space-between;
@@ -1093,9 +959,30 @@ dialog small {
 }
 .language {
   position: relative;
-  gap: 7px;
-  min-height: 40px;
-  padding-inline: 4px;
+  gap: 9px;
+  min-height: 34px;
+  padding-inline: 10px;
+  border: 1px solid #eae7df38;
+  border-left: 2px solid var(--fire);
+  background: linear-gradient(118deg, #eae7df12, #11121472 68%);
+  box-shadow: inset 0 0 0 1px #0002;
+  backdrop-filter: blur(10px);
+  transition:
+    border-color 0.22s,
+    background-color 0.22s,
+    color 0.22s;
+}
+.language-code {
+  min-width: 2ch;
+  color: var(--paper);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+.language svg {
+  color: var(--fire);
+  opacity: 0.9;
+  transition: transform 0.22s ease;
 }
 .language select {
   position: absolute;
@@ -1109,8 +996,15 @@ dialog small {
   outline: 2px solid var(--fire);
   outline-offset: 3px;
 }
+.language:has(select:focus-visible) svg {
+  transform: rotate(180deg);
+}
 .language:has(select:hover) {
   color: var(--fire);
+}
+.language select option {
+  background: #17181a;
+  color: #eae7df;
 }
 .theme {
   min-width: 31px;
@@ -1153,29 +1047,10 @@ dialog small {
   .sectors:lang(es) {
     font-size: 9px;
   }
-  .scroll:lang(es) {
-    font-size: 9px;
-  }
-  .chapter:lang(es) {
-    font-size: 9px;
-    max-width: 30vw;
-    text-align: right;
-  }
 }
 @media (max-width: 660px) {
-  .sound-label {
-    position: absolute;
-    clip-path: inset(50%);
-    height: 1px;
-    width: 1px;
-    overflow: hidden;
-  }
   .bars {
     margin: 0;
-  }
-  .audio input {
-    width: 90px;
-    right: -20px;
   }
   .theme svg {
     width: 18px;
@@ -1198,8 +1073,7 @@ dialog small {
   .language select {
     font-size: 16px;
   }
-  .tools .sound,
-  .tools .menu {
+  .tools .sound {
     min-width: 29px;
   }
 }
@@ -1240,7 +1114,7 @@ dialog small {
   :is(.tools, .brand, .tools button, .projects button, .rail span, .sectors li, .details .close) {
   text-shadow: none;
 }
-[data-theme='light'] :is(h1, .chapter span, .details p:not(.micro), .details .tech, .brief p) {
+[data-theme='light'] :is(h1, .details p:not(.micro), .details .tech, .brief p) {
   color: var(--paper);
 }
 [data-theme='light'] :is(.loading, dialog:not(.details), .brief textarea, .settings select) {
@@ -1266,11 +1140,20 @@ dialog small {
 [data-theme='light'] .rail button:not([aria-current]):not(:hover) {
   color: #363738;
 }
-[data-theme='light'] :is(.circle, .projects button, dialog nav button) {
+[data-theme='light'] :is(.circle, .projects button) {
   border-color: #20212472;
 }
-[data-theme='light'] .chapter i {
-  background: #2122268a;
+[data-theme='light'] .language {
+  border-color: #24262a38;
+  border-left-color: var(--fire);
+  background: linear-gradient(118deg, #ffffffb8, #f2f0e982 68%);
+  box-shadow: inset 0 0 0 1px #fff8;
+}
+[data-theme='light'] .language-code {
+  color: #202124;
+}
+[data-theme='light'] .language select {
+  color-scheme: light;
 }
 [data-theme='light'] .start {
   background: var(--paper);
@@ -1308,7 +1191,6 @@ dialog small {
       .stage *,
       .ui > header button,
       .rail button,
-      .scroll,
       .interact,
       .projects button,
       .start

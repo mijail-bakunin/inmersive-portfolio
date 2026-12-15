@@ -3,8 +3,9 @@ varying vec2 vUv;
 void main(){ vUv=uv;gl_Position=vec4(position.xy,0.,1.); }`
 export const postFragment = `
 uniform sampler2D first, second;
-uniform float progress,energy,time,grain,curve,exposure,bloom,crt,cut,drive,daylight;
+uniform float progress,energy,time,grain,curve,exposure,bloom,crt,cut,drive,daylight,machine,human;
 uniform vec2 px;
+uniform vec4 factorySparks[5];
 varying vec2 vUv;
 float random(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 float printValue(vec3 c){
@@ -47,6 +48,7 @@ void main(){
   vec2 uv=clamp(st,px,1.-px);
   float blur=wave*2.2+energy*.66+smoothstep(.15,.5,r)*drive;
   float lum=seam>=0.?shot(first,uv,blur):shot(second,uv,blur);
+  vec3 raw=seam>=0.?texture2D(first,uv).rgb:texture2D(second,uv).rgb;
   lum*=1.-mix(.54,.135,daylight)*smoothstep(.145,.59,r);
   lum=clamp((lum-.16)*1.09+.152,.012,1.);
   lum=mix(lum,.78,wave*(.095+.32*abs(noise)));
@@ -57,5 +59,30 @@ void main(){
   lum+=dust*grain*(.52+1.4*sqrt(lum*(1.-lum)))+.014*noise*crt;
   vec3 silver=mix(vec3(.893,.953,1.06),vec3(1.018,1.,.956),smoothstep(.05,.8,lum));
   vec3 printTone=mix(vec3(.061,.078,.092),vec3(.995,.976,.928),clamp(lum,0.,1.));
-  gl_FragColor=vec4(mix(lum*silver*exposure,printTone,daylight),1.);
+  vec3 base=mix(lum*silver*exposure,printTone,daylight);
+  float rawHigh=max(raw.r,max(raw.g,raw.b));
+  float rawLow=min(raw.r,min(raw.g,raw.b));
+  float chroma=smoothstep(.025,.13,rawHigh-rawLow)*human;
+  vec3 rawGray=vec3(dot(raw,vec3(.333333)));
+  base+=(raw-rawGray)*chroma*2.15;
+  vec3 sparkColor=vec3(0.);
+  float sparkEnergy=0.;
+  for(int i=0;i<5;i++){
+    vec4 emitter=factorySparks[i];
+    float phase=fract(time*.78+emitter.w);
+    if(emitter.z>.5&&phase<.2){
+      float life=phase/.2;
+      float side=mod(float(i),2.)*2.-1.;
+      vec2 delta=(vUv-emitter.xy)/px-vec2(side*life*3.,life*4.);
+      float radius=dot(delta,delta);
+      float core=exp(-radius*.3);
+      float trail=exp(-abs(delta.x*.68+delta.y*.73)*1.4)*exp(-abs(delta.x*.73-delta.y*.68)*.22);
+      float strength=(1.-life)*(.76*core+.24*trail)*(.78+.22*sin(time*61.+float(i)*5.));
+      vec3 tint=mod(float(i),2.)<.5?vec3(1.,.13,.035):vec3(1.,.4,.08);
+      sparkColor+=tint*strength;
+      sparkEnergy+=strength;
+    }
+  }
+  base=mix(base,sparkColor/max(sparkEnergy,.001),min(.9,sparkEnergy*machine));
+  gl_FragColor=vec4(base,1.);
 }`

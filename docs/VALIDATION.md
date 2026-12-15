@@ -33,3 +33,123 @@ Se conservan las capturas de v1 y v2 como referencia histórica. Las capturas de
 - La emulación táctil y las reglas de axe requieren una revisión adicional con dispositivos físicos y lector de pantalla. Se midió la salida de Web Audio sin evaluar la mezcla en altavoces.
 - La versión de Fiber genera un aviso de obsolescencia de THREE.Clock que conviene revisar al actualizar dependencias.
 - La escultura es una interpretación original estilizada. Las obras son conceptos y la identidad y el contacto requieren datos reales antes de publicar.
+
+## Iteración visual — 14 de diciembre de 2026
+
+Se refinó el selector de idioma con una placa oscura y translúcida, borde naranja y código tipográfico monoespaciado, manteniendo el `<select>` nativo. Se retiraron el rótulo introductorio, el contador repetido y la llamada redundante para avanzar; la navegación por escenas, el menú y los controles esenciales siguen disponibles. La calidad continúa adaptándose automáticamente y el movimiento reducido respeta la preferencia del sistema.
+
+El busto conserva geometría generada en el proyecto. Se aumentó la resolución de la malla facial, se añadió una asimetría leve y se separó el material del cabello para dar más lectura a los rizos. El sombreado ahora muestra mejor los volúmenes de piedra oscura y reflejos violetas discretos. La inspección con el puntero gira la cabeza; el gesto sostenido conserva la dispersión y reconstrucción.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| `npm run verify` | Aprobado: ESLint, TypeScript, 10 pruebas unitarias y compilación de producción |
+| `npm run test:e2e` | 16 de 16 aprobadas en la última ejecución completa (3,2 minutos) |
+| Respaldos estáticos | Regenerados los 32 WebP con la compilación de producción actualizada |
+| Evidencia visual | Cinco capturas actuales en `docs/captures/v4`: escena, giro, dispersión, reconstrucción y selector en español |
+
+En dos ejecuciones completas anteriores hubo un fallo intermitente: una sincronización inicial del desplazamiento y un clic del panel 3D por coordenadas. Ambos casos pasaron al repetirse individualmente, y la ejecución completa posterior pasó sin fallos. Las pruebas se realizaron con Chrome del sistema y SwiftShader; no equivalen a medir una GPU física.
+
+### Evidencia visual
+
+![Busto en reposo y selector de idioma](captures/v4/scene1.jpg)
+
+![Dispersión del busto](captures/v4/dissolve.jpg)
+
+![Busto reconstruido con la malla de revelado](captures/v4/reform.jpg)
+
+![Inspección del busto con el puntero](captures/v4/inspect-turn.jpg)
+
+![Selector de idioma en español](captures/v4/language-es.jpg)
+
+### Límites de esta iteración
+
+- El busto es una interpretación procedural estilizada inspirada en la referencia; no alcanza fotorealismo ni reproduce la imagen. No se incorporó la fotografía ni un modelo externo, conforme a la dirección de recursos del proyecto.
+- La revisión de fluidez en GPU física y en dispositivos iOS y Android sigue pendiente. La captura y las pruebas E2E usaron Chrome 158.0.8127.108 con SwiftShader, que utiliza CPU.
+- La compilación muestra un aviso no bloqueante porque Next.js encuentra `package-lock.json` en `C:\Users\admin`, fuera de la raíz Git del proyecto. No se modificó la configuración para ocultar ese aviso.
+
+## Iteración 5 — retrato de referencia, 14 de diciembre de 2026
+
+The Human Element dejó de generar una anatomía facial. Usa el retrato que compartió el usuario, recortado a rostro y cuello y convertido a WebP de 1200 × 1800 (318 KB). La textura se carga desde `site.portrait`; una malla subdividida aplica un desplazamiento leve desde la luminancia. El mismo retrato alimenta el wireframe y el muestreo de partículas. GLSL añade los cortes de glitch y la máscara de disolución. La inspección con el puntero y los gestos de scroll conservan el giro; mantener pulsado dispersa la imagen y soltarla la recompone.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| `npm run verify` | Aprobado: ESLint, TypeScript, 10 pruebas unitarias y compilación de producción |
+| `npm run test:e2e` | 16 de 16 aprobadas en 2,9 minutos con Chrome 159.0.8154.59 y SwiftShader |
+| Recurso del retrato | HTTP 200; ninguna excepción JavaScript ni error de consola del shader en la comprobación visual |
+| Interacción | El puntero superó 0,6 de proximidad; la disolución superó 0,9 y regresó por debajo de 0,01 al soltar |
+| Estabilidad de recursos | 60 geometrías y 5 texturas tras diez recorridos de ida y vuelta; el Canvas sigue siendo único |
+| Respaldo estático | Regenerados los 32 WebP de cinco escenas y tres obras en dos temas y orientaciones |
+| Evidencia visual | Capturas nuevas en `docs/captures/v5` |
+
+### Evidencia visual
+
+![Retrato y wireframe en reposo](captures/v5/portrait.jpg)
+
+![Wireframe y glitch al inspeccionar el retrato](captures/v5/wireframe-glitch.jpg)
+
+![Disolución parcial en partículas](captures/v5/dissolving.jpg)
+
+![Imagen disuelta](captures/v5/disintegrated.jpg)
+
+![Retrato reconstruido](captures/v5/reformed.jpg)
+
+![Selector en español](captures/v5/selector-es.jpg)
+
+### Límites de esta iteración
+
+- El rostro visible es la imagen de referencia, no un modelo 3D completo. La profundidad derivada de luminancia permite una rotación de inspección limitada; no hay una vista real de perfil o reverso.
+- Chrome con SwiftShader utiliza CPU. El rendimiento en GPU física, iOS y Android requiere revisión adicional.
+- El retrato aportado por el usuario es la única imagen externa incluida; el resto de la experiencia permanece generado localmente.
+
+## Iteración 6 — fábrica de metal cepillado y chispas, 15 de diciembre de 2026
+
+Se afinó The Machine sobre la composición existente: los pórticos, barras de soporte y líneas de trabajo ahora son más delgados; los brillos especulares son más estrechos y discretos, y las superficies repetidas tienen grano metálico fino. Los casquillos de los brazos y sus mangueras usan curvas de mayor resolución. La iluminación del reactor quedó más contenida. Cinco puntos de trabajo siguen la proyección de la cámara y el compositor dibuja destellos breves naranjas y rojos sobre la cinta, sin teñir el resto de la imagen monocroma. No se añadieron modelos externos ni dependencias.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| `npm run verify` | Aprobado: ESLint, TypeScript, 10 pruebas unitarias y compilación de producción |
+| `npm run test:e2e` | 16 de 16 aprobadas en la ejecución completa final con Chrome 159 y SwiftShader |
+| `npm run posters` | Regeneradas las 32 vistas WebP para cinco escenas, tres obras, dos temas y dos orientaciones |
+| Render en movimiento | The Machine activa, chispas naranja/rojo visibles en el canvas; sin errores de página ni de consola en la captura |
+| Estabilidad de recursos | 60 geometrías y 5 texturas después de diez vueltas; un solo Canvas |
+| Evidencia visual | `docs/captures/v6/factory-live.jpg` |
+
+Una ejecución E2E inicial abrió otra ficha al hacer clic por coordenadas en la galería. Ese caso pasó al repetirse individualmente y la ejecución completa posterior pasó 16/16. Las pruebas usaron Chrome del sistema con SwiftShader; el rendimiento en GPU física y dispositivos móviles reales queda pendiente. La compilación mantiene el aviso de Next.js porque `package-lock.json` está fuera de la raíz Git del proyecto.
+
+![The Machine con materiales atenuados y líneas finas](captures/v6/factory-live.jpg)
+
+## Iteración 7 — respuesta cyberpunk del retrato, 15 de diciembre de 2026
+
+La inspección con el puntero ahora es local: las partículas próximas se separan de la silueta, se desplazan hacia afuera y aumentan de tamaño. El rostro gana giro de guiñada e inclinación según el punto de contacto. El wireframe y la imagen activan aberración cromática cian/magenta, bandas de glitch y una emisión violeta tenue mientras el puntero está sobre el retrato. El compositor rescata esos canales solo en The Human Element, sin cambiar la salida monocromática de las otras escenas. El gesto sostenido de dispersión/reconstrucción permanece intacto; el giro y los efectos de hover respetan movimiento reducido.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| `npm run verify` | Aprobado: ESLint, TypeScript, 10 pruebas unitarias y compilación de producción |
+| `npm run test:e2e` | 16 de 16 aprobadas en la ejecución completa final con Chrome 159 y SwiftShader |
+| `npm run posters` | Regeneradas las 32 vistas WebP con el build final |
+| Hover del retrato | Proximidad 1.000; sin errores JavaScript; captura en `docs/captures/v7/portrait-hover.jpg` |
+| Compatibilidad | Se probaron recorrido, disolución/reconstrucción, movimiento reducido, alternativa sin WebGL y único Canvas |
+
+Una ejecución completa anterior tuvo un fallo de sincronización al volver desde el menú a otra escena, y la repetición aislada volvió a detenerse en The Human Element. La ejecución completa posterior pasó los 16 casos. Se deja constancia de esa intermitencia observada bajo Chrome con SwiftShader; la fluidez en GPU física y dispositivos móviles reales sigue pendiente. La compilación mantiene el aviso de Next.js porque detecta `package-lock.json` en `C:\Users\admin`, fuera de la raíz Git del proyecto.
+
+![Inspección cyberpunk del rostro con el puntero](captures/v7/portrait-hover.jpg)
+
+## Iteración 8 — disolución localizada y limpieza de interfaz, 15 de diciembre de 2026
+
+El hover ya no extiende wireframe sobre toda la cara: solo la zona cercana al cursor se fragmenta, muestra malla y desplaza partículas hacia afuera. Las bandas CRT alternan cian, violeta, rojo, azul y verde sobre la imagen, con color preservado solo mientras el puntero está sobre el rostro. El retrato en reposo gana detalle tonal sin superponer una retícula global. El gesto sostenido sigue dispersando y reconstruyendo la imagen completa.
+
+La barra lateral queda como única navegación visual entre escenas. Se quitó el diálogo de menú duplicado, el rótulo «Sound on/off» y el ajuste de volumen visible, la frase de cierre, la edición redundante sobre la ficha y las etiquetas de texto junto a los iconos «×». El audio sigue bajo activación explícita y las funciones de cerrar diálogos conservan botones compactos accesibles; las obras siguen teniendo flechas, teclado, gesto horizontal y Escape.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| `npm run verify` | Aprobado: ESLint, TypeScript, 10 pruebas unitarias y build de producción |
+| `npm run test:e2e` | 16 de 16 aprobadas con Chrome 159 y SwiftShader (5,8 min) |
+| `npm run posters` | Regeneradas las 32 vistas WebP para temas y orientaciones |
+| Retrato en reposo y hover | Proximidad 1.000; sin errores JavaScript. Capturas en `docs/captures/v8` |
+| Navegación y controles | Pasaron galería, cierres, rail, sonido bajo demanda, touch, movimiento reducido, contraste y alternativa sin WebGL |
+
+Las primeras corridas señalaron dos efectos de los cambios esperados: el filtro de color elevaba cromaticidad durante una transición y retirar la retícula en reposo reducía demasiado el contraste medido. Se limitó la cromaticidad al hover y se ajustó el tono del retrato; la prueba de transición aislada y la suite completa final pasaron. Las comprobaciones visuales automatizadas usaron SwiftShader, no GPU física.
+
+![Retrato sin wireframe global en reposo](captures/v8/portrait-rest.jpg)
+
+![Descomposición localizada con partículas y glitch CRT](captures/v8/portrait-hover.jpg)
