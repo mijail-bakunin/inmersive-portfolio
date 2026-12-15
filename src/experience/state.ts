@@ -7,7 +7,6 @@ type State = {
   scene: number
   status: Status
   reduced: boolean
-  menu: boolean
   brief: boolean
   project: number | null
   hover: number | null
@@ -24,7 +23,6 @@ export const useStudio = create<State>(() => ({
   scene: 0,
   status: 'loading',
   reduced: false,
-  menu: false,
   brief: false,
   project: null,
   hover: null,

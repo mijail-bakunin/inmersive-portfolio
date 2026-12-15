@@ -2,7 +2,9 @@
 
 ## Identidad provisional
 
-`src/config/site.ts` contiene la marca Strata, el descriptor, la lista de escenas, las capacidades y el cierre de contacto. El símbolo se construye en `src/ui/Interface.tsx` y `src/app/icon.svg`. Las fuentes tienen licencia local en `docs/licenses`.
+`src/config/site.ts` contiene la marca Strata, la lista de escenas, las capacidades y el cierre de contacto. El símbolo se construye en `src/ui/Interface.tsx` y `src/app/icon.svg`. Las fuentes tienen licencia local en `docs/licenses`.
+
+El campo `site.portrait` centraliza la ruta al retrato proporcionado por el usuario. La imagen optimizada vive en `public/images/luminous-echoe-medium-shot.webp` y se carga localmente como textura de The Human Element. No depende de un servicio externo.
 
 ## Cómo sumar un idioma
 

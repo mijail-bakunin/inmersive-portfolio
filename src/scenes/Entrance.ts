@@ -38,6 +38,7 @@ export function mist(k: Kit, pos: V, width: number, strength: number) {
   mat.blending = 2
   k.plane(pos, width, width * 0.23, mat)
 }
+
 export function entrance(k: Kit) {
   k.ground()
   k.sky()
@@ -142,3 +143,11 @@ export function entrance(k: Kit) {
   k.glow([1.55, 1.26, 0.3], 8, 5, 1)
   k.glow([2.39, 0.52, 0.8], 5, 1.66, 0.7)
 }
+
+/*
+import { horizon } from './Horizon'
+
+export function entrance(k: Kit) {
+  horizon(k)
+  k.root.position.z = -18
+}*/

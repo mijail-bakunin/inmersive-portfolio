@@ -102,7 +102,7 @@ export function useJourney() {
       manual = false
       window.clearTimeout(settle)
       const target = Math.max(0, Math.min(4, i))
-      set({ menu: false, brief: false, project: null })
+      set({ brief: false, project: null })
       motion.skipArrival = fast ? target : -1
       // Wall time keeps keyboard travel responsive even when the GPU misses frames.
       if (fast && !get().reduced && !get().still) {
@@ -112,7 +112,7 @@ export function useJourney() {
         destination = target
         const step = (now: number) => {
           const s = Math.min(1, Math.max(0, (now - begin) / 480))
-          if (get().menu || get().project !== null || get().brief) {
+          if (get().project !== null || get().brief) {
             stopKeys()
             return
           }
@@ -137,7 +137,7 @@ export function useJourney() {
     let settle = 0,
       manual = false
     const interact = () => {
-      if (get().project !== null || get().menu || get().brief) return
+      if (get().project !== null || get().brief) return
       stopKeys()
       motion.skipArrival = -1
       manual = true
@@ -149,7 +149,7 @@ export function useJourney() {
       settle = window.setTimeout(() => {
         manual = false
         const current = get()
-        if (current.project !== null || current.menu || current.brief) return
+        if (current.project !== null || current.brief) return
         const pos = motion.scroll,
           target = landing(pos, direction)
         if (pos !== target)
@@ -187,12 +187,11 @@ export function useJourney() {
     const key = (e: KeyboardEvent) => {
       if (get().project !== null) return
       if (e.key === 'Escape') {
-        set({ menu: false, brief: false, project: null })
+        set({ brief: false, project: null })
         return
       }
       if (
         get().brief ||
-        get().menu ||
         get().project !== null ||
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLSelectElement ||
@@ -244,8 +243,8 @@ export function useJourney() {
 import { useStudio } from './state'
 function subscribeOverlays(lenis: Lenis, refresh: () => void) {
   return useStudio.subscribe((s, old) => {
-    if (s.brief !== old.brief || s.menu !== old.menu || s.project !== old.project) {
-      if (s.brief || s.menu || s.project !== null) lenis.stop()
+    if (s.brief !== old.brief || s.project !== old.project) {
+      if (s.brief || s.project !== null) lenis.stop()
       else lenis.start()
     }
     if (s.reduced !== old.reduced) {

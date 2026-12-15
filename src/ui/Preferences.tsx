@@ -6,13 +6,14 @@ export default function Preferences() {
   const t = useText()
   return (
     <div className="preferences">
-      <label className="language micro">
-        <span aria-hidden>{locale}</span>
+      <label className="language micro" data-locale={locale}>
+        <span className="language-code" aria-hidden>{locale.toUpperCase()}</span>
         <svg aria-hidden width="10" height="6" viewBox="0 0 10 6">
           <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" />
         </svg>
         <select
           aria-label={t.languageLabel}
+          title={t.languageLabel}
           value={locale}
           onChange={(e) => set({ locale: e.currentTarget.value as Locale })}
         >

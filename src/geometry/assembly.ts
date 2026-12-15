@@ -5,8 +5,14 @@ import { type Kit, type V } from './kit'
 import { motion } from '@/experience/state'
 
 const PI = Math.PI
-const stations = 16,
-  pitch = 3.28
+export const assemblyLayout = {
+  center: 2.39,
+  stations: 16,
+  pitch: 3.28,
+  sparkStations: [5, 6, 7, 8, 9],
+} as const
+const { stations, pitch } = assemblyLayout
+
 // Build one casting per joint. Static geometry is baked in local coordinates so
 // four instanced draws articulate both sides of the line, including the cables.
 function casting(index: number) {
@@ -32,16 +38,16 @@ function casting(index: number) {
     r: number,
     paint: number,
   ) {
-    insert(new RoundedBoxGeometry(w, h, d, 1, r), paint, x, y, z)
+    insert(new RoundedBoxGeometry(w, h, d, 4, r), paint, x, y, z)
   }
   function shaft(x: number, y: number, z: number, r: number, h: number, v: number, cross = false) {
-    const g = new T.CylinderGeometry(r, r, h, 16)
+    const g = new T.CylinderGeometry(r, r, h, 32)
     if (cross) g.rotateX(PI * 0.5)
     insert(g, v, x, y, z)
   }
   function hose(xyz: V[], r: number, value: number) {
     const curve = new T.CatmullRomCurve3(xyz.map((v) => new T.Vector3(...v)))
-    insert(new T.TubeGeometry(curve, 14, r, 6, false), value, 0, 0, 0)
+    insert(new T.TubeGeometry(curve, 24, r, 8, false), value, 0, 0, 0)
   }
   if (index === 0) {
     casing(0, 0.26, 0, 1.63, 0.52, 1.46, 0.085, 0.2)
@@ -103,15 +109,17 @@ export function assembly(k: Kit, cx: number) {
     void main(){
       vec3 v=normalize(cameraPosition-at),n=normalize(nor);
       float occ=.48+.52*smoothstep(.35,2.1,at.y);
-      float soft=.45+.38*n.y-.17*n.x*sign(at.x-2.39)+.07*n.z;
+      float soft=.24+.42*n.y-.11*n.x*sign(at.x-2.39)+.045*n.z;
       vec3 r=reflect(-v,n);
-      float strip=pow(abs(r.y),15.)+.41*pow(abs(r.x),23.);
-      float rim=pow(1.-max(0.,dot(v,n)),3.);
-      float brush=texture2D(rock,at.xy*vec2(2.,4.)+at.z*.017).g;
-      float value=enamel*soft*occ+strip*.31+rim*.29+brush*.042;
-      if(enamel>1.)value=1.;
+      float strip=pow(abs(r.y),31.)*.28+pow(abs(r.x),43.)*.14;
+      float rim=pow(1.-max(0.,dot(v,n)),2.7);
+      vec3 grain=texture2D(rock,at.xy*vec2(7.,74.)+at.zy*vec2(.7,6.)).rgb;
+      float brush=(grain.g-.5)*.082+(grain.r-.5)*.024;
+      float value=clamp(enamel*soft*occ*.62+strip*.18+rim*.1+brush,.014,.62);
+      if(enamel>1.)value=.68;
       float fog=smoothstep(4.,49.,length(at-cameraPosition));
-      gl_FragColor=vec4(vec3(mix(value,.12,fog*.8)),1.);
+      vec3 steel=vec3(value)*vec3(.88,.91,.94);
+      gl_FragColor=vec4(mix(steel,vec3(.065,.068,.074),fog*.84),1.);
     }`,
     {},
     `
@@ -141,7 +149,7 @@ export function assembly(k: Kit, cx: number) {
     plates: [V, V][] = [],
     chips: [V, V][] = []
   const structure = k.surface(0, 0.35),
-    machined = k.surface(2, 1.08)
+    machined = k.surface(2, 0.68)
   // The rails meet the original reactor at z=2.
   for (const side of [-1, 1]) {
     blocks.push(
@@ -161,7 +169,7 @@ export function assembly(k: Kit, cx: number) {
       ])
       lamps.push([
         [cx + side * x, 0.784, 30],
-        [0.047, 0.018, 56],
+        [0.028, 0.012, 56],
       ])
     }
     steel.push([
@@ -171,7 +179,7 @@ export function assembly(k: Kit, cx: number) {
     for (const x of [2.99, 3.13, 4.4])
       lamps.push([
         [cx + side * x, 6.61, 30],
-        [0.076, 0.035, 56],
+        [0.042, 0.019, 56],
       ])
     for (let j = 0; j < stations; j++) {
       const z = 5 + j * pitch,
@@ -199,11 +207,11 @@ export function assembly(k: Kit, cx: number) {
       lamps.push(
         [
           [cx + side * 6.76, 3.68, z + 0.3],
-          [0.038, 4.63, 0.042],
+          [0.016, 4.63, 0.025],
         ],
         [
           [cx + side * 2.32, 1, z],
-          [0.17, 0.03, 0.065],
+          [0.092, 0.016, 0.036],
         ],
       )
     }
@@ -216,11 +224,11 @@ export function assembly(k: Kit, cx: number) {
     const z = 5 + j * pitch
     steel.push([
       [cx, 7.01, z],
-      [16, 0.19, 0.32],
+      [16, 0.12, 0.23],
     ])
     lamps.push([
       [cx, 6.88, z],
-      [4.33, 0.055, 0.12],
+      [4.33, 0.024, 0.055],
     ])
   }
   for (let j = 0; j < 171; j++) {
@@ -236,8 +244,8 @@ export function assembly(k: Kit, cx: number) {
   }
   k.boxes(blocks, structure)
   k.boxes(steel, machined)
-  k.boxes(lamps, k.flat([0.91, 0.94, 1]))
-  const belt = k.boxes(plates, k.surface(2, 0.51))
+  k.boxes(lamps, k.flat([0.44, 0.46, 0.49]))
+  const belt = k.boxes(plates, k.surface(2, 0.42))
   const carriers = k.group([0, 0, 0])
   k.boxes(chips, machined, carriers)
   k.boxes(
@@ -273,7 +281,7 @@ export function assembly(k: Kit, cx: number) {
         [0.362, 0.017, 0.023],
       ])
     }
-  k.boxes(pins, k.flat([0.52, 0.54, 0.57]), carriers)
+  k.boxes(pins, k.flat([0.42, 0.44, 0.47]), carriers)
   let initialized = false
   k.ticks.push((time, dt, offset) => {
     const cycle = time * 1.23 + offset * 5

@@ -19,12 +19,12 @@ El prototipo de cinco escenas, Canvas persistente, interfaz HTML, navegación di
 
 | Cambio | Comprobación |
 | --- | --- |
-| Busto de mármol con pelo ondulado, nueva anatomía y barrido local de malla | Pasar el puntero por ojos y mejillas. Mantener pulsado, soltar y comprobar la reconstrucción. |
+| Retrato aportado por el usuario, con disolución local por hover y bandas CRT multicolor | Mover el puntero por el rostro, salir para reconstruirlo y mantener pulsado para dispersar toda la imagen. |
 | Línea de montaje con 32 brazos y una toma que atraviesa la nave | Entrar y salir con scroll lento. Comprobar la continuidad del eje de la cinta y la llegada al reactor. |
 | Cursor, partículas y malla en los cinco espacios | Acercar y alejar el puntero. Probar táctil y movimiento reducido. |
 | Flechas rápidas y cambios de dirección | Encadenar dos pulsaciones y luego invertir el desplazamiento. Comprobar la posición después de girar la pantalla. |
-| Inglés, español y temas claro y oscuro | Recargar y abrir la galería, el contacto y el menú. Comprobar las alternativas en `/?static`. |
-| Partitura de sintetizadores | Activar desde la cabecera, variar el volumen, silenciar y volver a activar. |
+| Inglés, español y temas claro y oscuro | Recargar y navegar desde la barra lateral, la galería y el contacto. Comprobar las alternativas en `/?static`. |
+| Partitura de sintetizadores | Activar y pausar desde el icono de barras; el volumen no se ajusta en la interfaz. |
 | Pruebas, documentación y respaldo | Comparar con `docs/captures/v3` y comprobar las 32 vistas en `public/stills`. |
 
 ## Siguiente trabajo útil

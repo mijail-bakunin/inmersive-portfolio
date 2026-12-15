@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { number, site } from '@/config/site'
+import { number } from '@/config/site'
 import { motion, set, useStudio, useText } from '@/experience/state'
 import { Arrow } from './Interface'
 
@@ -60,7 +60,7 @@ export default function Projects() {
             onClick={() => set({ project: i })}
           >
             <small className="micro">
-              {number(i)} / {t.concept}
+              {number(i)}
             </small>
             <span>{v.name}</span>
             <Arrow angle={-45} />
@@ -96,16 +96,13 @@ export default function Projects() {
         }}
       >
         {status === 'static' && <div className={'poster art' + (project ?? 0)} aria-hidden />}
-        <div className="edition micro">
-          {site.name}™ <i /> {t.scenes[2].name}
-        </div>
-        <button className="close micro" onClick={close}>
-          {t.gallery} <span>×</span>
+        <button className="close" aria-label={t.close} onClick={close}>
+          <span aria-hidden>×</span>
         </button>
         <div className="story" aria-live="polite" aria-atomic>
           <div key={item.name}>
             <small className="micro">
-              {t.concept} {number(project ?? 0)} &nbsp;/&nbsp; {item.year}
+              {t.concept} &nbsp;/&nbsp; {item.year}
             </small>
             <h2>{item.name}</h2>
             <p className="micro">{item.type}</p>
