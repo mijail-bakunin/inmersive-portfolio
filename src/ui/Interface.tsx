@@ -68,7 +68,7 @@ export default function Interface() {
         <button
           aria-label={site.name + '™ — ' + t.start}
           className="brand"
-          onClick={() => motion.go(0)}
+          onClick={() => motion.go(0, true)}
         >
           <svg width="41" height="32" viewBox="0 0 44 34" fill="currentColor" aria-hidden>
             <path d="M14 1H43L38 9H9ZM9 13H38L33 21H4ZM4 25H33L28 33H0Z" />

@@ -153,3 +153,82 @@ Las primeras corridas señalaron dos efectos de los cambios esperados: el filtro
 ![Retrato sin wireframe global en reposo](captures/v8/portrait-rest.jpg)
 
 ![Descomposición localizada con partículas y glitch CRT](captures/v8/portrait-hover.jpg)
+
+## Iteración 9 — busto 3D híbrido y retorno a inicio, 16 de diciembre de 2026
+
+The Human Element combina el retrato aportado por el usuario con una malla frontal subdividida y relieve programático para frente, pómulos, cuencas, nariz y labios. El contorno de respaldo se calcula desde la misma máscara y espacio de color del shader, para cubrir las zonas oscuras del rostro sin extender el fondo rectangular. Cráneo, cuello, orejas, recogido y mechones posteriores usan geometría de Three.js y comparten la disolución del gesto sostenido. Las partículas se muestrean sobre la superficie curvada. Se conservaron el glitch CRT multicolor, el wireframe localizado y la respuesta al puntero.
+
+Las láminas adjuntas se usaron como referencias visuales de proporción y vistas; no se incorporaron al sitio ni al build.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| `npm run verify` | Aprobado: ESLint, TypeScript, 10 pruebas unitarias y compilación de producción |
+| `npm run test:e2e` | 16 de 16 aprobadas en 5,9 min con Chrome y SwiftShader |
+| `npm run posters` | Regeneradas las 32 vistas WebP para cinco escenas, tres obras, dos temas y dos orientaciones |
+| Dispersión y puntero | Aprobados hover, malla localizada y dispersión/reconstrucción sostenida |
+| Estabilidad de recursos | 67 geometrías y 5 texturas estables tras diez vueltas; un solo Canvas |
+| Retorno a inicio | El botón de marca usa el salto existente de 480 ms; el recorrido de cinco escenas pasó en la corrida final |
+
+![The Human Element con el retrato curvado en reposo](../public/stills/wide1.webp)
+
+![The Human Element en tema claro](../public/stills/light-wide1.webp)
+
+### Límites de esta iteración
+
+- Es un busto híbrido: el retrato del usuario sigue siendo la fuente visual de la superficie frontal; el relieve y los volúmenes posteriores se generan en la aplicación. No es una escultura anatómica de alta resolución con detalle independiente en perfil y nuca.
+- La suite de navegador usó SwiftShader por CPU. Rendimiento y lectura de la silueta en GPU física, iOS y Android requieren revisión en dispositivos reales.
+- La compilación conserva el aviso no bloqueante de Next.js por `C:\Users\admin\package-lock.json`, fuera de la raíz Git del proyecto.
+
+## Iteración 10 — rostro integrado en malla 3D continua, 17 de diciembre de 2026
+
+Se sustituyó la superficie fotográfica separada y los volúmenes de relleno por un busto cerrado de 360° generado como una única malla. El mismo perfil paramétrico define cráneo, rostro, orejas, cuello, hombros, relieve posterior del pelo y recogido; el retrato existente se proyecta sobre la zona frontal de esa superficie. Se ajustaron los relieves de órbitas, cejas, nariz, pómulos, labios, mentón y mandíbula al espacio UV real de la imagen. La textura conserva su resolución y luminancia escultórica.
+
+Las partículas se siguen muestreando desde el retrato y se colocan sobre la superficie curvada. Dispersión, reconstrucción, pulso al clic, hover localizado, wireframe y glitches cromáticos continúan sobre la cara. El shader abandona esos cálculos al llegar a la zona posterior del busto para limitar el coste. La geometría se conserva como una malla y no se agregaron modelos ni recursos externos.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| Rama | `change-in-face` |
+| `npm run verify` | Aprobado: ESLint, TypeScript, 10 pruebas unitarias y build de producción |
+| `npm run test:e2e` | 15/16 aprobadas en 5,5 min con Chrome y SwiftShader; el recorrido WebGL falló una vez al abrir la ficha por coordenada y recibir `Digital Systems` en lugar de `Artificial Intelligence` |
+| Repetición aislada del recorrido WebGL | `npx playwright test tests/journey.spec.ts:13`: 1/1 aprobada en 59,2 s |
+| Corrida E2E completa previa al ajuste de coordenadas del hover | 16/16 aprobadas en 5,9 min |
+| Estabilidad de recursos | 60 geometrías y 5 texturas en cada una de diez vueltas; un Canvas persistente |
+| Interacciones | Pasaron puntero, partículas, malla localizada, dispersión, transición en ambos sentidos, móvil, modo reducido y fallback sin WebGL |
+| `npm run posters` | Regeneradas las 32 capturas WebP para escenas, obras, temas y orientaciones |
+
+![The Human Element actualizado en tema oscuro](../public/stills/wide1.webp)
+
+![The Human Element actualizado en tema claro](../public/stills/light-wide1.webp)
+
+### Límites de esta iteración
+
+- El volumen de 360° y el pelo posterior son una escultura paramétrica procedural; la identidad y microdetalle frontal siguen viniendo del retrato del usuario. No es un escaneo ni una malla de escultura de producción con topología manual.
+- La comprobación de navegador se ejecutó con SwiftShader. Rendimiento y lectura del perfil en GPU física y móviles requieren validación en esos dispositivos.
+- La selección de obra por coordenada fija tuvo una discrepancia intermitente durante una corrida completa: se abrió la primera tarjeta, pero la aserción esperaba otra. El recorrido completo pasó al repetirse de forma aislada; conviene estabilizar esa prueba usando el botón accesible de la obra esperada.
+- El build conserva el aviso no bloqueante de Next.js por `C:\Users\admin\package-lock.json`, fuera de la raíz Git del proyecto.
+
+## Iteración 11 — retrato 2.5D estable, 17 de diciembre de 2026
+
+Se retiró la malla paramétrica de 360° incorporada en la iteración anterior, que deformaba el perfil y añadía volumen detrás de la coronilla. The Human Element vuelve a usar el retrato original como textura sobre un plano subdividido con relieve 2.5D suave, derivado de la luminancia de la propia imagen y limitado a 0,052 unidades; el cursor añade solo 0,035 unidades localmente durante la interacción. No se añaden cráneo, nuca ni pelo sintéticos; el detalle de cabello visible sigue procediendo del retrato aportado.
+
+El muestreo inicial de partículas comparte esa misma profundidad. El giro que responde al cursor quedó atenuado para reducir el escorzo del plano. Los desgarros CRT aleatorios ahora dependen del hover, mientras siguen disponibles partículas, wireframe localizado, paleta multicolor, pulso y dispersión/reconstrucción sostenida. La silueta y el microdetalle en reposo permanecen en la textura.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| Rama | `change-in-face` |
+| `npm run verify` | Aprobado: ESLint, TypeScript, 10 pruebas unitarias y compilación de producción |
+| `npm run test:e2e` | 16/16 aprobadas en la corrida final con Playwright y SwiftShader; 9,5 min |
+| `npm run posters` | 32 vistas regeneradas con el build final para cinco escenas, tres obras, dos temas y dos orientaciones |
+| Revisión visual | Revisadas las vistas oscura horizontal y vertical y la clara horizontal; no aparece la geometría de relleno posterior. |
+| Interacción | Pasaron hover, dispersión/reconstrucción, transiciones, reducción de movimiento y fallback sin WebGL |
+
+Una corrida intermedia de E2E falló la aserción de asentamiento por un valor residual de `data-take=0.008` tras 15 s, mientras el shader realizaba cuatro lecturas extra de textura por vértice. Se eliminó ese coste: el relieve suave usa la luminancia ya disponible. La corrida E2E completa posterior pasó 16/16. El build conserva el aviso no bloqueante de Next.js por `C:\Users\admin\package-lock.json`, fuera de la raíz Git.
+
+### Límites de esta iteración
+
+- Es una imagen con relieve 2.5D, no una cabeza 3D: las vistas de perfil siguen mostrando una superficie delgada. Esta decisión evita geometría inventada detrás del retrato.
+- Los stills se comprobaron con SwiftShader por CPU. Falta medir el rendimiento y el relieve en GPU física y dispositivos móviles.
+
+![The Human Element 2.5D en tema oscuro](../public/stills/wide1.webp)
+
+![The Human Element 2.5D en tema claro](../public/stills/light-wide1.webp)

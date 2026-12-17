@@ -2,7 +2,7 @@
 
 ## Estado de partida
 
-La aplicación está implementada. El usuario pidió conservar la base y enriquecerla en iteraciones. Mantené los cinco espacios originales y la identidad Strata. En The Human Element, al pasar el puntero solo se separa una zona localizada del retrato; sus partículas y glitches combinan cian, violeta, rojo, azul y verde. La interfaz evita menús duplicados y texto de estado redundante, sin perder el acceso al audio, la galería ni los diálogos. Conservá también la iteración anterior de materiales finos y chispas sutiles naranja/rojo en The Machine. Leé primero `docs/CODEX_FIRST_TASK.md`.
+La aplicación está implementada. El usuario pidió conservar la base y enriquecerla en iteraciones. Mantené los cinco espacios originales y la identidad Strata. En The Human Element, al pasar el puntero solo se separa una zona localizada del retrato; sus partículas y glitches combinan cian, violeta, rojo, azul y verde. La interfaz mantiene visible el menú de escenas en la cabecera y el rail lateral como acceso directo, sin texto de estado redundante y sin perder el acceso al audio, la galería ni los diálogos. Conservá también la iteración anterior de materiales finos y chispas sutiles naranja/rojo en The Machine. Leé primero `docs/CODEX_FIRST_TASK.md`.
 
 ## Decisiones vigentes de la tercera versión
 
@@ -12,6 +12,7 @@ La aplicación está implementada. El usuario pidió conservar la base y enrique
 - La cámara de la fábrica atraviesa dos filas de brazos articulados instanciados y llega al reactor. Preservar la profundidad de ese recorrido.
 - Los saltos de teclado duran 480 ms y admiten cambios de dirección. El scroll mantiene el ritmo cinematográfico. Respetar las teclas nativas de selectores, campos de entrada y diálogos.
 - La música se activa con un gesto explícito. La partitura y los sintetizadores Web Audio son originales, con un pulso industrial bajo el ambiente.
+- El botón de audio y la barra de volumen permanecen visibles sin rótulos. La barra usa el valor inicial configurable de site.volume; el audio sigue apagado hasta la acción explícita.
 - No exponer el archivo de fuentes en el despliegue público.
 
 ## Antes de modificar
@@ -34,7 +35,7 @@ La aplicación está implementada. El usuario pidió conservar la base y enrique
 - Materiales: hormigón oscuro rugoso, piedra negra, metal cepillado, vidrio ahumado, superficies mate y emisiones controladas.
 - Conservar el contraste escultórico, el grano y la trama de barrido. El shader final transforma la luz interna en luminancia. Concentrar la distorsión en el borde entre escenas.
 - Sonido ambiental opcional, siempre activado por decisión explícita del usuario.
-- Mantener la navegación de escenas en el lateral, sin duplicarla en un diálogo de menú. Los controles esenciales conservan sus nombres accesibles aunque su texto visible se reduzca a iconos.
+- Mantener visible el botón de menú de escenas en la cabecera, que abre el listado completo, y el rail lateral para saltos directos. Los controles esenciales conservan sus nombres accesibles aunque se muestren como iconos o barras sin rótulos.
 - Marca y nombre del estudio provisionales y centralizados en configuración.
 
 ## Las cinco escenas

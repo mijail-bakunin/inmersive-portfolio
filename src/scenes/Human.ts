@@ -15,6 +15,10 @@ import {
 const portraitWidth = 3.02
 const portraitHeight = 4.53
 
+function portraitRelief(brightness: number) {
+  return T.MathUtils.smoothstep(brightness, 0.04, 0.78) * 0.052
+}
+
 function samplePortrait(image: CanvasImageSource, count: number, random: () => number) {
   const width = 600
   const height = 900
@@ -41,10 +45,11 @@ function samplePortrait(image: CanvasImageSource, count: number, random: () => n
     const y = Math.floor(pixel / width)
     const u = (x + random()) / width
     const v = 1 - (y + random()) / height
-    const brightness = (pixels[pixel * 4]! + pixels[pixel * 4 + 1]! + pixels[pixel * 4 + 2]!) / (3 * 255)
+    const brightness =
+      (pixels[pixel * 4]! + pixels[pixel * 4 + 1]! + pixels[pixel * 4 + 2]!) / (3 * 255)
     positions[i * 3] = (u - 0.5) * portraitWidth
     positions[i * 3 + 1] = (v - 0.5) * portraitHeight
-    positions[i * 3 + 2] = (brightness - 0.08) * 0.18
+    positions[i * 3 + 2] = portraitRelief(brightness)
     imageUv[i * 2] = u
     imageUv[i * 2 + 1] = v
     seed[i * 3] = random()
@@ -209,9 +214,9 @@ export function human(k: Kit) {
     const inspecting = active && motion.over && motion.inside && !get().reduced
     const localX = T.MathUtils.clamp(motion.contactX / (portraitWidth * 0.5), -1, 1)
     const localY = T.MathUtils.clamp(motion.contactY / (portraitHeight * 0.5), -1, 1)
-    inspection.yaw = T.MathUtils.damp(inspection.yaw, inspecting ? localX * 0.5 : 0, 3.6, dt)
-    inspection.pitch = T.MathUtils.damp(inspection.pitch, inspecting ? -localY * 0.3 : 0, 3.6, dt)
-    inspection.roll = T.MathUtils.damp(inspection.roll, inspecting ? -localX * 0.055 : 0, 3.6, dt)
+    inspection.yaw = T.MathUtils.damp(inspection.yaw, inspecting ? localX * 0.18 : 0, 3.6, dt)
+    inspection.pitch = T.MathUtils.damp(inspection.pitch, inspecting ? -localY * 0.12 : 0, 3.6, dt)
+    inspection.roll = T.MathUtils.damp(inspection.roll, inspecting ? -localX * 0.028 : 0, 3.6, dt)
     dust.blending = get().light ? T.NormalBlending : T.AdditiveBlending
     particleGeometry.setDrawRange(0, particlesReady ? levels[k.quality].points : 0)
     const narrow = 1 - T.MathUtils.smoothstep(innerWidth / innerHeight, 0.52, 1.39)

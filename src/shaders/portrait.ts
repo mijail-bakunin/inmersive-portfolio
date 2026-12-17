@@ -11,7 +11,7 @@ void main(){
   imageLight=dot(texture2D(portrait,uv).rgb,vec3(.2126,.7152,.0722));
   float distanceToCursor=length((uv-cursor)*vec2(1.,1.45));
   float hover=max(pressure,pulse)*(1.-smoothstep(.008,.3,distanceToCursor));
-  p.z+=(imageLight-.08)*.18+hover*.045;
+  p.z+=smoothstep(.04,.78,imageLight)*.052+hover*.035;
   float row=step(.982,hash(vec2(floor(uv.y*172.),floor(time*4.1))));
   p.x+=row*sin(time*19.+uv.y*37.)*(.008+pressure*.028);
   p.x+=hover*sin(time*17.+uv.y*58.)*.014;
@@ -29,11 +29,11 @@ float hash(vec2 p){return fract(sin(dot(p,vec2(13.11,73.983)))*43758.5453);}
 void main(){
   vec2 uv=portraitUv;
   float frame=floor(time*3.8);
-  float burst=step(.976,hash(vec2(frame,floor(uv.y*71.))));
-  float slice=step(.952,hash(vec2(floor(uv.y*184.),floor(time*6.2))));
   vec2 cursorDelta=(uv-cursor)*vec2(1.,1.45);
   float cursorDistance=length(cursorDelta);
   float hoverField=max(pressure,pulse)*(1.-smoothstep(.008,.3,cursorDistance));
+  float burst=step(.976,hash(vec2(frame,floor(uv.y*71.))))*hoverField;
+  float slice=step(.952,hash(vec2(floor(uv.y*184.),floor(time*6.2))))*hoverField;
   float glitchPulse=step(.73,hash(vec2(floor(time*18.),floor(uv.y*63.))));
   float cyberGlitch=hoverField*glitchPulse;
   float cyberLine=hoverField*step(.91,hash(vec2(floor(uv.y*221.),floor(time*12.))));
