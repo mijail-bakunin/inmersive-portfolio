@@ -7,6 +7,7 @@ type State = {
   scene: number
   status: Status
   reduced: boolean
+  menu: boolean
   brief: boolean
   project: number | null
   hover: number | null
@@ -16,6 +17,7 @@ type State = {
   manual: boolean
   debug: boolean
   still: boolean
+  cinemaPlaying: boolean
 }
 export const useStudio = create<State>(() => ({
   locale: initialLocale,
@@ -23,6 +25,7 @@ export const useStudio = create<State>(() => ({
   scene: 0,
   status: 'loading',
   reduced: false,
+  menu: false,
   brief: false,
   project: null,
   hover: null,
@@ -32,6 +35,7 @@ export const useStudio = create<State>(() => ({
   manual: false,
   debug: false,
   still: false,
+  cinemaPlaying: false,
 }))
 export const set = useStudio.setState,
   get = useStudio.getState
@@ -43,6 +47,8 @@ export const motion = {
   x: 0,
   y: 0,
   hold: false,
+  faceClick: false,
+  facePulse: 0,
   over: false,
   inside: false,
   artwork: false,
@@ -53,6 +59,10 @@ export const motion = {
   label: null as number | null,
   time: 0,
   skipArrival: -1,
+  cinemaZoom: 1,
+  seekCinema: (progress: number) => { void progress },
+  playCinema: () => {},
+  zoomCinema: (amount: number) => { void amount },
   go: (index: number, fast = false) => {
     void fast
     void index

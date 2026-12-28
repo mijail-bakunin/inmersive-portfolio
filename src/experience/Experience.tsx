@@ -3,6 +3,7 @@ import dynamic from 'next/dynamic'
 import { Component, type ReactNode } from 'react'
 import { motion, set, useStudio } from './state'
 import { useJourney } from './useJourney'
+import { room } from './transition'
 import Interface from '@/ui/Interface'
 const World = dynamic(() => import('./World'), { ssr: false })
 
@@ -35,16 +36,16 @@ export default function Experience() {
       className={still ? 'still' : ''}
     >
       <div
-        className={'stage ' + (scene === 2 && hover !== null ? 'selectable' : '')}
+        className={'stage ' + (scene === room.gallery && hover !== null ? 'selectable' : '')}
         aria-hidden="true"
         onPointerMove={() => {
           motion.label = null
         }}
         onPointerDown={() => {
-          if (scene === 1) motion.hold = true
+          if (scene === room.human) motion.hold = true
         }}
         onClick={(e) => {
-          if (scene === 2 && status === 'ready')
+          if (scene === room.gallery && status === 'ready')
             motion.pick = [(e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2]
         }}
       >
@@ -53,7 +54,7 @@ export default function Experience() {
             <World />
           </Guard>
         ) : (
-          <div className={'poster p' + scene} />
+          <div className={scene === room.city ? 'poster city-poster' : 'poster p' + (scene - 1)} />
         )}
       </div>
       <Interface />

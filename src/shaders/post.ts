@@ -3,8 +3,9 @@ varying vec2 vUv;
 void main(){ vUv=uv;gl_Position=vec4(position.xy,0.,1.); }`
 export const postFragment = `
 uniform sampler2D first, second;
-uniform float progress,energy,time,grain,curve,exposure,bloom,crt,cut,drive,daylight,machine,human;
+uniform float progress,energy,time,grain,curve,exposure,bloom,crt,cut,drive,daylight,machine,human,city;
 uniform vec2 px;
+uniform vec4 humanBounds,cityOptics;
 uniform vec4 factorySparks[5];
 varying vec2 vUv;
 float random(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -29,6 +30,17 @@ float shot(sampler2D frame,vec2 uv,float blur){
   }
   return c;
 }
+vec3 cityACES(vec3 c) {
+  const mat3 inputMat=mat3(vec3(.59719,.076,.0284),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777));
+  const mat3 outputMat=mat3(vec3(1.60475,-.10208,-.00327),vec3(-.53108,1.10813,-.07276),vec3(-.07367,-.00605,1.07602));
+  c=inputMat*(max(c,vec3(0.))*1.05/.6);
+  vec3 a=c*(c+.0245786)-.000090537;
+  vec3 b=c*(.983729*c+.432951)+.238081;
+  return clamp(outputMat*(a/b),0.,1.);
+}
+vec3 citySRGB(vec3 c) {
+  return mix(1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,12.92*c,vec3(lessThanEqual(c,vec3(.0031308))));
+}
 void main(){
   vec2 xy=vUv-.5;
   float r=dot(xy,xy);
@@ -45,10 +57,19 @@ void main(){
   st.y=fract(seam);
   float turn=(st.y-.5);
   st.x=.5+(st.x-.5)*(1.-energy*(.095+.13*turn))+energy*turn*bow*.34;
+  // Refraction at the transit projection and a restrained anamorphic edge.
+  float scanPass=cityOptics.x;
+  st.x+=scanPass*(sin(line*.16+frame*.8)*.0018+noise*.0025);
   vec2 uv=clamp(st,px,1.-px);
   float blur=wave*2.2+energy*.66+smoothstep(.15,.5,r)*drive;
   float lum=seam>=0.?shot(first,uv,blur):shot(second,uv,blur);
   vec3 raw=seam>=0.?texture2D(first,uv).rgb:texture2D(second,uv).rgb;
+  if(cityOptics.y>.01 && city>.5){
+    vec2 smear=vec2(.0015,.006)*cityOptics.y;
+    vec3 a=texture2D(first,clamp(uv+smear,px,1.-px)).rgb;
+    vec3 b=texture2D(first,clamp(uv-smear,px,1.-px)).rgb;
+    raw=mix(raw,(a+b+raw*2.)*.25,.55*cityOptics.y);
+  }
   lum*=1.-mix(.54,.135,daylight)*smoothstep(.145,.59,r);
   lum=clamp((lum-.16)*1.09+.152,.012,1.);
   lum=mix(lum,.78,wave*(.095+.32*abs(noise)));
@@ -60,9 +81,27 @@ void main(){
   vec3 silver=mix(vec3(.893,.953,1.06),vec3(1.018,1.,.956),smoothstep(.05,.8,lum));
   vec3 printTone=mix(vec3(.061,.078,.092),vec3(.995,.976,.928),clamp(lum,0.,1.));
   vec3 base=mix(lum*silver*exposure,printTone,daylight);
+  base+=(raw-vec3(dot(raw,vec3(.333333))))*city*(1.-daylight*.35)*.9;
+  vec3 cityTone=citySRGB(cityACES(raw));
+  cityTone*=1.-.23*smoothstep(.15,.57,r);
+  base=mix(base,cityTone,city*.96*(1.-daylight*.4));
+  base+=dust*.04*city*(.55+.45*(1.-dot(cityTone,vec3(.333333))));
+  float edgeChrom=scanPass*.002+city*.0007;
+  if(edgeChrom>.0001){
+    vec2 shift=xy*dot(xy,xy)*edgeChrom;
+    vec3 ca=texture2D(first,clamp(uv+shift,px,1.-px)).rgb;
+    vec3 cb=texture2D(first,clamp(uv-shift,px,1.-px)).rgb;
+    base+=vec3(ca.r-raw.r,0.,cb.b-raw.b)*city;
+  }
+  float flareY=abs(vUv.y-(.53+.09*sin(cityOptics.w*18.)));
+  float flareX=abs(vUv.x-(.7-(cityOptics.w-.35)*4.));
+  float streak=exp(-flareY*250.)*exp(-flareX*4.5)+exp(-flareY*43.)*exp(-flareX*12.)*.38;
+  base+=mix(vec3(.035,.65,.75),vec3(1.,.33,.06),smoothstep(.43,.49,cityOptics.w))*streak*cityOptics.z*.42*city;
   float rawHigh=max(raw.r,max(raw.g,raw.b));
   float rawLow=min(raw.r,min(raw.g,raw.b));
-  float chroma=smoothstep(.025,.13,rawHigh-rawLow)*human;
+  vec2 portraitCoord=abs((vUv-humanBounds.xy)/max(humanBounds.zw,vec2(.001)));
+  float portraitMask=1.-smoothstep(.92,1.14,max(portraitCoord.x,portraitCoord.y));
+  float chroma=smoothstep(.025,.13,rawHigh-rawLow)*human*portraitMask;
   vec3 rawGray=vec3(dot(raw,vec3(.333333)));
   base+=(raw-rawGray)*chroma*2.15;
   vec3 sparkColor=vec3(0.);

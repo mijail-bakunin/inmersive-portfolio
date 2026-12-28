@@ -1,6 +1,7 @@
 // Capture the project's own procedurally rendered frames. No remote media is read.
 import { chromium } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { progressFromPosition, room, lastStop } from '../src/experience/transition.ts'
 import { existsSync } from 'node:fs'
 const executablePath =
   process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
@@ -22,22 +23,19 @@ try {
     await page.goto(base + '/?still' + (name.startsWith('light-') ? '&light' : ''))
     await page.waitForSelector('[data-theme="' + (name.startsWith('light-') ? 'light' : 'dark') + '"]')
     await page.waitForSelector('[data-state=ready]')
-    for (let i = 0; i < 8; i++) {
-      const scene = i < 5 ? i : 2
-      const file = i < 5 ? name + i : name + '-art' + (i - 5)
+    for (let i = 0; i < lastStop + 1 + 3; i++) {
+      if (process.env.CITY_ONLY && i !== 0) continue
+      const scene = i <= lastStop ? i : room.gallery
+      const file = i === 0 ? name + '-city' : i <= lastStop ? name + (i - 1) : name + '-art' + (i - lastStop - 1)
       await page.evaluate(
-        (i) =>
-          window.scrollTo(
-            0,
-            Math.round(((document.documentElement.scrollHeight - innerHeight) * i) / 4),
-          ),
-        scene,
+        (progress) => window.scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * progress)),
+        progressFromPosition(scene),
       )
       await page.waitForSelector('[data-scene="' + scene + '"]')
-      if (i >= 5)
+      if (i > lastStop)
         await page.evaluate(
           (index) => document.querySelectorAll('.projects button')[index].click(),
-          i - 5,
+          i - lastStop - 1,
         )
       await page.evaluate(
         () =>

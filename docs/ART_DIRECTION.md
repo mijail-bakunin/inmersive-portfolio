@@ -28,3 +28,61 @@ Con un ratón, la circunferencia del cursor se dilata al entrar en una superfici
 - Cada transición conecta dos espacios vivos. La curvatura cambia de sentido y la distorsión más fuerte se concentra en la unión. Evitar parpadeos de pantalla completa y ruido que oculte el rostro.
 - Conservar el contraste del texto y dejar visible la obra cuando se abre su ficha. En vertical los controles quedan por debajo de la descripción.
 - Comprobar la lectura desde un teléfono y la reducción de movimiento del sistema. El recorrido debe ser comprensible también con imágenes fijas.
+
+## Materiales de la ciudad
+
+La introducción Geometría imposible combina arquitectura 3D, materiales derivados de las referencias aportadas y una vista distante compuesta. Las proyecciones de figuras se integran como planos holográficos con barrido y pequeñas interferencias. La cámara y los edificios permanecen en el espacio 3D.
+
+Las imágenes suministradas para esta escena se usan únicamente en la ciudad. Se guardan versiones procesadas en `public/images/city`. Los originales permanecen fuera del proyecto. No se incorporaron fotogramas de la película ni marcas de terceros a los recursos de producción.
+
+Para reconstruir los materiales se requieren los originales que compartió el usuario. Las herramientas aceptan rutas locales.
+
+```sh
+node scripts/prepare-city-materials.mjs <hormigón> <pavimento>
+node scripts/prepare-city-projections.mjs <holograma> <grafitis> <horizonte>
+```
+
+Los mapas de color, normales y rugosidad se procesan con Sharp. Las formas y la señalética adicional se generan en el navegador. La imagen del horizonte solo amplía el fondo. Las estructuras cercanas, los ascensores, el tráfico y la lluvia se animan en 3D.
+
+
+### Fachadas y superficies de la revisión actual
+
+Las fachadas de las torres y los voladizos usan recortes rectificados de las referencias de ciudad aportadas por el usuario (`Gemini_Generated_Image_a17842cc60bfd7b7.jpeg` y `Gemini_Generated_Image_028d2962637d7a5c.jpeg`). Se generan mapas de color, normales, rugosidad y emisión. La estructura, las losas y los apoyos siguen siendo geometría 3D instanciada. Una parte de los volúmenes gira lentamente mientras otras torres cambian de altura.
+
+Los relieves próximos proceden de `Gemini_Generated_Image_34994cb66e122360 (1).jpeg`. El pavimento usa la referencia completa `Gemini_Generated_Image_34994cb66e122360 (3).jpeg`, con bordes mezclados para reducir uniones visibles. Tres figuras de calle se recortaron de `Gemini_Generated_Image_a17842cc60bfd7b7 (2).jpeg` y se animan como planos orientados. Los mapas de la ciudad se guardan en `public/images/city`.
+
+Para regenerar estos recursos con los originales locales se pueden ejecutar los siguientes comandos.
+
+```sh
+node scripts/prepare-city-facades.mjs <ciudad> <horizonte> <relieve>
+node scripts/prepare-city-pavement.mjs <pavimento>
+node scripts/prepare-city-people.mjs <calle>
+```
+
+Las figuras conservan la perspectiva de la imagen original y pueden verse planas desde ángulos laterales. Las fachadas usan superficies derivadas de las ilustraciones y geometría modelada. El resultado conserva una interpretación estilizada de la arquitectura de referencia.
+
+
+## Integración de las referencias de ciudad
+
+Los originales aportados se guardan en `public/textures/` con nombres descriptivos. El manifiesto `src/scene/assets.js` contiene las rutas, el espacio de color y la carga de cada recurso. Los mapas de detalle usan datos lineales. Las imágenes de color y emisión usan sRGB. La anisotropía toma el máximo admitido por el dispositivo.
+
+| Recurso | Uso en la escena |
+| --- | --- |
+| `wet-concrete.jpeg` | Losas, columnas y superficies de hormigón con proyección espacial, normal y rugosidad. |
+| `bauhaus-relief.jpeg` | Relieves de las paredes, frentes de voladizos y acceso al laberinto. |
+| `oxidized-ducts.jpeg` | Revestimientos y conductos de servicio. |
+| `wet-asphalt.jpeg` | Pavimento húmedo con mapas derivados, reflejos y ondas animadas de lluvia. |
+| `street-graffiti.jpeg` | Pintura y carteles de calle con máscara de transparencia. |
+| `neon-signs.jpeg` | Señales montadas sobre marcos, con mapas de emisión recortados. |
+| `geisha.jpeg` | Proyecciones aditivas con máscara, barrido e interferencias. Una de ellas cruza el recorrido. |
+| `hud.jpeg` | Diagramas de tránsito y anillos giratorios. |
+| `city-scale.jpeg` | Horizonte atmosférico de referencia. |
+| `aircraft-scale.jpeg` | Recortes de cargueros y vehículos en movimiento. |
+| `street-scale.jpeg` | Tres siluetas humanas a escala de calle. |
+
+Los mapas derivados se encuentran en `public/textures/derived/`. Para regenerarlos se ejecuta `node scripts/prepare-city-contract.mjs` desde la raíz. Las fachadas derivadas de las referencias anteriores se conservan en `public/images/city/` y se copian al conjunto de producción. La preparación de esas fachadas se documenta en la sección anterior.
+
+La carga espera los recursos de la ciudad antes de mostrar el primer plano. Si una imagen falla, se registra su ruta en la consola y se utiliza una superficie temporal. La escena conserva el recorrido de 48 segundos y la navegación reversible.
+
+El render usa iluminación fría, luces cálidas variables, niebla exponencial y tratamiento ACES. El brillo selectivo se calcula sobre una superficie de mayor rango cuando el dispositivo la admite. En otros dispositivos se conserva el render sin ese pase. Las figuras y aeronaves son recortes en planos y su perspectiva tiene límites. Los edificios, puentes y mecanismos mantienen su geometría tridimensional.
+

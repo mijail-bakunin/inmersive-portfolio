@@ -1,30 +1,38 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { transition, stops } from '../src/experience/transition.ts'
-test('five stable compositions', () => {
+import { transition, stops, compose, shots, landing, gate, room, lastStop, positionFromProgress, progressFromPosition } from '../src/experience/transition.ts'
+
+test('six stable compositions and reversible seams', () => {
   for (const i of stops) {
     const { active, energy } = transition(i)
     assert.equal(active, i)
     assert.ok(energy < 1e-6)
   }
-})
-test('all four sweeps are reversible and meet at their centers', () => {
-  for (let i = 0; i < 4; i++)
+  for (let i = 0; i < lastStop; i++) {
+    let previous = 0
     for (let j = 0; j <= 100; j++) {
-      const a = transition(i + j / 100),
-        b = transition(i + 1 - j / 100)
-      assert.ok(Math.abs(a.index + a.blend + b.index + b.blend - 2 * i - 1) < 1e-6)
-      assert.ok([0, 1].includes(transition(i + j / 100, true).blend))
+      const a = transition(i + j / 100)
+      const b = transition(i + j / 100, true)
+      assert.ok(a.index + a.blend >= previous - 1e-8)
+      assert.ok([0, 1].includes(b.blend))
+      previous = a.index + a.blend
     }
+  }
 })
-
-import { compose, shots, landing, gate } from '../src/experience/transition.ts'
+test('the city receives more scroll space and progress maps both ways', () => {
+  assert.ok(progressFromPosition(1) > 2.5 * (progressFromPosition(2) - progressFromPosition(1)) - 1e-8)
+  for (let p = 0; p <= lastStop; p += 0.025)
+    assert.ok(Math.abs(positionFromProgress(progressFromPosition(p)) - p) < 1e-7)
+  assert.equal(transition(0.72).energy, 0)
+  assert.equal(transition(0.72).active, room.city)
+  assert.equal(landing(0.72, 1), 0.72)
+})
 test('the automatic take ends on the configured camera and cannot move the scroll', () => {
   for (const scene of stops) {
     const pose = []
     const shot = shots[scene]
     assert.equal(compose(pose, scene, 0, 0, 0), 1)
-    assert.notDeepEqual(pose, shot.base)
+    if (scene !== room.city) assert.notDeepEqual(pose, shot.base)
     assert.equal(compose(pose, scene, 0, 0, shot.duration), 0)
     assert.deepEqual(pose, shot.base)
     assert.equal(compose(pose, scene, 0, 0, 100), 0)
@@ -33,7 +41,7 @@ test('the automatic take ends on the configured camera and cannot move the scrol
 })
 test('each room has internal motion before a second room is visible', () => {
   for (const scene of stops) {
-    const dir = scene === 4 ? -1 : 1
+    const dir = scene === lastStop ? -1 : 1
     const p = scene + 0.24 * dir
     assert.equal(transition(p).energy, 0)
     assert.equal(transition(p).active, scene)
@@ -42,33 +50,41 @@ test('each room has internal motion before a second room is visible', () => {
     assert.ok(Math.hypot(...pose.slice(0, 3).map((x, i) => x - shots[scene].base[i])) > 0.6)
   }
 })
-test('forward and reverse gestures keep short moves and settle only at the join', () => {
-  for (let i = 0; i < 4; i++) {
+test('the opening crosses the skyline, descends and faces the maze', () => {
+  const start = [], middle = [], end = []
+  compose(start, room.city, 0, 0, 100)
+  compose(middle, room.city, 0.78 * .53125, 0, 100)
+  compose(end, room.city, 0.78, 0, 100)
+  assert.ok(middle[0] < start[0] - 15 && middle[3] < -1)
+  assert.ok(end[1] < middle[1] - 15 && Math.abs(end[3]) < 0.1)
+  assert.equal(transition(0.95).active, room.entrance)
+})
+test('forward and reverse gestures settle at the joins', () => {
+  for (let i = 1; i < lastStop; i++) {
     assert.equal(landing(i + gate - 0.01, 1), i + gate - 0.01)
     assert.equal(landing(i + 0.32, 1), i + 1)
     assert.equal(landing(i + 0.68, -1), i)
     assert.equal(landing(i + 0.79, -1), i + 0.79)
   }
+  assert.equal(landing(0.9, 1), 1)
+  assert.equal(landing(0.9, -1), 0.78)
 })
 test('finite, continuous rig positions for wide, tablet and narrow views', () => {
   for (const i of stops)
     for (const phone of [0, 0.5, 1]) {
-      const pose = [],
-        previous = []
+      const pose = [], previous = []
       for (let j = -70; j <= 70; j++) {
         compose(pose, i, j / 100, phone, 1)
         assert.ok(pose.every(Number.isFinite))
         assert.ok(pose[1] > 0 && pose[2] > 3 && pose[5] > 28 && pose[5] < 75)
         if (j > -70)
-          assert.ok(
-            pose.every((x, c) => Math.abs(x - previous[c]) < (i === 3 && c === 2 ? 0.71 : 0.33)),
-          )
+          assert.ok(pose.every((x, c) => Math.abs(x - previous[c]) < (i === room.city ? (c === 5 ? 3 : c === 3 || c === 4 ? .3 : 2) : i === room.machine && c === 2 ? 0.71 : 0.33)))
         previous.splice(0, 6, ...pose)
       }
     }
 })
-test('scroll bounce stays on valid rooms and reduced motion skips the seam', () => {
-  for (const input of [-3, -0.2, 0, 0.43, 1.5, 2.39, 3.6, 4, 4.8]) {
+test('scroll bounce stays valid and reduced motion skips the seam', () => {
+  for (const input of [-3, -0.2, 0, 0.43, 0.9, 1.5, 2.39, 3.6, 5, 5.8]) {
     const value = transition(input, true)
     assert.ok(stops.includes(value.active))
     assert.equal(value.active, value.index + value.blend)

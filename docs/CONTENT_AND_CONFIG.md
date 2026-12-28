@@ -41,7 +41,7 @@ Reemplazá REPLACE_WITH_EMAIL, REPLACE_WITH_LINKEDIN_URL, REPLACE_WITH_GITHUB_UR
 | src/geometry/trace.ts | Semillas, trayectorias de partículas y barridos de malla |
 | src/shaders/post.ts | Revelado y curvatura de cada unión |
 | src/app/globals.css | Paleta de interfaz, tipografías y distribución del diálogo |
-| src/audio/ambience.ts | Síntesis y transición del ambiente. El volumen inicial está en site.ts |
+| src/audio/ambience.ts | Síntesis y transición del ambiente. El volumen inicial está en site.ts; durante la reproducción se ajusta desde la interfaz. |
 | src/audio/score.ts y music.ts | Composición de 16 compases, síntesis, pulsos y eco |
 | src/geometry/assembly.ts | Brazos articulados, corredores y transporte industrial |
 
