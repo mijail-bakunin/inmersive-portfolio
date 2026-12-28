@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { progressFromPosition } from '../src/experience/transition'
 import AxeBuilder from '@axe-core/playwright'
 const canvas = (page: Page) => page.locator('canvas')
 async function rendered(page: Page) {
@@ -7,8 +8,8 @@ async function rendered(page: Page) {
 }
 async function seek(page: Page, position: number) {
   await page.evaluate(
-    (p) => window.scrollTo(0, ((document.documentElement.scrollHeight - innerHeight) * p) / 4),
-    position,
+    (p) => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * p),
+    progressFromPosition(position),
   )
   await expect
     .poll(async () => Math.abs(Number(await canvas(page).getAttribute('data-offset')) - position))
@@ -30,7 +31,7 @@ test.afterEach(({ page }) => {
   expect(failures.get(page)).toEqual([])
 })
 
-test('all four reversible seams draw distinct, exposed frames with a single render surface', async ({
+test('all five reversible seams draw distinct, exposed frames with a single render surface', async ({
   page,
 }, info) => {
   test.setTimeout(150000)
@@ -38,9 +39,9 @@ test('all four reversible seams draw distinct, exposed frames with a single rend
   await page.goto('/?still&measure')
   await rendered(page)
   const scenes: number[][] = []
-  for (let i = 0; i <= 8; i++) {
+  for (let i = 0; i <= 10; i++) {
     await seek(page, i / 2)
-    if (i % 2)
+    if (i > 1 && i % 2)
       await expect
         .poll(async () => Number(await canvas(page).getAttribute('data-blend')))
         .toBeCloseTo(0.5, 1)
@@ -60,7 +61,7 @@ test('all four reversible seams draw distinct, exposed frames with a single rend
       return { gray, chroma: chroma / gray.length }
     }, frame.toString('base64'))
     expect(Math.max(...image.gray) - Math.min(...image.gray)).toBeGreaterThan(80)
-    expect(image.chroma).toBeLessThan(15)
+    if (i > 2) expect(image.chroma).toBeLessThan(15)
     const last = scenes.at(-1)
     if (last)
       expect(
@@ -68,30 +69,61 @@ test('all four reversible seams draw distinct, exposed frames with a single rend
       ).toBeGreaterThan(7)
     scenes.push(image.gray)
   }
-  for (const p of [3.5, 2.5, 1.5, 0.5, 0]) await seek(page, p)
+  for (const p of [4.5, 3.5, 2.5, 1.5, 1, 0.5, 0]) await seek(page, p)
   await expect(canvas(page)).toHaveCount(1)
 })
 
-test('a short wheel gesture stays within the shot and the automatic camera settles', async ({
+test('a short wheel gesture stays within the entrance shot and the camera settles', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 700, height: 460 })
   await page.goto('/?measure')
   await rendered(page)
+  await page.locator('.rail button').nth(1).click()
   const c = canvas(page)
+  await expect(c).toHaveAttribute('data-offset', '1.0000')
   await expect.poll(async () => Number(await c.getAttribute('data-take'))).toBeGreaterThan(0)
   await expect(c).toHaveAttribute('data-take', '0.000')
   const resting = await c.getAttribute('data-pose')
-  await page.mouse.wheel(0, 128)
-  await expect.poll(async () => Number(await c.getAttribute('data-offset'))).toBeGreaterThan(0.12)
+  await page.mouse.wheel(0, 80)
+  await expect.poll(async () => Number(await c.getAttribute('data-offset'))).toBeGreaterThan(1.12)
   await page.waitForTimeout(1300)
   const p = Number(await c.getAttribute('data-offset'))
-  expect(p).toBeGreaterThan(0.12)
-  expect(p).toBeLessThan(0.26)
+  expect(p).toBeGreaterThan(1.12)
+  expect(p).toBeLessThan(1.26)
   await expect(c).toHaveAttribute('data-blend', '0.000')
   expect(await c.getAttribute('data-pose')).not.toEqual(resting)
-  await page.mouse.wheel(0, -128)
-  await expect(c).toHaveAttribute('data-offset', '0.0000')
+  await page.mouse.wheel(0, -80)
+  await expect(c).toHaveAttribute('data-offset', '1.0000')
+})
+
+test('opening plays, scrubs in both directions and zooms', async ({ page }, info) => {
+  await page.setViewportSize({ width: 800, height: 500 })
+  await page.goto('/?measure')
+  await rendered(page)
+  const c = canvas(page)
+  await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Pause', exact: true }).click()
+  const slider = page.getByRole('slider', { name: 'Film position' })
+  for (const position of [187, 375, 460, 531, 719, 875, 1000, 460, 0]) {
+    await slider.fill(String(position))
+    await expect.poll(async () => Number(await c.getAttribute('data-offset')))
+      .toBeCloseTo(position / 1000 * .78, 2)
+    if ([0, 375, 531, 875].includes(position))
+      await page.screenshot({ path: info.outputPath('intro-' + position + '.jpg'), quality: 92 })
+  }
+  await page.evaluate(() => (document.activeElement as HTMLElement)?.blur())
+  await page.mouse.move(400, 250)
+  await page.mouse.wheel(0, -100)
+  await expect.poll(async () => Number(await c.getAttribute('data-zoom'))).toBeGreaterThan(1)
+  await page.keyboard.press('-')
+  await expect.poll(async () => Number(await c.getAttribute('data-zoom'))).toBeLessThan(1.1)
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(async () => Number(await c.getAttribute('data-offset'))).toBeGreaterThan(0)
+  await page.keyboard.press('ArrowLeft')
+  await expect.poll(async () => Number(await c.getAttribute('data-offset'))).toBeLessThan(.01)
+  await page.getByRole('button', { name: 'Continue to next scene' }).click()
+  await expect(page.locator('main')).toHaveAttribute('data-scene', '1')
 })
 
 test('full bleed expansion, keyboard wrap, scroll lock, focus and precise return', async ({
@@ -100,7 +132,7 @@ test('full bleed expansion, keyboard wrap, scroll lock, focus and precise return
   await page.setViewportSize({ width: 840, height: 560 })
   await page.goto('/?measure')
   await rendered(page)
-  await seek(page, 2.13)
+  await seek(page, 3.13)
   const list = page.locator('.projects button')
   const start = await page.evaluate(() => scrollY)
   await list.first().focus()
@@ -135,7 +167,7 @@ test('mobile details leave control space below every caption and support horizon
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?static')
-  await page.locator('.rail button').nth(2).click()
+  await page.locator('.rail button').nth(3).click()
   await page.locator('.projects button').first().click()
   const touch = await page.context().newCDPSession(page)
   await touch.send('Emulation.setTouchEmulationEnabled', { enabled: true })
@@ -170,7 +202,7 @@ test('system reduced motion disables travel and cuts directly to full artwork', 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?measure')
   await rendered(page)
-  await seek(page, 1.48)
+  await seek(page, 2.48)
   await expect(canvas(page)).toHaveAttribute('data-take', '0.000')
   await expect(canvas(page)).toHaveAttribute('data-blend', '0.000')
   await expect(page.locator('article')).toHaveCSS('opacity', '1')
@@ -188,7 +220,7 @@ test('losing the graphics context preserves the open work and keyboard navigatio
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?measure')
   await rendered(page)
-  await page.locator('.rail button').nth(2).click()
+  await page.locator('.rail button').nth(3).click()
   await page.locator('.projects button').first().click()
   await expect(canvas(page)).toHaveAttribute('data-focus', '1.000')
   await canvas(page).evaluate((c: HTMLCanvasElement) => {
@@ -203,5 +235,5 @@ test('losing the graphics context preserves the open work and keyboard navigatio
   await expect(page.locator('dialog.details .poster')).toHaveClass('poster art1')
   await page.keyboard.press('Escape')
   await page.keyboard.press('End')
-  await expect(page.locator('main')).toHaveAttribute('data-scene', '4')
+  await expect(page.locator('main')).toHaveAttribute('data-scene', '5')
 })

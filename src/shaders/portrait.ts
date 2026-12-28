@@ -1,6 +1,6 @@
 export const portraitVertex = `
 uniform sampler2D portrait;
-uniform float time,pressure;
+uniform float time,pressure,pulse;
 uniform vec2 cursor;
 varying vec2 portraitUv;
 varying float imageLight;
@@ -9,8 +9,9 @@ void main(){
   portraitUv=uv;
   vec3 p=position;
   imageLight=dot(texture2D(portrait,uv).rgb,vec3(.2126,.7152,.0722));
-  float hover=pressure*(1.-smoothstep(.025,.34,length((uv-cursor)*vec2(1.,1.45))));
-  p.z+=(imageLight-.08)*.18+hover*.045;
+  float distanceToCursor=length((uv-cursor)*vec2(1.,1.45));
+  float hover=max(pressure,pulse)*(1.-smoothstep(.008,.3,distanceToCursor));
+  p.z+=smoothstep(.04,.78,imageLight)*.052+hover*.035;
   float row=step(.982,hash(vec2(floor(uv.y*172.),floor(time*4.1))));
   p.x+=row*sin(time*19.+uv.y*37.)*(.008+pressure*.028);
   p.x+=hover*sin(time*17.+uv.y*58.)*.014;
@@ -20,17 +21,33 @@ void main(){
 
 export const portraitFragment = `
 uniform sampler2D portrait;
-uniform float amount,pressure,phase,time,daylight;
+uniform float amount,pressure,pulse,phase,time,daylight;
 uniform vec2 cursor;
+uniform vec2 flow;
 varying vec2 portraitUv;
 varying float imageLight;
 float hash(vec2 p){return fract(sin(dot(p,vec2(13.11,73.983)))*43758.5453);}
 void main(){
   vec2 uv=portraitUv;
   float frame=floor(time*3.8);
-  float burst=step(.976,hash(vec2(frame,floor(uv.y*71.))));
-  float slice=step(.952,hash(vec2(floor(uv.y*184.),floor(time*6.2))));
-  float hoverField=pressure*(1.-smoothstep(.025,.3,length((uv-cursor)*vec2(1.,1.45))));
+  vec2 cursorDelta=(uv-cursor)*vec2(1.,1.45);
+  float cursorDistance=length(cursorDelta);
+  float hoverField=max(pressure,pulse)*(1.-smoothstep(.008,.3,cursorDistance));
+  vec2 cursorMotion=flow*vec2(1.,1.45);
+  float cursorSpeed=clamp(length(cursorMotion)*.38,0.,1.3);
+  float movement=smoothstep(.018,.36,cursorSpeed);
+  vec2 travel=cursorSpeed>.015?normalize(cursorMotion):vec2(0.,-1.);
+  vec2 radial=cursorDistance>.0001?cursorDelta/cursorDistance:vec2(0.,1.);
+  vec2 tangent=vec2(-radial.y,radial.x);
+  vec2 flowTangent=vec2(-travel.y,travel.x);
+  float behind=max(0.,-dot(cursorDelta,travel));
+  float across=abs(dot(cursorDelta,flowTangent));
+  float wake=(1.-smoothstep(.025,.22,across))*exp(-behind*2.8)*smoothstep(.008,.05,behind)*movement;
+  float ripple=sin(cursorDistance*38.-time*9.);
+  float liquidWeight=clamp(hoverField*(.42+movement*.58)+wake*.72,0.,1.);
+  vec2 liquidOffset=(radial*(.005+ripple*.003)+tangent*(ripple*.004+movement*.002)+travel*(movement*.004))*liquidWeight;
+  float burst=step(.976,hash(vec2(frame,floor(uv.y*71.))))*hoverField;
+  float slice=step(.952,hash(vec2(floor(uv.y*184.),floor(time*6.2))))*hoverField;
   float glitchPulse=step(.73,hash(vec2(floor(time*18.),floor(uv.y*63.))));
   float cyberGlitch=hoverField*glitchPulse;
   float cyberLine=hoverField*step(.91,hash(vec2(floor(uv.y*221.),floor(time*12.))));
@@ -42,9 +59,9 @@ void main(){
   glitchTint=mix(glitchTint,vec3(.2,.9,.43),step(.8,palette));
   float shift=slice*(.002+burst*.033+pressure*.008)+cyberGlitch*.026+cyberLine*.02;
   vec3 source;
-  source.r=texture2D(portrait,uv+vec2(shift,0.)).r;
-  source.g=texture2D(portrait,uv+vec2(cyberGlitch*.002,0.)).g;
-  source.b=texture2D(portrait,uv-vec2(shift*1.45+cyberGlitch*.02,0.)).b;
+  source.r=texture2D(portrait,uv+liquidOffset+vec2(shift,0.)).r;
+  source.g=texture2D(portrait,uv+liquidOffset+vec2(cyberGlitch*.002,0.)).g;
+  source.b=texture2D(portrait,uv+liquidOffset-vec2(shift*1.45+cyberGlitch*.02,0.)).b;
   float lum=mix(dot(source,vec3(.2126,.7152,.0722)),imageLight,.08);
   float mask=smoothstep(.008,.035,lum);
   if(mask<.012)discard;
@@ -69,7 +86,8 @@ void main(){
   vec2 line=abs(fract(q-.5)-.5)/max(fwidth(q),vec2(.0001));
   float wire=1.-smoothstep(.05,.92,min(line.x,line.y));
   float travelReveal=smoothstep(.025,.18,abs(phase))*smoothstep(.42,.85,uv.x+phase*.085);
-  float reveal=max(travelReveal,hoverField*.86);
+  float wirePatch=hoverField*(1.-smoothstep(.045,.12,cursorDistance));
+  float reveal=max(travelReveal,wirePatch);
   vec3 wireTone=mix(vec3(.66,.7,.82)+vec3(.055,.025,.12),vec3(.68,.24,.96),hoverField*.62);
   c=mix(c,c*.18+wireTone,wire*mask*reveal*.86);
   float scan=1.-smoothstep(.18,.52,abs(fract(uv.y*184.+time*.12)-.5));
@@ -81,9 +99,10 @@ void main(){
 }`
 
 export const portraitDustVertex = `
-uniform float amount,pressure,time;
+uniform float amount,pressure,pulse,time;
 uniform vec2 resolution;
 uniform vec2 cursor;
+uniform vec2 flow;
 attribute vec3 seed;
 attribute vec2 imageUv;
 varying vec2 particleUv;
@@ -96,16 +115,28 @@ void main(){
   vec3 p=position;
   vec2 delta=(imageUv-cursor)*vec2(1.,1.5);
   float distanceToCursor=length(delta);
-  hover=pressure*(1.-smoothstep(.025,.22,distanceToCursor));
-  vec2 repel=normalize(delta+vec2(.0001));
-  float hoverScatter=smoothstep(0.,.72,max(0.,hover*.96-seed.x*.5));
-  scatter=max(heldScatter,hoverScatter);
+  float cursorHover=max(pressure,pulse)*(1.-smoothstep(.006,.245,distanceToCursor));
+  vec2 radial=distanceToCursor>.0001?delta/distanceToCursor:vec2(0.,1.);
+  vec2 tangent=vec2(-radial.y,radial.x);
+  vec2 cursorMotion=flow*vec2(1.,1.5);
+  float speed=clamp(length(cursorMotion)*.38,0.,1.3);
+  float movement=smoothstep(.018,.36,speed);
+  vec2 travel=speed>.015?normalize(cursorMotion):vec2(0.,-1.);
+  vec2 flowTangent=vec2(-travel.y,travel.x);
+  float behind=max(0.,-dot(delta,travel));
+  float across=abs(dot(delta,flowTangent));
+  float wake=(1.-smoothstep(.025,.22,across))*exp(-behind*2.8)*smoothstep(.008,.05,behind)*movement;
+  float ripple=sin(distanceToCursor*38.-time*9.+seed.x*7.+seed.y*3.);
+  float fluid=clamp(cursorHover*(.42+movement*.58)+wake*.72,0.,1.);
+  vec2 force=radial*(.18+movement*.16)+tangent*(.24+ripple*.09)+travel*(movement*.22);
+  p.xy+=force*fluid*(.85+seed.z*.3);
+  p.xy+=radial*ripple*fluid*.075;
+  p.z+=fluid*(.03+movement*.055+ripple*.018);
+  hover=max(cursorHover,wake*.82);
+  float hoverScatter=smoothstep(.035,.68,max(0.,hover*(.5+speed*.68)-seed.x*.54));
+  scatter=max(heldScatter,max(hoverScatter,wake*.75));
   p+=heldScatter*(vec3((seed.x-.47)*6.2,(seed.y-.5)*4.7,(seed.z-.5)*2.6+1.05));
   p.x+=heldScatter*.42*sin(time*1.4+seed.y*27.);
-  p.xy+=hoverScatter*repel*(.58+seed.y*.34);
-  p.z+=hoverScatter*(.26+seed.z*.28);
-  p.xy+=hover*repel*(.18+seed.y*.12);
-  p.x+=hover*sin(time*16.+seed.x*41.)*.034;
   chromatic=fract(seed.x*.73+seed.z*.29+imageUv.x*.68);
   vec4 mv=modelViewMatrix*vec4(p,1.);
   gl_Position=projectionMatrix*mv;
@@ -125,9 +156,11 @@ void main(){
   float lum=dot(photo,vec3(.2126,.7152,.0722));
   float subject=smoothstep(.008,.035,lum);
   vec3 stone=vec3(.28,.29,.34)+vec3(.09,.035,.19)*smoothstep(.08,.5,lum);
-  vec3 cyan=vec3(.035,.72,.98);
-  vec3 magenta=vec3(.98,.075,.56);
-  vec3 cyber=mix(cyan,magenta,smoothstep(.24,.78,chromatic));
+  vec3 cyber=vec3(.035,.72,.98);
+  cyber=mix(cyber,vec3(.56,.25,1.),step(.2,chromatic));
+  cyber=mix(cyber,vec3(.96,.12,.22),step(.4,chromatic));
+  cyber=mix(cyber,vec3(.15,.39,1.),step(.6,chromatic));
+  cyber=mix(cyber,vec3(.2,.9,.43),step(.8,chromatic));
   vec3 color=mix(stone,cyber,hover*.9);
   float visible=clamp(amount*1.25*(.32+.68*scatter)+hover*.78,0.,.98);
   gl_FragColor=vec4(color,visible*subject*dotMask);

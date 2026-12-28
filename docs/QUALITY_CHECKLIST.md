@@ -38,6 +38,7 @@ Para repetir una parte se puede usar `npm run test:e2e -- tests/cinema.spec.ts`.
 - [ ] Activar `prefers-reduced-motion` desde el sistema. Comprobar que se detienen las tomas y que las transiciones pasan directamente al encuadre estable.
 - [ ] Confirmar que la calidad se ajusta automáticamente y que la aplicación conserva un único Canvas en modo WebGL.
 - [ ] Revisar que el retrato local responda sin errores de shader, que el recorte no deje un plano rectangular y que la reconstrucción conserve la silueta.
-- [ ] Activar y pausar el sintetizador con el icono de barras. Confirmar que no arranque antes de la acción y que el volumen inicial sea automático.
+- [ ] Activar y pausar el sintetizador con el icono de barras. Confirmar que no arranque antes de la acción y ajustar el volumen con el control visible durante la reproducción.
+- [ ] Abrir el menú de escenas desde la cabecera, saltar a otra sección y cerrar con Escape.
 - [ ] Comprobar el borrador de contacto y que los canales sin configurar permanezcan ocultos.
 - [ ] Revisar el mismo flujo con lector de pantalla y hardware móvil real. Registrar los resultados en VALIDATION.md.

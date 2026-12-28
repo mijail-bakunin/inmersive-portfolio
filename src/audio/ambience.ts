@@ -1,10 +1,11 @@
 import { Music } from './music'
 import { get, motion, set } from '@/experience/state'
 import { rng } from '@/lib/math'
-import { smooth } from '@/experience/transition'
+import { smooth, room, lastStop } from '@/experience/transition'
 
-// Frequencies and amplitudes of five continuously crossfaded sound beds.
+// Frequencies and amplitudes of six continuously crossfaded sound beds.
 const voices = [
+  [49, 73.42, 98, 0.095, 0.028, 420],
   [55, 82.41, 110.2, 0.11, 0.032, 240],
   [73.42, 146.94, 220, 0.076, 0.018, 570],
   [98, 146.83, 293.96, 0.061, 0.01, 1050],
@@ -19,6 +20,10 @@ export class Ambience {
   air = this.context.createBiquadFilter()
   wind = this.context.createGain()
   music = new Music(this.context, this.output)
+  noise: AudioBuffer
+  reverb = this.context.createConvolver()
+  lastCinema = -1
+  nextSpark = 0
   interval = 0
   visibility = () => this.update()
   constructor() {
@@ -41,6 +46,16 @@ export class Ambience {
     const samples = buf.getChannelData(0)
     for (let i = 0; i < samples.length; i++) samples[i] = 2 * r() - 1
     const air = a.createBufferSource()
+    this.noise = buf
+    const impulse = a.createBuffer(2, Math.floor(a.sampleRate * 1.5), a.sampleRate)
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch)
+      for (let i = 0; i < data.length; i++) data[i] = (r() * 2 - 1) * Math.pow(1 - i / data.length, 3.2)
+    }
+    this.reverb.buffer = impulse
+    const roomGain = a.createGain()
+    roomGain.gain.value = .22
+    this.reverb.connect(roomGain).connect(this.output)
     air.buffer = buf
     air.loop = true
     this.air.type = 'lowpass'
@@ -50,16 +65,42 @@ export class Ambience {
     document.addEventListener('visibilitychange', this.visibility)
     this.interval = window.setInterval(() => this.update(), 70)
   }
+  accent(landing: boolean) {
+    const a = this.context, t = a.currentTime
+    const source = a.createBufferSource(), filter = a.createBiquadFilter(), envelope = a.createGain()
+    source.buffer = this.noise
+    filter.type = landing ? 'lowpass' : 'bandpass'
+    filter.frequency.setValueAtTime(landing ? 170 : 1800, t)
+    filter.Q.value = landing ? .7 : 2
+    envelope.gain.setValueAtTime(.0001, t)
+    envelope.gain.exponentialRampToValueAtTime(landing ? .32 : .045, t + .008)
+    envelope.gain.exponentialRampToValueAtTime(.0001, t + (landing ? .26 : .085))
+    source.connect(filter).connect(envelope)
+    envelope.connect(this.output)
+    envelope.connect(this.reverb)
+    source.onended = () => { source.disconnect(); filter.disconnect(); envelope.disconnect() }
+    source.start(t, 0, landing ? .3 : .1)
+  }
   update() {
     const t = this.context.currentTime,
       p = motion.scroll,
-      i = Math.min(3, Math.floor(p)),
+      i = Math.min(lastStop - 1, Math.floor(p)),
       fraction = smooth(p - i)
     const { audio, volume, project } = get()
-    this.music.advance(t, Math.max(0, 1 - Math.abs(p - 3)), audio && !document.hidden)
+    const film = p / .78
+    if (audio && !document.hidden && film >= 0 && film <= 1) {
+      const forward = this.lastCinema >= 0 && film > this.lastCinema && film - this.lastCinema < .025
+      if (forward && this.lastCinema < .875 && film >= .875) this.accent(true)
+      if (forward && film > .19 && film < .81 && t >= this.nextSpark) {
+        this.accent(false)
+        this.nextSpark = t + 1.8 + (Math.sin(t * 3) + 1) * 1.2
+      }
+    }
+    this.lastCinema = audio && film <= 1 ? film : -1
+    this.music.advance(t, Math.max(0, 1 - Math.abs(p - room.machine)), audio && !document.hidden)
     const v = (id: number) => voices[i][id] * (1 - fraction) + voices[i + 1][id] * fraction
     const beat =
-      Math.max(0, 1 - Math.abs(p - 3)) * Math.pow(0.5 + 0.5 * Math.sin(motion.time * 4.64), 8)
+      Math.max(0, 1 - Math.abs(p - room.machine)) * Math.pow(0.5 + 0.5 * Math.sin(motion.time * 4.64), 8)
     this.output.gain.setTargetAtTime(audio && !document.hidden ? volume : 0, t, 0.09)
     for (let j = 0; j < 3; j++) {
       this.tones[j].frequency.setTargetAtTime(v(j) + (project !== null ? j * 13 : 0), t, 0.18)

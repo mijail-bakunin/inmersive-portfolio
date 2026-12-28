@@ -4,24 +4,27 @@ import { assemblyLayout } from '@/geometry/assembly'
 import { gallery } from '@/scenes/Gallery'
 import { human } from '@/scenes/Human'
 import * as T from 'three'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { easing } from 'maath'
 import { Kit, type V } from '@/geometry/kit'
 import { stoneNoise } from '@/geometry/noise'
+import { city } from '@/scenes/City'
 import { entrance } from '@/scenes/Entrance'
 import { quadVertex, postFragment } from '@/shaders/post'
 import { levels, options } from '@/config/quality'
-import { compose, transition, clamp, smooth } from './transition'
+import { compose, transition, clamp, smooth, room, lastStop, cinemaRoll, cinemaSpan } from './transition'
 import { get, motion, set } from './state'
 
 const lamps: V[] = [
+  [-22, 12, 5],
   [0.66, 2.6, -1.72],
   [4, 1, 3],
   [0, 3, 1],
   [2.3, 3, 0],
   [3.3, 3, -1],
 ]
-const backgrounds = [0xbab9c2, 0x111114, 0x17151d, 0x1a181c, 0x131215]
-const stages = [entrance, human, gallery, machine, exit]
+const backgrounds = [0x111124, 0xbab9c2, 0x111114, 0x17151d, 0x1a181c, 0x131215]
+const stages = [city, entrance, human, gallery, machine, exit]
 
 export class Renderer {
   kits: (Kit | undefined)[] = []
@@ -29,6 +32,14 @@ export class Renderer {
   sparkAnchor = new T.Vector3()
   world = new T.Scene()
   sky = new T.Color()
+  cityFog = new T.FogExp2(0x090f18, .0085)
+  cityFrame = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType })
+  cityBloom?: UnrealBloomPass
+  cityBloomWidth = 0
+  cityBloomHeight = 0
+  maxAnisotropy = 1
+  cityHdr = false
+  rendererInitialized = false
   texture = stoneNoise()
   reflection = new T.WebGLRenderTarget(1, 1)
   frames: T.WebGLRenderTarget[]
@@ -48,6 +59,9 @@ export class Renderer {
     cut: { value: 0 },
     daylight: { value: 0 },
     human: { value: 0 },
+    city: { value: 0 },
+    cityOptics: { value: new T.Vector4() },
+    humanBounds: { value: new T.Vector4(0.5, 0.5, 0.3, 0.42) },
     drive: { value: 0 },
     machine: { value: 0 },
     factorySparks: { value: this.factorySparks },
@@ -65,6 +79,7 @@ export class Renderer {
   ray = new T.Raycaster()
   mouse = new T.Vector2()
   hits: T.Intersection[] = []
+  portraitCorners = [new T.Vector3(), new T.Vector3(), new T.Vector3(), new T.Vector3()]
   pointer = { x: 0, y: 0 }
   measureResources = new URLSearchParams(location.search).has('measure')
   width = 0
@@ -86,19 +101,31 @@ export class Renderer {
   }
   prepare(i: number) {
     if (!this.kits[i]) {
-      const k = new Kit(i, this.texture, this.reflection.texture, lamps[i])
+      const k = new Kit(i - 1, this.texture, this.reflection.texture, lamps[i])
+      k.maxAnisotropy = this.maxAnisotropy
       stages[i](k)
       this.kits[i] = k
     }
     return this.kits[i]!
   }
   render(gl: T.WebGLRenderer, camera: T.PerspectiveCamera, dt: number) {
+    if (!this.rendererInitialized) {
+      this.rendererInitialized = true
+      this.maxAnisotropy = gl.capabilities.getMaxAnisotropy()
+      this.cityHdr = gl.extensions.has('EXT_color_buffer_float')
+      if (!this.cityHdr) this.cityFrame.texture.type = T.UnsignedByteType
+      gl.toneMapping = T.ACESFilmicToneMapping
+      gl.toneMappingExposure = 1.05
+      gl.outputColorSpace = T.SRGBColorSpace
+    }
     const state = get(),
       q = levels[state.quality]
     const info = transition(motion.scroll, state.reduced)
     const { index, active } = info
-    const isolate = active === 2 && state.project !== null
-    const blend = isolate ? Number(index === 1) : info.blend
+    const isolate = active === room.gallery && state.project !== null
+    const rawBlend = isolate ? Number(index === room.human) : info.blend
+    // Avoid rendering a nearly invisible room at the ends of a transition.
+    const blend = rawBlend < .001 ? 0 : rawBlend > .999 ? 1 : rawBlend
     const energy = isolate ? 0 : info.energy
     const staticFrame = state.reduced || state.still
     this.width = gl.domElement.width
@@ -108,6 +135,7 @@ export class Renderer {
     gl.info.reset()
     const delta = Math.min(0.2, dt)
     if (!staticFrame) motion.time += delta
+    motion.facePulse = Math.max(0, motion.facePulse - delta * 2.6)
     easing.damp(this.pointer, 'x', staticFrame ? 0 : motion.x, 0.31, delta)
     easing.damp(this.pointer, 'y', staticFrame ? 0 : motion.y, 0.31, delta)
     if (active !== this.room) {
@@ -127,9 +155,12 @@ export class Renderer {
     this.reflection.setSize(Math.ceil(w * q.reflection), Math.ceil(h * q.reflection))
     for (let j = 0; j < 2; j++) {
       if ((j === 1 && blend === 0) || (j === 0 && blend === 1)) continue
-      const i = index + j,
-        k = this.prepare(i),
-        frame = this.frames[j]
+      const i = index + j
+      const k = this.prepare(i)
+      if (i === room.city && !k.assetsReady) return
+      const frame = i === room.city ? this.cityFrame : this.frames[j]
+      if (j === 0) this.uniforms.first.value = frame.texture
+      else this.uniforms.second.value = frame.texture
       const offset = state.reduced ? 0 : motion.scroll - i
       k.take = compose(
         this.pose,
@@ -140,6 +171,7 @@ export class Renderer {
       )
       k.shared.phase.value = offset
       k.shared.daylight.value = Number(state.light)
+      this.world.fog = i === room.city ? this.cityFog : null
       this.world.add(k.root)
       k.active = active === i
       k.quality = state.quality
@@ -149,17 +181,18 @@ export class Renderer {
       frame.setSize(w, h)
       const parallax = options.parallax * (1 - motion.focus)
       const pose = this.pose
-      const x = pose[0] + this.pointer.x * 0.155 * parallax
-      const y = pose[1] + this.pointer.y * 0.105 * parallax
+      const x = pose[0] + (i === room.city ? 0 : this.pointer.x * 0.155 * parallax)
+      const y = pose[1] + (i === room.city ? 0 : this.pointer.y * 0.105 * parallax)
       const z = pose[2]
       const pitch = pose[3]
       camera.position.set(x, y, z)
       camera.aspect = aspect
-      camera.fov = pose[5] + energy * 3.4
-      camera.rotation.set(pitch, pose[4] - this.pointer.x * 0.011 * parallax, 0, 'YXZ')
+      camera.fov = (pose[5] + energy * 3.4) / (i === room.city ? motion.cinemaZoom : 1)
+      const roll = i === room.city ? cinemaRoll(offset / cinemaSpan) : 0
+      camera.rotation.set(pitch, pose[4] - (i === room.city ? 0 : this.pointer.x * 0.011 * parallax), roll, 'YXZ')
       camera.updateProjectionMatrix()
       camera.updateMatrixWorld()
-      if (i === 3) {
+      if (i === room.machine) {
         assemblyLayout.sparkStations.forEach((station, emitter) => {
           const side = emitter % 2 ? -1 : 1
           this.sparkAnchor
@@ -180,9 +213,9 @@ export class Renderer {
           )
         })
       }
-      if (k.active && k.picks.length && state.project === null && !state.still) {
+      if (k.active && k.picks.length && state.project === null && !state.menu && !state.still) {
         // A click may arrive between frames, particularly on touch screens.
-        const click = i === 2 ? motion.pick : null
+        const click = i === room.gallery ? motion.pick : null
         if (click) this.mouse.set(...click)
         else this.mouse.set(motion.x, motion.y)
         this.ray.setFromCamera(this.mouse, camera)
@@ -200,15 +233,20 @@ export class Renderer {
             break
           }
         }
+        if (i === room.human && motion.faceClick) {
+          if (id === 0 && !state.reduced) motion.facePulse = 1
+          motion.faceClick = false
+        }
         if (click) {
           motion.pick = null
           if (id !== null) set({ project: id })
         }
         motion.over = id !== null
-        if (i === 2 && state.hover !== (motion.label ?? id)) set({ hover: motion.label ?? id })
+        if (i === room.gallery && state.hover !== (motion.label ?? id)) set({ hover: motion.label ?? id })
       }
       const over =
         k.active &&
+        !state.menu &&
         state.project === null &&
         motion.over &&
         motion.inside &&
@@ -220,13 +258,14 @@ export class Renderer {
         delta,
       )
       if (k.active) {
-        const action = over ? (i === 2 ? 'open' : i === 1 ? 'hold' : 'probe') : ''
+        const action = over ? (i === room.gallery ? 'open' : i === room.human ? 'hold' : 'probe') : ''
         if (document.documentElement.dataset.action !== action)
           document.documentElement.dataset.action = action
         if (this.measureResources) gl.domElement.dataset.proximity = k.shared.proximity.value.toFixed(3)
       }
       k.ticks.forEach((fn) => fn(motion.time, delta, offset))
-      if (k.floor && !(i === 2 && motion.focus === 1)) {
+      if (i === room.human && k.portraitHead) this.updatePortraitBounds(k, camera)
+      if (k.floor && !(i === room.gallery && motion.focus === 1)) {
         k.floor.visible = false
         camera.position.y = -y
         camera.rotation.x = -pitch
@@ -238,23 +277,38 @@ export class Renderer {
       }
       gl.setRenderTarget(frame)
       gl.render(this.world, camera)
+      if (i === room.city && this.cityHdr && state.quality > 0) {
+        if (!this.cityBloom) this.cityBloom = new UnrealBloomPass(new T.Vector2(1, 1), .45, .55, .92)
+        const bw = Math.max(1, Math.round(w * .45)), bh = Math.max(1, Math.round(h * .45))
+        if (bw !== this.cityBloomWidth || bh !== this.cityBloomHeight) {
+          this.cityBloom.setSize(bw, bh)
+          this.cityBloomWidth = bw; this.cityBloomHeight = bh
+        }
+        this.cityBloom.render(gl, frame, frame, delta, false)
+      }
       this.world.remove(k.root)
     }
     const u = this.uniforms
     u.px.value.set(1 / w, 1 / h)
     u.time.value = motion.time
     u.daylight.value = Number(state.light)
-    u.human.value = Number(active === 1 && motion.inside && motion.over && !state.reduced && !isolate)
-    u.machine.value = isolate ? 0 : index === 3 ? 1 - blend : index === 2 ? blend : 0
+    u.human.value = Number(active === room.human && motion.inside && motion.over && !state.reduced && !isolate)
+    u.machine.value = isolate ? 0 : index === room.machine ? 1 - blend : index === room.gallery ? blend : 0
     u.progress.value = blend
     u.energy.value = energy
     u.grain.value = options.grain
     u.curve.value = options.curve
     u.exposure.value = options.exposure
     u.bloom.value = q.bloom
-    u.cut.value = index
-    u.drive.value = state.reduced || isolate ? 0 : smooth(Math.abs(motion.scroll - active) / 0.38)
-    u.crt.value = state.reduced ? 0 : 0.3 + 0.62 * (index === 1 ? 1 - blend : index === 0 ? blend : 0)
+    u.city.value = index === room.city ? 1 - blend : 0
+    const ct = clamp(motion.scroll / cinemaSpan)
+    const pass = index === room.city && !state.reduced ? smooth((ct - .38) / .05) * (1 - smooth((ct - .47) / .055)) : 0
+    const fall = index === room.city && !state.reduced ? smooth((ct - .55) / .09) * (1 - smooth((ct - .81) / .08)) : 0
+    const flare = index === room.city ? smooth((ct - .34) / .06) * (1 - smooth((ct - .47) / .07)) : 0
+    u.cityOptics.value.set(pass, fall, flare, ct)
+    u.cut.value = index - 1
+    u.drive.value = state.reduced || isolate || index === room.city ? 0 : smooth(Math.abs(motion.scroll - active) / 0.38)
+    u.crt.value = state.reduced || index === room.city ? 0 : 0.3 + 0.62 * (index === room.human ? 1 - blend : index === room.entrance ? blend : 0)
     gl.setRenderTarget(null)
     gl.render(this.quad, this.quadCamera)
     if (this.measureResources) {
@@ -263,12 +317,13 @@ export class Renderer {
       data.take = this.kits[active]?.take.toFixed(3)
       data.focus = motion.focus.toFixed(3)
       data.expanded = String(motion.expanded)
-      data.dispersion = String(this.kits[1]?.dispersed ?? 0)
+      data.dispersion = String(this.kits[room.human]?.dispersed ?? 0)
       data.blend = blend.toFixed(3)
       data.pose = this.pose.join(',')
+      data.zoom = motion.cinemaZoom.toFixed(3)
       gl.domElement.dataset.resources = gl.info.memory.geometries + '/' + gl.info.memory.textures
     }
-    if (!this.started) {
+    if (!this.started && (this.kits[room.city]?.assetsReady ?? true)) {
       this.started = true
       set({ status: 'ready' })
     }
@@ -276,12 +331,40 @@ export class Renderer {
     if (
       energy < 0.01 &&
       state.quality > 0 &&
-      active < 4 &&
+      active < lastStop &&
       !this.kits[active + 1] &&
       this.frameCount > 8
     )
       this.prepare(active + 1)
     if (!state.still) this.measure(gl, dt)
+  }
+  updatePortraitBounds(k: Kit, camera: T.PerspectiveCamera) {
+    const head = k.portraitHead
+    if (!head) return
+    k.root.updateMatrixWorld(true)
+    const halfWidth = k.portraitSize.x * 0.5
+    const halfHeight = k.portraitSize.y * 0.5
+    const points = this.portraitCorners
+    points[0]!.set(-halfWidth, -halfHeight, 0).applyMatrix4(head.matrixWorld).project(camera)
+    points[1]!.set(halfWidth, -halfHeight, 0).applyMatrix4(head.matrixWorld).project(camera)
+    points[2]!.set(halfWidth, halfHeight, 0).applyMatrix4(head.matrixWorld).project(camera)
+    points[3]!.set(-halfWidth, halfHeight, 0).applyMatrix4(head.matrixWorld).project(camera)
+    let minX = Infinity
+    let minY = Infinity
+    let maxX = -Infinity
+    let maxY = -Infinity
+    for (const point of points) {
+      minX = Math.min(minX, point.x)
+      minY = Math.min(minY, point.y)
+      maxX = Math.max(maxX, point.x)
+      maxY = Math.max(maxY, point.y)
+    }
+    this.uniforms.humanBounds.value.set(
+      0.5 + (minX + maxX) * 0.25,
+      0.5 + (minY + maxY) * 0.25,
+      Math.max((maxX - minX) * 0.275, 0.012),
+      Math.max((maxY - minY) * 0.275, 0.012),
+    )
   }
   measure(gl: T.WebGLRenderer, dt: number) {
     this.elapsed += dt
@@ -305,6 +388,8 @@ export class Renderer {
     this.kits.forEach((k) => k?.dispose())
     this.texture.dispose()
     this.reflection.dispose()
+    this.cityFrame.dispose()
+    this.cityBloom?.dispose()
     this.quad.geometry.dispose()
     this.quad.material.dispose()
   }
