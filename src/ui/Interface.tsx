@@ -1,3 +1,5 @@
+import { room } from '@/experience/transition'
+import CinemaControls from './CinemaControls'
 import Preferences from './Preferences'
 import Sound from './Sound'
 import Contact from './Contact'
@@ -96,11 +98,11 @@ export default function Interface() {
           {current.lines.map((l, i) => (
             <span key={l}>
               {l}
-              {i === current.lines.length - 1 && scene !== 4 && <em>.</em>}
+              {i === current.lines.length - 1 && scene !== room.exit && <em>.</em>}
             </span>
           ))}
         </h1>
-        {scene === 3 && (
+        {scene === room.machine && (
           <ol className="sectors micro">
             {areas.map((name, i) => (
               <li
@@ -114,7 +116,7 @@ export default function Interface() {
             ))}
           </ol>
         )}
-        {scene === 1 && status === 'ready' && (
+        {scene === room.human && status === 'ready' && (
           <button
             type="button"
             className="interact"
@@ -129,9 +131,10 @@ export default function Interface() {
             <span className="circle" aria-hidden>+</span>
           </button>
         )}
-        {scene === 4 && <Contact />}
+        {scene === room.exit && <Contact />}
       </article>
-      {scene === 2 && <Projects />}
+      {scene === room.city && status === 'ready' && <CinemaControls />}
+      {scene === room.gallery && <Projects />}
       <nav className="rail" aria-label={t.nav}>
         {scenes.map(({ name }, i) => (
           <button

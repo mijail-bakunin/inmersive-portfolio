@@ -198,11 +198,14 @@ export function human(k: Kit) {
       const cursorX = motion.contactX / portraitWidth + 0.5
       const cursorY = motion.contactY / portraitHeight + 0.5
       params.cursor.value.set(cursorX, cursorY)
-      if (cursorReady && dt > 0)
-        params.flow.value
-          .set((cursorX - lastCursorX) / dt, (cursorY - lastCursorY) / dt)
-          .clampLength(0, 2.8)
-      else params.flow.value.set(0, 0)
+      const velocityX = cursorReady && dt > 0 ? (cursorX - lastCursorX) / dt : 0
+      const velocityY = cursorReady && dt > 0 ? (cursorY - lastCursorY) / dt : 0
+      params.flow.value
+        .set(
+          T.MathUtils.damp(params.flow.value.x, velocityX, 16, dt),
+          T.MathUtils.damp(params.flow.value.y, velocityY, 16, dt),
+        )
+        .clampLength(0, 2.8)
       lastCursorX = cursorX
       lastCursorY = cursorY
       cursorReady = true

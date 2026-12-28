@@ -41,7 +41,7 @@ export default function World() {
     <Canvas
       gl={{ alpha: false, antialias: false, powerPreference: 'high-performance' }}
       dpr={[0.8, levels[quality].dpr]}
-      camera={{ near: 0.07, far: 110 }}
+      camera={{ near: 0.07, far: 260 }}
     >
       <Stage />
     </Canvas>

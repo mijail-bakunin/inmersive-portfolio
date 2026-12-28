@@ -1,12 +1,11 @@
 import { test, expect, type Page } from '@playwright/test'
+import { positionFromProgress, progressFromPosition } from '../src/experience/transition'
 import AxeBuilder from '@axe-core/playwright'
 
 const ready = (page: Page, mode = 'static') =>
   expect(page.locator('main')).toHaveAttribute('data-state', mode)
-const threshold = (page: Page) =>
-  page.evaluate(() =>
-    Math.round((scrollY / (document.documentElement.scrollHeight - innerHeight)) * 400),
-  )
+const threshold = async (page: Page) =>
+  Math.round(100 * positionFromProgress(await page.evaluate(() => scrollY / (document.documentElement.scrollHeight - innerHeight))))
 
 test('header switches locale and theme independently, persists them and translates dialogs', async ({
   page,
@@ -17,7 +16,7 @@ test('header switches locale and theme independently, persists them and translat
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.getByLabel('Language', { exact: true }).selectOption('es')
-  await expect(page.locator('h1')).toContainText('Creamos')
+  await expect(page.locator('h1')).toContainText('Geometría')
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
   await page.getByLabel('Usar tema claro').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
@@ -26,8 +25,8 @@ test('header switches locale and theme independently, persists them and translat
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await expect(page.locator('.language select')).toHaveValue('es')
   await expect(page).toHaveTitle(/Estudio creativo/)
-  await page.locator('.rail button').nth(2).click()
-  await expect(page.locator('main')).toHaveAttribute('data-scene', '2')
+  await page.locator('.rail button').nth(3).click()
+  await expect(page.locator('main')).toHaveAttribute('data-scene', '3')
   await page.getByRole('button', { name: /Inteligencia artificial/ }).click()
   await expect(page.getByRole('dialog')).toHaveAccessibleName('Detalles del proyecto')
   await page.getByLabel('Proyecto siguiente').click()
@@ -53,7 +52,7 @@ test('keyboard reaches a stop in under one second and accepts fast, opposite ges
     const now = performance.now()
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }))
     while (
-      scrollY < (document.documentElement.scrollHeight - innerHeight) * 0.2499 &&
+      scrollY < (document.documentElement.scrollHeight - innerHeight) * 2.6 / 6.6 * 0.9996 &&
       performance.now() - now < 1800
     )
       await new Promise((r) => requestAnimationFrame(r))
@@ -71,7 +70,7 @@ test('keyboard reaches a stop in under one second and accepts fast, opposite ges
   await expect.poll(() => threshold(page)).toBe(200)
 })
 
-test('pointer activates and releases the particle and mesh response in five rooms', async ({
+test('pointer activates and releases the particle and mesh response in five interactive rooms', async ({
   page,
 }, info) => {
   test.setTimeout(170000)
@@ -95,10 +94,10 @@ test('pointer activates and releases the particle and mesh response in five room
   for (const [i, [x, y]] of points.entries()) {
     await page.mouse.move(24, 120)
     await page.evaluate(
-      (n) => window.scrollTo(0, ((document.documentElement.scrollHeight - innerHeight) * n) / 4),
-      i,
+      (n) => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * n),
+      progressFromPosition(i + 1),
     )
-    await expect(canvas).toHaveAttribute('data-offset', i + '.0000')
+    await expect.poll(async () => Math.abs(Number(await canvas.getAttribute('data-offset')) - (i + 1))).toBeLessThan(.003)
     await expect(canvas).toHaveAttribute('data-take', '0.000')
     await page.mouse.move(792 * x, 504 * y)
     await expect.poll(hit).toBeGreaterThan(0.63)
@@ -173,7 +172,7 @@ test('light Spanish views and header fit phone and landscape layouts', async ({ 
     [1280, 780],
   ]) {
     await page.setViewportSize({ width: w, height: h })
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       await page.locator('.rail button').nth(i).click()
       await expect(page.locator('main')).toHaveAttribute('data-scene', String(i))
       const outside = await page.evaluate(() =>

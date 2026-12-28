@@ -1,6 +1,6 @@
 # Strata™ · Portfolio 3D
 
-Un recorrido en cinco escenas desarrollado con Next.js, React Three Fiber y Three.js. La marca es provisional y las tres obras son conceptos ficticios. No requiere una cuenta, servidor de datos ni claves de API.
+Un recorrido en seis escenas desarrollado con Next.js, React Three Fiber y Three.js. La marca es provisional y las tres obras son conceptos ficticios. No requiere una cuenta, servidor de datos ni claves de API.
 
 ## Ejecución local
 
@@ -20,6 +20,19 @@ npm start
 
 La instalación inicial obtiene los paquetes de npm. Las fuentes se distribuyen localmente con Fontsource. Las escenas y los sonidos funcionan sin servicios externos.
 
+## Intro cinematográfica · Geometría imposible
+
+La apertura reproduce un recorrido 3D de aproximadamente 32 segundos. La cámara recorre el horizonte, atraviesa una proyección de tránsito, desciende entre las torres y frena frente al laberinto. Al terminar, continúa hacia La entrada.
+
+- Usá pausa y reproducción para detener o repetir la intro.
+- Arrastrá horizontalmente o mové el control de tiempo para avanzar y retroceder.
+- La rueda sobre la escena acerca y aleja. También sirven los botones + y − o las teclas + y −.
+- Las flechas izquierda y derecha recorren la intro. Page Up/Down y el menú permiten cambiar de escena.
+- El audio sigue apagado hasta activarlo. Los efectos de llegada y chispas acompañan el recorrido cuando está habilitado.
+- Con movimiento reducido se presenta un encuadre fijo y se conserva la navegación.
+
+La cámara y los tiempos se ajustan en src/experience/transition.ts. La ciudad se construye en src/scenes/City.ts, CityCinema.ts y CityLandmarks.ts. Las capturas de los momentos principales están en docs/captures/v5.
+
 ## Tercera iteración
 
 La entrada, el retrato, la galería, la fábrica y el portal comparten una cámara. The Human Element usa la imagen de referencia que aportaste, con profundidad 2.5D y descomposición localizada en partículas y glitch CRT al pasar el puntero. El modo oscuro conserva la imagen de plata sobre carbón y el naranja de la interfaz. El modo claro trabaja el entorno en marfil, plata y grafito. La cabecera ofrece idioma, tema y un icono de audio.
@@ -32,7 +45,7 @@ Todos los textos editables del sitio están en `src/config/site.ts`, incluidos t
 
 ## Recorrido
 
-- Usá la rueda, el gesto vertical, la barra lateral, las flechas, Page Up/Down, Inicio y Fin. Los saltos de teclado duran 480 ms.
+- Usá los controles de la intro para recorrerla. En las demás escenas, usá la rueda, el gesto vertical, la barra lateral, las flechas, Page Up/Down, Inicio y Fin. Los saltos de teclado duran 480 ms.
 - En The Human Element, el puntero arrastra partículas en un campo fluido, con un parche pequeño de wireframe y glitches localizados. Un clic da un impulso breve. El rostro gira con el cursor. Mantené presionado el botón «+» para dispersar la imagen completa; al soltar, se recompone.
 - En Selected Works elegí un panel. La ficha abre a pantalla completa. Usá sus flechas, las teclas izquierda/derecha o un deslizamiento para cambiar de proyecto; el icono «×» o Escape cierra y devuelve el foco.
 - En The Machine recorré la cinta entre dos filas de 16 brazos articulados hasta el reactor original. En escritorio, pasar por las áreas modifica la fase de los brazos y del núcleo.

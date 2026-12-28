@@ -3,17 +3,38 @@ export function smooth(x: number) {
   const u = clamp(x)
   return u * u * (3 - 2 * u)
 }
-export const stops = [0, 1, 2, 3, 4]
+export const room = { city: 0, entrance: 1, human: 2, gallery: 3, machine: 4, exit: 5 } as const
+export const lastStop = room.exit
+export const stops = [0, 1, 2, 3, 4, 5]
+const cityWeight = 2.6
+const journeyWeight = cityWeight + lastStop - 1
+// The opening has more scroll space while the remaining rooms retain their pacing.
+export function positionFromProgress(progress: number) {
+  const distance = clamp(progress) * journeyWeight
+  return distance <= cityWeight ? distance / cityWeight : 1 + distance - cityWeight
+}
+export function progressFromPosition(position: number) {
+  const p = clamp(position / lastStop) * lastStop
+  return (p <= 1 ? p * cityWeight : cityWeight + p - 1) / journeyWeight
+}
+export const cinemaSpan = 0.78
+export const cinemaSeconds = 48
 export const gate = 0.285
 export function transition(p: number, reduced = false) {
-  const position = clamp(p / 4) * 4
-  const index = Math.min(Math.floor(position), 3),
+  const position = clamp(p / lastStop) * lastStop
+  const index = Math.min(Math.floor(position), lastStop - 1),
     t = position - index
-  const blend = reduced ? Number(t >= 0.5) : smooth((t - gate) / (1 - 2 * gate))
-  return { index, t, blend, active: Math.round(position), energy: 4 * blend * (1 - blend) }
+  const opening = index === room.city
+  const blend = reduced ? Number(t >= (opening ? 0.89 : 0.5)) : opening ? smooth((t - 0.78) / 0.22) : smooth((t - gate) / (1 - 2 * gate))
+  const active = opening ? Number(t >= 0.89) : Math.round(position)
+  return { index, t, blend, active, energy: 4 * blend * (1 - blend) }
 }
 // Keep short gestures in the current shot. Only finish a cut if two rooms are visible.
 export function landing(p: number, direction: number) {
+  if (p > 0 && p < 1) {
+    if (p <= 0.78) return p
+    return direction > 0 ? 1 : direction < 0 ? 0.78 : Math.round(p)
+  }
   const rest = Math.round(p)
   if (Math.abs(p - rest) <= gate) return p
   return direction > 0 ? Math.ceil(p) : direction < 0 ? Math.floor(p) : rest
@@ -24,6 +45,14 @@ export function landing(p: number, direction: number) {
 type Pose = [number, number, number, number, number, number]
 type Shot = { base: Pose; enter: Pose; leave: Pose; pickup: Pose; phone: Pose; duration: number }
 export const shots: Shot[] = [
+  {
+    base: [8, 20, 54, 0.015, 0.24, 57],
+    enter: [0, 0, 0, 0, 0, 0],
+    leave: [0, 0, 0, 0, 0, 0],
+    pickup: [0, 0, 0, 0, 0, 0],
+    phone: [0, 0, 0, 0, 0, 8],
+    duration: 3.2,
+  },
   {
     base: [0, 1.84, 12, 0.125, 0, 52],
     enter: [0, 0, 0, 0, 0, 0],
@@ -65,13 +94,52 @@ export const shots: Shot[] = [
     duration: 2.45,
   },
 ]
+// A continuous path from the skyline into the canyon and down to the maze.
+const cityPath: [number, Pose][] = [
+  [0, [8, 20, 54, 0.015, 0.24, 57]],
+  [0.16, [0, 20, 46, -0.035, 0.27, 57]],
+  [0.32, [-13, 20, 30, -0.19, 0.38, 56]],
+  [0.405, [-18.4, 24, 21.5, -0.61, 0.15, 61]],
+  [0.48, [-21, 31, 13, -1.18, 0.02, 65]],
+  [0.55, [-22, 33, 8, -1.39, 0, 65]],
+  [0.64, [-22.45, 28, 7.4, -1.43, 0, 68]],
+  [0.74, [-21.7, 15, 7, -1.40, 0, 71]],
+  [0.805, [-22, 6.4, 8, -0.92, 0, 64]],
+  [0.86, [-22, 2.1, 9.4, -0.06, 0, 55]],
+  [1, [-22, 2.15, 9.4, -0.015, 0, 55]],
+]
+export function cinemaRoll(t: number) {
+  return 0.14 * Math.sin(Math.PI * smooth((t - 0.46) / 0.39))
+}
+function composeCity(out: number[], offset: number, mobile: number, take: number) {
+  const t = clamp(offset / cinemaSpan)
+  let segment = 0
+  while (segment < cityPath.length - 2 && t > cityPath[segment + 1]![0]) segment++
+  const [a, from] = cityPath[segment]!
+  const [b, to] = cityPath[segment + 1]!
+  const u = (t - a) / (b - a)
+  const previous = cityPath[Math.max(0, segment - 1)]!
+  const next = cityPath[Math.min(cityPath.length - 1, segment + 2)]!
+  for (let i = 0; i < 6; i++) {
+    const m0 = segment === 0 ? 0 : (to[i]! - previous[1][i]!) / (b - previous[0]) * (b - a)
+    const m1 = segment === cityPath.length - 2 ? 0 : (next[1][i]! - from[i]!) / (next[0] - a) * (b - a)
+    out[i] = (2*u**3-3*u**2+1)*from[i]! + (u**3-2*u**2+u)*m0 +
+      (-2*u**3+3*u**2)*to[i]! + (u**3-u**2)*m1
+    out[i] += take * shots[room.city]!.pickup[i]!
+  }
+  out[5] += mobile * Math.min(8, 74 - out[5])
+}
 export function compose(out: number[], scene: number, offset: number, mobile: number, elapsed: number) {
   const shot = shots[scene]
   const before = smooth(-offset / 0.52),
     after = smooth(offset / 0.52)
   const take = (1 - smooth(elapsed / shot.duration)) * (1 - smooth(Math.abs(offset) / 0.37))
+  if (scene === room.city) {
+    composeCity(out, offset, mobile, take)
+    return take
+  }
   for (let i = 0; i < 6; i++) {
-    const panCorrection = i === 0 ? 0.61 : i === 2 && scene !== 3 ? 0.35 : i === 4 ? 0.3 : 0
+    const panCorrection = i === 0 ? 0.61 : i === 2 && scene !== room.machine ? 0.35 : i === 4 ? 0.3 : 0
     out[i] =
       shot.base[i] +
       mobile * shot.phone[i] +

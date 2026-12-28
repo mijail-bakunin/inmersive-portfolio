@@ -232,3 +232,66 @@ Una corrida intermedia de E2E falló la aserción de asentamiento por un valor r
 ![The Human Element 2.5D en tema oscuro](../public/stills/wide1.webp)
 
 ![The Human Element 2.5D en tema claro](../public/stills/light-wide1.webp)
+
+
+## Quinta iteración — intro Geometría imposible
+
+La intro se genera en tiempo real con WebGL. La cámara recorre seis planos durante aproximadamente 32 segundos, con cruce de la proyección, caída y frenado frente al acceso al laberinto. Al terminar la reproducción continúa hacia La entrada. La rueda sobre la escena modifica el campo visual. El arrastre horizontal, el control de tiempo y las flechas izquierda y derecha permiten recorrer la toma en ambos sentidos.
+
+La ciudad usa materiales procedurales de hormigón y vidrio, iluminación local, pavimento húmedo, lluvia, señalética, humo y fuego. Los edificios se mueven lentamente. El audio opcional conserva el ambiente grave y agrega acentos breves durante el recorrido y la llegada.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| npm run verify | Aprobados ESLint, TypeScript, 11 pruebas de Node y compilación de producción |
+| npm run test:e2e | 17 de 17 aprobadas en 5,4 minutos con Chromium y gráficos por software |
+| Intro | Probados pausa, desplazamiento en ambos sentidos, zoom, navegación y vistas reducidas |
+| Respaldos | 36 WebP generados para los dos temas y las dos orientaciones |
+| Evidencia visual | Siete capturas en docs/captures/v5, desde el horizonte hasta la plaza |
+
+La ciudad mantiene una estética de render 3D estilizado. La iluminación y las texturas son procedurales. Falta evaluar el rendimiento en GPU física y dispositivos móviles reales.
+
+## Geometría imposible — revisión de la ciudad
+
+La apertura dura 48 segundos en reproducción. El recorrido sigue siendo reversible y conserva pausa, desplazamiento y zoom. Las torres móviles cambian de altura, mientras los ascensores recorren los muros a distintas velocidades.
+
+Se incorporaron materiales de hormigón y pavimento derivados de las referencias aportadas, pintura sobre fachadas, proyecciones, más lluvia y ondas de impacto sobre el suelo. Los edificios, los puentes y los detalles cercanos conservan geometría 3D. Las figuras holográficas y el horizonte distante usan imágenes procesadas.
+
+| Comprobación | Resultado |
+| --- | --- |
+| `npm run verify` | Aprobados ESLint, TypeScript, 11 pruebas unitarias y compilación |
+| `npm run test:e2e` | 17 de 17 aprobadas en 7,3 minutos con Chromium y gráficos por software |
+| `npm run posters` | 36 vistas alternativas regeneradas desde la compilación local validada |
+| Revisión de imágenes | Encuadres de apertura, aproximación, caída y llegada al laberinto |
+
+### Límites
+
+La figura holográfica se proyecta sobre un plano y el horizonte distante usa una imagen compuesta. La apariencia depende del ángulo de cámara. Falta medir la fluidez y revisar la iluminación en una GPU física y en móviles reales.
+
+![Horizonte de la ciudad](captures/v6/city-horizon.jpg)
+
+![Caída entre edificios](captures/v6/city-descent.jpg)
+
+![Llegada al laberinto](captures/v6/city-arrival.jpg)
+
+
+## Ciudad — fachadas y pavimento de referencia
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| `npm run verify` | ESLint, TypeScript, 11 pruebas y compilación aprobados |
+| `npm run test:e2e` | 17 de 17 aprobadas en 7,4 minutos con Chromium y gráficos por software |
+| Vistas de respaldo | Cuatro vistas de ciudad regeneradas para ambos temas y orientaciones |
+| Capturas | Cinco encuadres revisados desde la compilación final en `docs/captures/v7` |
+
+### Límites visuales
+
+Las figuras se representan mediante recortes animados en planos y tienen una perspectiva limitada. Los edificios son volúmenes 3D con superficies derivadas de ilustraciones. Falta comprobar el rendimiento en GPU física y móviles reales.
+
+![Horizonte](captures/v7/city-horizon.jpg)
+
+![Aproximación](captures/v7/city-approach.jpg)
+
+![Caída](captures/v7/city-descent.jpg)
+
+![Llegada](captures/v7/city-arrival.jpg)
+

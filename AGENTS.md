@@ -98,3 +98,8 @@ No afirmar que algo está probado si no se ejecutó. No afirmar que una herramie
 - Audio desactivado por defecto.
 - No hay errores críticos de TypeScript, build o consola conocidos.
 - Se documentan limitaciones visuales y técnicas pendientes.
+
+## Excepción de recursos para Geometría imposible
+
+El usuario autorizó recursos visuales adicionales para la ciudad. Se admiten texturas y proyecciones derivadas de las referencias que aportó, almacenadas en `public/images/city`. Documentá la procedencia de cualquier recurso nuevo. Las restricciones anteriores siguen vigentes para las demás escenas.
+

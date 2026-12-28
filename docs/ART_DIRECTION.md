@@ -28,3 +28,36 @@ Con un ratón, la circunferencia del cursor se dilata al entrar en una superfici
 - Cada transición conecta dos espacios vivos. La curvatura cambia de sentido y la distorsión más fuerte se concentra en la unión. Evitar parpadeos de pantalla completa y ruido que oculte el rostro.
 - Conservar el contraste del texto y dejar visible la obra cuando se abre su ficha. En vertical los controles quedan por debajo de la descripción.
 - Comprobar la lectura desde un teléfono y la reducción de movimiento del sistema. El recorrido debe ser comprensible también con imágenes fijas.
+
+## Materiales de la ciudad
+
+La introducción Geometría imposible combina arquitectura 3D, materiales derivados de las referencias aportadas y una vista distante compuesta. Las proyecciones de figuras se integran como planos holográficos con barrido y pequeñas interferencias. La cámara y los edificios permanecen en el espacio 3D.
+
+Las imágenes suministradas para esta escena se usan únicamente en la ciudad. Se guardan versiones procesadas en `public/images/city`. Los originales permanecen fuera del proyecto. No se incorporaron fotogramas de la película ni marcas de terceros a los recursos de producción.
+
+Para reconstruir los materiales se requieren los originales que compartió el usuario. Las herramientas aceptan rutas locales.
+
+```sh
+node scripts/prepare-city-materials.mjs <hormigón> <pavimento>
+node scripts/prepare-city-projections.mjs <holograma> <grafitis> <horizonte>
+```
+
+Los mapas de color, normales y rugosidad se procesan con Sharp. Las formas y la señalética adicional se generan en el navegador. La imagen del horizonte solo amplía el fondo. Las estructuras cercanas, los ascensores, el tráfico y la lluvia se animan en 3D.
+
+
+### Fachadas y superficies de la revisión actual
+
+Las fachadas de las torres y los voladizos usan recortes rectificados de las referencias de ciudad aportadas por el usuario (`Gemini_Generated_Image_a17842cc60bfd7b7.jpeg` y `Gemini_Generated_Image_028d2962637d7a5c.jpeg`). Se generan mapas de color, normales, rugosidad y emisión. La estructura, las losas y los apoyos siguen siendo geometría 3D instanciada. Una parte de los volúmenes gira lentamente mientras otras torres cambian de altura.
+
+Los relieves próximos proceden de `Gemini_Generated_Image_34994cb66e122360 (1).jpeg`. El pavimento usa la referencia completa `Gemini_Generated_Image_34994cb66e122360 (3).jpeg`, con bordes mezclados para reducir uniones visibles. Tres figuras de calle se recortaron de `Gemini_Generated_Image_a17842cc60bfd7b7 (2).jpeg` y se animan como planos orientados. Los mapas de la ciudad se guardan en `public/images/city`.
+
+Para regenerar estos recursos con los originales locales se pueden ejecutar los siguientes comandos.
+
+```sh
+node scripts/prepare-city-facades.mjs <ciudad> <horizonte> <relieve>
+node scripts/prepare-city-pavement.mjs <pavimento>
+node scripts/prepare-city-people.mjs <calle>
+```
+
+Las figuras conservan la perspectiva de la imagen original y pueden verse planas desde ángulos laterales. Las fachadas usan superficies derivadas de las ilustraciones y geometría modelada. El resultado conserva una interpretación estilizada de la arquitectura de referencia.
+

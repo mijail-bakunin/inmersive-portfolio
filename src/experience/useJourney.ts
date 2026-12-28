@@ -4,7 +4,7 @@ import Lenis from 'lenis'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { get, set, motion } from './state'
-import { transition, smooth, landing } from './transition'
+import { transition, smooth, landing, room, lastStop, positionFromProgress, progressFromPosition, cinemaSpan, cinemaSeconds } from './transition'
 
 export function useJourney() {
   useEffect(() => {
@@ -35,17 +35,69 @@ export function useJourney() {
       syncTouch: false,
       prevent: (node) => node.hasAttribute('data-scroll-inner'),
     })
-    const advance = (t: number) => lenis.raf(t * 1000)
+    const advance = () => lenis.raf(performance.now())
     gsap.ticker.add(advance)
     lenis.on('scroll', ScrollTrigger.update)
     const ui = document.documentElement.style
+    let playbackFrame = 0, playing = false, lastTick = 0, playhead = 0, endHold = 0
+    const stopCinema = () => {
+      cancelAnimationFrame(playbackFrame)
+      playing = false
+      lastTick = 0
+      endHold = 0
+      if (get().cinemaPlaying) set({ cinemaPlaying: false })
+    }
+    const zoomCinema = (amount: number) => {
+      motion.cinemaZoom = Math.max(0.8, Math.min(1.35, motion.cinemaZoom * Math.exp(amount)))
+    }
+    const seekCinema = (fraction: number) => {
+      stopCinema()
+      playhead = Math.max(0, Math.min(1, fraction))
+      lenis.scrollTo(progressFromPosition(playhead * cinemaSpan) * lenis.limit, { immediate: true, force: true })
+      ctrl.update()
+      update(ctrl.progress)
+    }
+    const tickCinema = (now: number) => {
+      if (!playing) return
+      if (document.hidden || get().scene !== room.city || get().menu || get().brief || get().project !== null) { stopCinema(); return }
+      if (lastTick) playhead = Math.min(1, playhead + Math.min(now - lastTick, 500) / (cinemaSeconds * 1000))
+      lastTick = now
+      lenis.scrollTo(progressFromPosition(playhead * cinemaSpan) * lenis.limit, { immediate: true, force: true })
+      ctrl.update()
+      if (playhead >= 1) {
+        if (!endHold) endHold = now
+        if (now - endHold >= 1200) {
+          stopCinema()
+          motion.go(1)
+          return
+        }
+      }
+      playbackFrame = requestAnimationFrame(tickCinema)
+    }
+    const playCinema = () => {
+      if (playing) { stopCinema(); return }
+      if (get().reduced || get().still || get().status !== 'ready') return
+      playhead = Math.min(1, motion.scroll / cinemaSpan)
+      if (playhead >= 0.999) seekCinema(0)
+      playing = true
+      lastTick = 0
+      set({ cinemaPlaying: true })
+      playbackFrame = requestAnimationFrame(tickCinema)
+    }
+    motion.seekCinema = seekCinema
+    motion.playCinema = playCinema
+    motion.zoomCinema = zoomCinema
     let direction = 0,
       resizing = false
     const update = (v: number) => {
       if (resizing) return
-      const p = v * 4
+      const p = positionFromProgress(v)
+      if (get().cinemaPlaying && Math.abs(p - playhead * cinemaSpan) > .02) stopCinema()
       if (motion.scroll !== p) direction = Math.sign(p - motion.scroll)
       motion.scroll = p
+      ui.setProperty('--cinema-title', String(1 - smooth((p / cinemaSpan - 0.08) / 0.16)))
+      if (p <= 1) window.dispatchEvent(new CustomEvent('strata-cinema', { detail: Math.min(1, p / cinemaSpan) }))
+      if (p > 1) motion.cinemaZoom = 1
       const reduced = get().reduced,
         { active } = transition(p, reduced)
       if (active !== get().scene) {
@@ -56,13 +108,13 @@ export function useJourney() {
         set({ scene: active, hover: null })
       }
       const distance = reduced || get().status === 'static' ? 0 : p - active
-      const fade = smooth(
-        (Math.abs(distance) - (active === 2 ? 0.255 : 0.125)) / (active === 2 ? 0.156 : 0.244),
+      const fade = active === room.city ? smooth((p - 0.65) / 0.24) : smooth(
+        (Math.abs(distance) - (active === room.gallery ? 0.255 : 0.125)) / (active === room.gallery ? 0.156 : 0.244),
       )
       ui.setProperty('--opacity', String(1 - fade))
       ui.setProperty('--turn', String(distance * -32) + 'deg')
       ui.setProperty('--click', fade > 0.9 ? 'none' : 'auto')
-      ui.setProperty('--travel', String(-distance * (active === 2 ? 11 : 46)) + 'vh')
+      ui.setProperty('--travel', String(-distance * (active === room.gallery ? 11 : 46)) + 'vh')
       ui.setProperty('--progress', String(v))
     }
     const ctrl = ScrollTrigger.create({
@@ -87,7 +139,7 @@ export function useJourney() {
       resizing = true
       try {
         lenis.resize()
-        lenis.scrollTo((position * lenis.limit) / 4, { force: true, immediate: true })
+        lenis.scrollTo(progressFromPosition(position) * lenis.limit, { force: true, immediate: true })
         ctrl.refresh()
         ctrl.update()
       } finally {
@@ -97,18 +149,19 @@ export function useJourney() {
     }
     window.addEventListener('resize', resize)
     motion.go = (i: number, fast = false) => {
+      stopCinema()
       resize()
       stopKeys()
       manual = false
       window.clearTimeout(settle)
-      const target = Math.max(0, Math.min(4, i))
+      const target = Math.max(0, Math.min(lastStop, i))
       set({ menu: false, brief: false, project: null })
       motion.skipArrival = fast ? target : -1
       // Wall time keeps keyboard travel responsive even when the GPU misses frames.
-      if (fast && !get().reduced && !get().still) {
+      if (fast && !get().reduced && !get().still && get().status !== 'static') {
         const begin = performance.now(),
           from = window.scrollY,
-          to = (target * lenis.limit) / 4
+          to = progressFromPosition(target) * lenis.limit
         destination = target
         const step = (now: number) => {
           const s = Math.min(1, Math.max(0, (now - begin) / 480))
@@ -124,20 +177,29 @@ export function useJourney() {
         return
       }
       const diff = Math.abs(target - motion.scroll)
-      lenis.scrollTo((target * lenis.limit) / 4, {
-        immediate: get().reduced || get().still,
+      lenis.scrollTo(progressFromPosition(target) * lenis.limit, {
+        immediate: get().reduced || get().still || get().status === 'static',
         force: true,
         duration: Math.min(3.65, 1.23 + 0.61 * diff),
         easing: (t) => 0.5 - 0.5 * Math.cos(Math.PI * t),
       })
     }
     const off = subscribeOverlays(lenis, () => update(ctrl.progress))
+    let startedCinema = false
+    const auto = useStudio.subscribe((s, old) => {
+      if (s.menu || s.brief || s.project !== null || s.reduced) stopCinema()
+      if (!startedCinema && s.status === 'ready' && old.status !== 'ready') {
+        startedCinema = true
+        if (s.scene === room.city && !s.still && !s.reduced && !document.hidden) playCinema()
+      }
+    })
     // After real wheel/touch input, give the user time to reverse the gesture.
     // Only the visible join between two shots should settle automatically.
     let settle = 0,
       manual = false
     const interact = () => {
       if (get().project !== null || get().menu || get().brief) return
+      stopCinema()
       stopKeys()
       motion.skipArrival = -1
       manual = true
@@ -153,12 +215,37 @@ export function useJourney() {
         const pos = motion.scroll,
           target = landing(pos, direction)
         if (pos !== target)
-          lenis.scrollTo((target * lenis.limit) / 4, {
+          lenis.scrollTo(progressFromPosition(target) * lenis.limit, {
             duration: 0.72,
             easing: (t) => 1 - Math.pow(1 - t, 3),
           })
       }, 440)
     }
+    const wheelZoom = (e: WheelEvent) => {
+      if (get().scene !== room.city || get().status !== 'ready' || get().reduced || get().menu || get().brief || e.ctrlKey) return
+      if (!(e.target instanceof Element) || !e.target.closest('.stage')) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      zoomCinema(-Math.max(-100, Math.min(100, e.deltaY)) * 0.0018)
+    }
+    let drag: { id: number; x: number; y: number; start: number; moved: boolean } | null = null
+    const dragStart = (e: PointerEvent) => {
+      if (get().scene !== room.city || get().status !== 'ready' || get().reduced || e.button !== 0 || !(e.target instanceof Element) || !e.target.closest('.stage')) return
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: motion.scroll / cinemaSpan, moved: false }
+    }
+    const dragMove = (e: PointerEvent) => {
+      if (!drag || drag.id !== e.pointerId) return
+      const dx = e.clientX - drag.x
+      if (!drag.moved && Math.abs(dx) < Math.max(5, Math.abs(e.clientY - drag.y))) return
+      drag.moved = true
+      seekCinema(drag.start + dx / Math.max(240, innerWidth * 0.8))
+    }
+    const dragEnd = () => { drag = null }
+    window.addEventListener('wheel', wheelZoom, { passive: false, capture: true })
+    window.addEventListener('pointerdown', dragStart)
+    window.addEventListener('pointermove', dragMove)
+    window.addEventListener('pointerup', dragEnd)
+    window.addEventListener('pointercancel', dragEnd)
     window.addEventListener('wheel', interact, { passive: true })
     window.addEventListener('touchmove', interact, { passive: true })
     window.addEventListener('scroll', rest, { passive: true })
@@ -174,7 +261,7 @@ export function useJourney() {
       motion.y = 1 - (e.clientY / innerHeight) * 2
       if (e.type === 'pointerdown') {
         motion.faceClick =
-          get().scene === 1 && motion.inside && !get().reduced && e.button === 0
+          get().scene === room.human && motion.inside && !get().reduced && e.button === 0
       }
       ui.setProperty('--mx', e.clientX + 'px')
       ui.setProperty('--my', e.clientY + 'px')
@@ -203,6 +290,15 @@ export function useJourney() {
         e.target instanceof HTMLTextAreaElement
       )
         return
+      if (get().scene === room.city && get().status === 'ready' && !get().reduced) {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault()
+          seekCinema(motion.scroll / cinemaSpan + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 0.1 : 0.025))
+          return
+        }
+        if (e.key === '+' || e.key === '=' || e.key === '-') { e.preventDefault(); zoomCinema(e.key === '-' ? -0.09 : 0.09); return }
+        if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); playCinema(); return }
+      }
       if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         e.preventDefault()
         motion.go((destination ?? get().scene) + 1, true)
@@ -213,7 +309,7 @@ export function useJourney() {
       }
       if (e.key === 'Home' || e.key === 'End') {
         e.preventDefault()
-        motion.go(e.key === 'Home' ? 0 : 4, true)
+        motion.go(e.key === 'Home' ? 0 : lastStop, true)
       }
     }
     window.addEventListener('pointermove', move)
@@ -223,6 +319,13 @@ export function useJourney() {
     window.addEventListener('blur', up)
     window.addEventListener('keydown', key)
     return () => {
+      stopCinema()
+      auto()
+      window.removeEventListener('wheel', wheelZoom, true)
+      window.removeEventListener('pointerdown', dragStart)
+      window.removeEventListener('pointermove', dragMove)
+      window.removeEventListener('pointerup', dragEnd)
+      window.removeEventListener('pointercancel', dragEnd)
       stopKeys()
       window.clearTimeout(settle)
       motion.faceClick = false
