@@ -1,20 +1,16 @@
 import * as T from 'three'
-import { type Kit } from '@/geometry/kit'
+import { type CityAssets } from '@/scene/assets.js'
 
-// The source images are supplied by the user. Separate maps preserve their
-// surface detail while the buildings remain actual moving 3D volumes.
-export function cityFacadeMaterial(k: Kit, style: number) {
-  const loader = new T.TextureLoader()
-  function load(suffix: string, color = false) {
-    const texture = k.trackTexture(loader.load('/images/city/facade-' + style + '-' + suffix + '.webp'))
-    texture.wrapS = texture.wrapT = T.MirroredRepeatWrapping
-    texture.anisotropy = 4
-    if (color) texture.colorSpace = T.SRGBColorSpace
-    return texture
-  }
+export function cityFacadeMaterial(assets: CityAssets, style: number) {
+  const maps = [
+    [assets.facade0Color, assets.facade0Normal, assets.facade0Roughness, assets.facade0Emissive],
+    [assets.facade1Color, assets.facade1Normal, assets.facade1Roughness, assets.facade1Emissive],
+    [assets.facade2Color, assets.facade2Normal, assets.facade2Roughness, assets.facade2Emissive],
+  ][style]!
+  for (const map of maps) map.wrapS = map.wrapT = T.MirroredRepeatWrapping
   const mat = new T.MeshStandardMaterial({
-    map: load('color', true), normalMap: load('normal'), roughnessMap: load('roughness'),
-    emissiveMap: load('emissive', true), emissive: 0xffffff, emissiveIntensity: .52,
+    map: maps[0], normalMap: maps[1], roughnessMap: maps[2],
+    emissiveMap: maps[3], emissive: 0xffffff, emissiveIntensity: .52,
     normalScale: new T.Vector2(.65, .65), roughness: .91, metalness: .1,
   })
   mat.onBeforeCompile = (shader) => {
@@ -46,19 +42,17 @@ export function cityFacadeMaterial(k: Kit, style: number) {
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
       #include <emissivemap_fragment>
       totalEmissiveRadiance *= 1. - cityRoof;
-      totalEmissiveRadiance += diffuseColor.rgb * vec3(.15,.18,.21) * (1. - cityRoof);
+      totalEmissiveRadiance += diffuseColor.rgb * vec3(.42,.48,.53) * (1. - cityRoof);
     `)
   }
   mat.customProgramCacheKey = () => 'city-photo-facade-v1'
   return mat
 }
 
-export function cityReliefMaterial(k: Kit) {
-  const loader = new T.TextureLoader()
-  const map = k.trackTexture(loader.load('/images/city/relief-color.webp'))
-  const normalMap = k.trackTexture(loader.load('/images/city/relief-normal.webp'))
-  map.colorSpace = T.SRGBColorSpace
-  map.anisotropy = normalMap.anisotropy = 4
-  return new T.MeshStandardMaterial({ map, normalMap, normalScale: new T.Vector2(.8,.8), roughness: .88, metalness: .06 })
+export function cityReliefMaterial(assets: CityAssets) {
+  return new T.MeshStandardMaterial({
+    map: assets.relief, normalMap: assets.reliefNormal,
+    normalScale: new T.Vector2(.8,.8), roughness: .74, metalness: .06,
+  })
 }
 

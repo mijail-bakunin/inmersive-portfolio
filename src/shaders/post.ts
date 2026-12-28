@@ -30,6 +30,17 @@ float shot(sampler2D frame,vec2 uv,float blur){
   }
   return c;
 }
+vec3 cityACES(vec3 c) {
+  const mat3 inputMat=mat3(vec3(.59719,.076,.0284),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777));
+  const mat3 outputMat=mat3(vec3(1.60475,-.10208,-.00327),vec3(-.53108,1.10813,-.07276),vec3(-.07367,-.00605,1.07602));
+  c=inputMat*(max(c,vec3(0.))*1.05/.6);
+  vec3 a=c*(c+.0245786)-.000090537;
+  vec3 b=c*(.983729*c+.432951)+.238081;
+  return clamp(outputMat*(a/b),0.,1.);
+}
+vec3 citySRGB(vec3 c) {
+  return mix(1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,12.92*c,vec3(lessThanEqual(c,vec3(.0031308))));
+}
 void main(){
   vec2 xy=vUv-.5;
   float r=dot(xy,xy);
@@ -71,10 +82,10 @@ void main(){
   vec3 printTone=mix(vec3(.061,.078,.092),vec3(.995,.976,.928),clamp(lum,0.,1.));
   vec3 base=mix(lum*silver*exposure,printTone,daylight);
   base+=(raw-vec3(dot(raw,vec3(.333333))))*city*(1.-daylight*.35)*.9;
-  vec3 cityTone=pow(max(raw,vec3(0.)),vec3(.53));
-  cityTone=cityTone/(1.+cityTone*.26)*1.15;
+  vec3 cityTone=citySRGB(cityACES(raw));
   cityTone*=1.-.23*smoothstep(.15,.57,r);
   base=mix(base,cityTone,city*.96*(1.-daylight*.4));
+  base+=dust*.04*city*(.55+.45*(1.-dot(cityTone,vec3(.333333))));
   float edgeChrom=scanPass*.002+city*.0007;
   if(edgeChrom>.0001){
     vec2 shift=xy*dot(xy,xy)*edgeChrom;

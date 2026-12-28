@@ -5,7 +5,7 @@ import { progressFromPosition, cinemaSpan } from '../src/experience/transition.t
 
 const executablePath = process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
 const browser = await chromium.launch({ executablePath, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
-const folder = 'docs/captures/v7'
+const folder = 'docs/captures/v8'
 await mkdir(folder, { recursive: true })
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })

@@ -5,7 +5,7 @@ import path from 'node:path'
 // Usage: node scripts/prepare-city-pavement.mjs <pavement reference>
 const file = process.argv[2]
 if (!file) throw new Error('Provide the pavement reference.')
-const out = 'public/images/city'
+const out = process.env.CITY_OUTPUT || 'public/images/city'
 await mkdir(out, { recursive: true })
 const sw=1152, sh=648, ox=112, oy=80, w=sw-ox, h=sh-oy
 const { data } = await sharp(file).resize(sw,sh,{fit:'fill'}).removeAlpha().raw().toBuffer({resolveWithObject:true})

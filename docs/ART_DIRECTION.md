@@ -61,3 +61,28 @@ node scripts/prepare-city-people.mjs <calle>
 
 Las figuras conservan la perspectiva de la imagen original y pueden verse planas desde ángulos laterales. Las fachadas usan superficies derivadas de las ilustraciones y geometría modelada. El resultado conserva una interpretación estilizada de la arquitectura de referencia.
 
+
+## Integración de las referencias de ciudad
+
+Los originales aportados se guardan en `public/textures/` con nombres descriptivos. El manifiesto `src/scene/assets.js` contiene las rutas, el espacio de color y la carga de cada recurso. Los mapas de detalle usan datos lineales. Las imágenes de color y emisión usan sRGB. La anisotropía toma el máximo admitido por el dispositivo.
+
+| Recurso | Uso en la escena |
+| --- | --- |
+| `wet-concrete.jpeg` | Losas, columnas y superficies de hormigón con proyección espacial, normal y rugosidad. |
+| `bauhaus-relief.jpeg` | Relieves de las paredes, frentes de voladizos y acceso al laberinto. |
+| `oxidized-ducts.jpeg` | Revestimientos y conductos de servicio. |
+| `wet-asphalt.jpeg` | Pavimento húmedo con mapas derivados, reflejos y ondas animadas de lluvia. |
+| `street-graffiti.jpeg` | Pintura y carteles de calle con máscara de transparencia. |
+| `neon-signs.jpeg` | Señales montadas sobre marcos, con mapas de emisión recortados. |
+| `geisha.jpeg` | Proyecciones aditivas con máscara, barrido e interferencias. Una de ellas cruza el recorrido. |
+| `hud.jpeg` | Diagramas de tránsito y anillos giratorios. |
+| `city-scale.jpeg` | Horizonte atmosférico de referencia. |
+| `aircraft-scale.jpeg` | Recortes de cargueros y vehículos en movimiento. |
+| `street-scale.jpeg` | Tres siluetas humanas a escala de calle. |
+
+Los mapas derivados se encuentran en `public/textures/derived/`. Para regenerarlos se ejecuta `node scripts/prepare-city-contract.mjs` desde la raíz. Las fachadas derivadas de las referencias anteriores se conservan en `public/images/city/` y se copian al conjunto de producción. La preparación de esas fachadas se documenta en la sección anterior.
+
+La carga espera los recursos de la ciudad antes de mostrar el primer plano. Si una imagen falla, se registra su ruta en la consola y se utiliza una superficie temporal. La escena conserva el recorrido de 48 segundos y la navegación reversible.
+
+El render usa iluminación fría, luces cálidas variables, niebla exponencial y tratamiento ACES. El brillo selectivo se calcula sobre una superficie de mayor rango cuando el dispositivo la admite. En otros dispositivos se conserva el render sin ese pase. Las figuras y aeronaves son recortes en planos y su perspectiva tiene límites. Los edificios, puentes y mecanismos mantienen su geometría tridimensional.
+

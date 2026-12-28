@@ -2,7 +2,7 @@ import sharp from 'sharp'
 import { mkdir } from 'node:fs/promises'
 const source=process.argv[2]
 if (!source) throw new Error('Provide the street reference.')
-const out='public/images/city'
+const out=process.env.CITY_OUTPUT || 'public/images/city'
 await mkdir(out,{recursive:true})
 // Silhouettes traced from the supplied street illustration.
 const figures=[

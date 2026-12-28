@@ -1,20 +1,11 @@
 import * as T from 'three'
 import { type Kit } from '@/geometry/kit'
+import { type CityAssets } from '@/scene/assets.js'
 
-export function cityMaterials(k: Kit) {
-  const loader = new T.TextureLoader()
-  function load(name: string, color = false) {
-    const tex = k.trackTexture(loader.load('/images/city/' + name + '.webp'))
-    tex.wrapS = tex.wrapT = T.MirroredRepeatWrapping
-    tex.anisotropy = 4
-    if (color) tex.colorSpace = T.SRGBColorSpace
-    return tex
-  }
-  const concrete = load('concrete-color', true)
-  const relief = load('concrete-normal')
-  const pavement = load('pavement-color', true)
-  const roughness = load('pavement-roughness')
-  const normal = load('pavement-normal')
+export function cityMaterials(k: Kit, assets: CityAssets) {
+  const concrete = assets.concrete, relief = assets.concreteNormal
+  const pavement = assets.asphaltColor, roughness = assets.asphaltRough, normal = assets.asphaltNormal
+  for (const tex of [concrete, relief, assets.concreteRough]) tex.wrapS = tex.wrapT = T.MirroredRepeatWrapping
   for (const tex of [pavement, roughness, normal]) {
     tex.wrapS = tex.wrapT = T.RepeatWrapping
     tex.repeat.set(18.75, 30.26)
@@ -29,6 +20,7 @@ export function cityMaterials(k: Kit) {
       previous.call(mat, shader, renderer)
       shader.uniforms.cityConcrete = { value: concrete }
       shader.uniforms.cityRelief = { value: relief }
+      shader.uniforms.cityRough = { value: assets.concreteRough }
       shader.vertexShader = 'varying vec3 cityP; varying vec3 cityN;\n' + shader.vertexShader
       shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
         #include <begin_vertex>
@@ -41,7 +33,7 @@ export function cityMaterials(k: Kit) {
         cityP = (modelMatrix * cityLocal).xyz;
         cityN = normalize(mat3(modelMatrix) * cityNormal);
       `)
-      shader.fragmentShader = 'uniform sampler2D cityConcrete, cityRelief; varying vec3 cityP; varying vec3 cityN;\n' + shader.fragmentShader
+      shader.fragmentShader = 'uniform sampler2D cityConcrete, cityRelief, cityRough; varying vec3 cityP; varying vec3 cityN;\n' + shader.fragmentShader
       shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
         #include <map_fragment>
         vec3 axis = pow(abs(normalize(cityN)), vec3(5.));
@@ -50,6 +42,12 @@ export function cityMaterials(k: Kit) {
                 + texture2D(cityConcrete, cityP.xz * .19).rgb * axis.y
                 + texture2D(cityConcrete, cityP.xy * .19).rgb * axis.z;
         diffuseColor.rgb *= clamp(pow(tx * 2.9 + .23, vec3(.8)), vec3(.42), vec3(1.55));
+      `)
+      shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
+        #include <roughnessmap_fragment>
+        vec3 rn = abs(normalize(cityN));
+        vec2 ru = rn.y > .65 ? cityP.xz : (rn.x > rn.z ? cityP.zy : cityP.xy);
+        roughnessFactor = clamp(.55 + .3 * texture2D(cityRough, ru * .19).g - .075 * (1. - rn.y), .55, .85);
       `)
       shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `
         #include <normal_fragment_maps>
@@ -63,11 +61,17 @@ export function cityMaterials(k: Kit) {
     return mat
   }
   const street = new T.MeshStandardMaterial({
-    map: pavement, roughnessMap: roughness, normalMap: normal, roughness: .68,
-    metalness: .22, normalScale: new T.Vector2(.64, .64),
+    map: pavement, roughnessMap: roughness, normalMap: normal, roughness: 1,
+    metalness: .25, normalScale: new T.Vector2(.64, .64),
   })
   street.onBeforeCompile = (shader) => {
     shader.uniforms.cityTime = k.shared.time
+    shader.uniforms.cityAsphaltSource = { value: assets.asphalt }
+    shader.fragmentShader = 'uniform sampler2D cityAsphaltSource;\n' + shader.fragmentShader
+    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+      #include <map_fragment>
+      diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(cityAsphaltSource, fract(vMapUv)).rgb, .06);
+    `)
     shader.vertexShader = 'varying vec3 streetP;\n' + shader.vertexShader
     shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
@@ -93,6 +97,10 @@ export function cityMaterials(k: Kit) {
         return local / max(d, .001) * (edge - echo) * life;
       }
     ` + shader.fragmentShader
+    shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
+      #include <roughnessmap_fragment>
+      roughnessFactor = .15 + .15 * roughnessFactor;
+    `)
     shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `
       #include <normal_fragment_maps>
       vec2 rings = rainRing(streetP.xz, .83, .48) + rainRing(streetP.zx + 8.3, 1.37, .67).yx * .62;

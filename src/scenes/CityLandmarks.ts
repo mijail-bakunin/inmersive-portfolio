@@ -2,9 +2,21 @@ import * as T from 'three'
 import { type Kit, type V } from '@/geometry/kit'
 import { common } from '@/shaders/environment'
 import { rng } from '@/lib/math'
+import { type CityAssets } from '@/scene/assets.js'
 
-export function cityLandmarks(k: Kit, concrete: T.Material, steel: T.Material) {
+export function cityLandmarks(k: Kit, concrete: T.Material, steel: T.Material, assets: CityAssets) {
   const random = rng(4591)
+  const ducts = new T.MeshStandardMaterial({ map: assets.ducts, normalMap: assets.ductNormal,
+    roughness: .57, metalness: .55, normalScale: new T.Vector2(.7,.7) })
+  // Weathered service cladding on the interior of the canyon.
+  for (const side of [-1,1]) {
+    const wall = k.group([-22 + side*3.31,0,5])
+    wall.rotation.y = -side*Math.PI/2
+    for (const y of [5.3, 19.8, 33.9]) {
+      k.plane([2.35,y,.24], 1.65, 2.35, ducts, wall)
+      k.tube([2.85,y,.38], .11, 2.5, ducts, wall, 14)
+    }
+  }
   const amber = k.flat([.85, .29, .07])
   const teal = k.flat([.03, .35, .43])
   // Deep cantilevers and diagonal members articulate the skyline at a monumental scale.
@@ -41,7 +53,7 @@ export function cityLandmarks(k: Kit, concrete: T.Material, steel: T.Material) {
       gl_FragColor=vec4(c,edge*smoothstep(.25,.7,n)*.49);
     }`)
   smoke.transparent = true; smoke.depthWrite = false; smoke.side = T.DoubleSide
-  const vents: V[] = [[-28.1, 41.2, 4],[-15.8, 39.2, 4],[-4, 28.4, -30],[22, 35.4, -40],[-44, 31.4, -34],[-33, 30.4, -48]]
+  const vents: V[] = [[-28.1, 41.2, 4],[-15.8, 39.2, 4],[-4, 28.4, -30],[22, 35.4, -40],[-44, 31.4, -34],[-33, 30.4, -48],[-27, 4, 1],[-16, 7, -2],[-35, 5, 8]]
   for (const [x,y,z] of vents) {
     k.box([x,y-.2,z], [1.35,.45,1.05], steel)
     k.tube([x,y+.35,z], .42, 1.1, steel, k.root, 16)

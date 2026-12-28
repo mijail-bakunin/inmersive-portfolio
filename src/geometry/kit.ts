@@ -16,6 +16,8 @@ export class Kit {
   portraitHead?: T.Group
   portraitSize = new T.Vector2()
   resolution = new T.Vector2()
+  assetsReady = true
+  maxAnisotropy = 1
   quality = 1
   active = true
   take = 0

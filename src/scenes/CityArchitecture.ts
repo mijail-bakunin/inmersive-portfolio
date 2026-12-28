@@ -2,8 +2,9 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { type Kit, type V } from '@/geometry/kit'
 import { cityReliefMaterial } from './CityFacades'
+import { type CityAssets } from '@/scene/assets.js'
 
-export function cityArchitecture(k: Kit, concrete: T.Material, steel: T.Material, facades: T.MeshStandardMaterial[]) {
+export function cityArchitecture(k: Kit, concrete: T.Material, steel: T.Material, facades: T.MeshStandardMaterial[], assets: CityAssets) {
   const dark = new T.MeshStandardMaterial({ color: 0x20282e, metalness: .5, roughness: .47 })
   const glass = new T.MeshStandardMaterial({ color: 0x243b45, metalness: .35, roughness: .22 })
   const edge = k.flat([.018,.09,.11])
@@ -34,14 +35,17 @@ export function cityArchitecture(k: Kit, concrete: T.Material, steel: T.Material
     }
   }
   k.boxes(cladding, concrete)
+  // Cast reliefs frame the entrance to the maze.
+  k.plane([-22, 3.65, -3.96], 5.55, .48, reliefEntrance(assets))
+  for (const x of [-24.65, -19.35]) k.plane([x, 1.85, -3.96], .47, 3.5, reliefEntrance(assets))
   // Inset cast-concrete reliefs and glazed bays on the walls closest to the lens.
-  const relief = cityReliefMaterial(k)
+  const relief = cityReliefMaterial(assets)
   const wallFacades = facades.map((source) => {
     const material = source.clone()
     material.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
         #include <emissivemap_fragment>
-        totalEmissiveRadiance += diffuseColor.rgb * vec3(.13,.16,.19);
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(.35,.40,.44);
       `)
     }
     material.customProgramCacheKey = () => 'city-wall-photo'
@@ -94,6 +98,7 @@ export function cityArchitecture(k: Kit, concrete: T.Material, steel: T.Material
       const offset = (level % 2 ? -.55 : .55) * dir
       const width = 3.7 + (level % 3) * .67
       blocks.push([[x + offset, y, 10.65], [width, .47, 2.05]])
+      k.plane([x + offset, y, 11.685], width-.16, .36, relief)
       blocks.push([[x + offset, y + 2.2, 10.65], [width + .17, .34, 2.05]])
       windows.push([[x + offset, y + 1.2, 10.46], [width - .25, 1.7, 1.35]])
       trims.push([[x + offset, y + .27, 11.69], [width - .13, .05, .045]])
@@ -157,3 +162,5 @@ export function cityArchitecture(k: Kit, concrete: T.Material, steel: T.Material
   }
 }
 
+
+function reliefEntrance(assets: CityAssets) { return cityReliefMaterial(assets) }

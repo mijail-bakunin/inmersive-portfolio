@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises'
 // Usage: node scripts/prepare-city-projections.mjs <hologram image> <graffiti image>
 const [hologram, graffiti, skyline] = process.argv.slice(2)
 if (!hologram || !graffiti) throw new Error('Provide hologram and graffiti source images.')
-const out = 'public/images/city'
+const out = process.env.CITY_OUTPUT || 'public/images/city'
 await mkdir(out, { recursive: true })
 const clamp = (x) => Math.max(0, Math.min(255, x))
 const crop = { left: 320, top: 15, width: 700, height: 740 }

@@ -33,6 +33,18 @@ export const cityAssetManifest = {
   person0: ['derived/person-0.webp', true],
   person1: ['derived/person-1.webp', true],
   person2: ['derived/person-2.webp', true],
+  facade0Color: ['derived/facade-0-color.webp', true],
+  facade0Normal: ['derived/facade-0-normal.webp', false],
+  facade0Roughness: ['derived/facade-0-roughness.webp', false],
+  facade0Emissive: ['derived/facade-0-emissive.webp', true],
+  facade1Color: ['derived/facade-1-color.webp', true],
+  facade1Normal: ['derived/facade-1-normal.webp', false],
+  facade1Roughness: ['derived/facade-1-roughness.webp', false],
+  facade1Emissive: ['derived/facade-1-emissive.webp', true],
+  facade2Color: ['derived/facade-2-color.webp', true],
+  facade2Normal: ['derived/facade-2-normal.webp', false],
+  facade2Roughness: ['derived/facade-2-roughness.webp', false],
+  facade2Emissive: ['derived/facade-2-emissive.webp', true],
 }
 
 function temporarySurface(data) {
@@ -51,17 +63,20 @@ function temporarySurface(data) {
 }
 
 /** Preload once per city kit. TextureLoader replaces the temporary image on success. */
-export function loadCityAssets(track, maxAnisotropy) {
+export function loadCityAssets(track, maxAnisotropy, onSettled) {
+  let remaining = Object.keys(cityAssetManifest).length
+  const settle = () => { if (--remaining === 0) onSettled?.() }
   const loader = new THREE.TextureLoader()
   const entries = Object.entries(cityAssetManifest).map(([key, [file, color]]) => {
     const url = '/textures/' + file
-    const texture = loader.load(url, undefined, undefined, () => {
+    const texture = loader.load(url, settle, undefined, () => {
       console.warn('[City assets] No se pudo cargar ' + url + '. Se usa una superficie temporal.')
+      texture.image = temporarySurface(color)
+      texture.needsUpdate = true
+      settle()
     })
-    texture.image = temporarySurface(color)
     texture.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace
     texture.anisotropy = Math.max(1, maxAnisotropy)
-    texture.needsUpdate = true
     track(texture)
     return [key, texture]
   })
