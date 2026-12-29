@@ -19,8 +19,10 @@ test('six stable compositions and reversible seams', () => {
     }
   }
 })
-test('the city receives more scroll space and progress maps both ways', () => {
-  assert.ok(progressFromPosition(1) > 2.5 * (progressFromPosition(2) - progressFromPosition(1)) - 1e-8)
+test('the maze and city have dedicated scroll space and progress maps both ways', () => {
+  const standard=progressFromPosition(3)-progressFromPosition(2)
+  assert.ok(progressFromPosition(1)>2.5*standard)
+  assert.ok(progressFromPosition(2)-progressFromPosition(1)>10*standard)
   for (let p = 0; p <= lastStop; p += 0.025)
     assert.ok(Math.abs(positionFromProgress(progressFromPosition(p)) - p) < 1e-7)
   assert.equal(transition(0.72).energy, 0)

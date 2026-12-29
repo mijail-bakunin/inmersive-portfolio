@@ -12,6 +12,10 @@ const afterFrames = async (page: Page) =>
       ),
   )
 test('real WebGL and input on six stops', async ({ page }, info) => {
+  // Keep the navigation test independent of the external exchange-rate service.
+  await page.route('**/api/exchange-rate', (route) =>
+    route.fulfill({ json: { rate: 1200, asOf: null } }),
+  )
   const errors: string[] = []
   page.on('pageerror', (err) => errors.push(err.message))
   page.on('console', (m) => {
@@ -34,7 +38,7 @@ test('real WebGL and input on six stops', async ({ page }, info) => {
   await hold.hover()
   await page.mouse.down()
   await expect
-    .poll(async () => Number(await page.locator('canvas').getAttribute('data-dispersion')))
+    .poll(async () => Number(await page.locator('canvas').getAttribute('data-dispersion')), { timeout: 20_000 })
     .toBeGreaterThan(0.86)
   await page.screenshot({ path: info.outputPath('dissolve.jpg') })
   await page.mouse.up()

@@ -1,4 +1,4 @@
-import { passageHeading, passagePoint } from './labPath.ts'
+import { passageHeading, passagePoint, passageProgress, rimApproach, rimZ, handRest } from './labPath.ts'
 
 export const clamp = (x: number) => Math.max(0, Math.min(1, x))
 export function smooth(x: number) {
@@ -9,15 +9,20 @@ export const room = { city: 0, labyrinth: 1, entrance: 2, human: 3, gallery: 4, 
 export const lastStop = room.exit
 export const stops = Array.from({ length: lastStop + 1 }, (_, i) => i)
 const cityWeight = 2.6
-const journeyWeight = cityWeight + lastStop - 1
-// The opening has more scroll space while the remaining rooms retain their pacing.
+const labyrinthWeight = 12
+const journeyWeight = cityWeight + labyrinthWeight + lastStop - 2
+export const journeyVh = Math.round(journeyWeight * 100)
 export function positionFromProgress(progress: number) {
-  const distance = clamp(progress) * journeyWeight
-  return distance <= cityWeight ? distance / cityWeight : 1 + distance - cityWeight
+  const d = clamp(progress) * journeyWeight
+  if (d <= cityWeight) return d / cityWeight
+  if (d <= cityWeight + labyrinthWeight) return 1 + (d - cityWeight) / labyrinthWeight
+  return 2 + d - (cityWeight + labyrinthWeight)
 }
 export function progressFromPosition(position: number) {
   const p = clamp(position / lastStop) * lastStop
-  return (p <= 1 ? p * cityWeight : cityWeight + p - 1) / journeyWeight
+  const d = p <= 1 ? p * cityWeight : p < 2 ? cityWeight + (p - 1) * labyrinthWeight :
+    cityWeight + labyrinthWeight + p - 2
+  return d / journeyWeight
 }
 export const cinemaSpan = 0.78
 export const cinemaSeconds = 20
@@ -27,7 +32,7 @@ export function transition(p: number, reduced = false) {
   const index = Math.min(Math.floor(position), lastStop - 1),
     t = position - index
   const opening = index === room.city
-  const blend = reduced ? Number(t >= (opening ? 0.89 : 0.5)) : opening ? smooth((t - 0.78) / 0.22) : smooth((t - gate) / (1 - 2 * gate))
+  const blend = reduced ? Number(t >= (opening ? 0.89 : 0.5)) : opening ? smooth((t - 0.78) / 0.12) : index === room.labyrinth ? smooth((t - .875) / .063) : smooth((t - gate) / (1 - 2 * gate))
   const active = reduced ? index + blend : opening ? Number(t >= 0.89) :
     index === room.labyrinth ? (position >= 1.98 ? room.entrance : room.labyrinth) : Math.round(position)
   return { index, t, blend, active, energy: 4 * blend * (1 - blend) }
@@ -143,25 +148,53 @@ function composeCity(out: number[], offset: number, mobile: number, take: number
   }
   out[5] += mobile * Math.min(8, 74 - out[5])
 }
-function composePassage(out: number[], offset: number, mobile: number) {
-    // City coordinates are translated into the entrance's coordinate system.
-    // The first and last poses exactly match the adjoining cameras.
-    const t = smooth((offset + .22) / 1.22)
-    const end = shots[room.entrance]!
-    const start: Pose = [0, 2.15, 68.6, -.015, 0, 45 + mobile * 8]
-    for (let i = 0; i < 6; i++) {
-      const finish = end.base[i]! + mobile * end.phone[i]!
-      out[i] = start[i]! + (finish - start[i]!) * t
-    }
-    const p = passagePoint(t)
-    out[0] = p[0] + mobile * end.phone[0]! * smooth((20 - p[1]) / 8)
-    out[2] = p[1]
-    out[4] = passageHeading(t)
-    out[3] -= .065 * Math.sin(Math.PI * t) ** 2
-    // Look into the basin as it comes into view, then lift toward the entrance.
-    out[3] -= .47 * smooth((offset - .61) / .13) * (1 - smooth((offset - .88) / .12))
-    out[5] += 16 * smooth((offset - .61) / .13) * (1 - smooth((offset - .88) / .12))
+// Position, Z, eye height and pitch for the reversible first-person reach.
+const altarKeys = [
+  [rimApproach, rimZ, 1.68, -.09],
+  [1.766, 17.13, 1.62, -.30],
+  [1.792, 16.99, 1.54, -.61],
+  [handRest, 16.95, 1.52, -.69],
+  [1.824, 16.83, 1.50, -.74],
+  [1.845, 16.22, 1.22, -1.18],
+  [1.865, 15.69, .56, -1.05],
+  [1.895, 15.31, .12, -.25],
+  [1.94, 15, .05, .62],
+  [2, 12, 1.84, .125],
+] as const
+function slope(j: number, c: number) {
+  if (j===0 || j===altarKeys.length-1) return 0
+  const l=altarKeys[j-1]!, m=altarKeys[j]!, r=altarKeys[j+1]!
+  const x=(m[c]!-l[c]!)/(m[0]-l[0]), y=(r[c]!-m[c]!)/(r[0]-m[0])
+  return x*y<=0 ? 0 : 2*x*y/(x+y)
 }
+function composePassage(out: number[], offset: number, mobile: number) {
+  const position=offset+1
+  const settle=smooth((position-.78)/.13)
+  const join=smooth((position-1.94)/.06)
+  out[5]=45+mobile*8+(6+mobile*3)*settle+(1-mobile*5)*join
+  if (position <= rimApproach) {
+    const t=passageProgress(position)
+    const point=passagePoint(t)
+    out[0]=point[0]
+    out[1]=2.15-.47*settle
+    out[2]=point[1]
+    out[3]=-.015-.075*settle
+    out[4]=passageHeading(t)
+    return
+  }
+  let i=0
+  while(i<altarKeys.length-2 && position>altarKeys[i+1]![0]) i++
+  const a=altarKeys[i]!, b=altarKeys[i+1]!, span=b[0]-a[0], u=clamp((position-a[0])/span)
+  for(let c=1;c<=3;c++) {
+    out[c===1 ? 2 : c===2 ? 1 : 3]=
+      (2*u**3-3*u**2+1)*a[c]!+(u**3-2*u**2+u)*slope(i,c)*span+
+      (-2*u**3+3*u**2)*b[c]!+(u**3-u**2)*slope(i+1,c)*span
+  }
+  out[0]=mobile*shots[room.entrance]!.phone[0]!*join
+  out[3]+=mobile*shots[room.entrance]!.phone[3]!*join
+  out[4]=0
+}
+const sphereExit: Pose = [4.58, 3.52, 2.08, -.04, .03, 51]
 export function compose(out: number[], scene: number, offset: number, mobile: number, elapsed: number) {
   const shot = shots[scene]
   const before = smooth(-offset / 0.52),
@@ -180,6 +213,16 @@ export function compose(out: number[], scene: number, offset: number, mobile: nu
   if (scene === room.labyrinth) { composePassage(out, offset, mobile); return 0 }
   if (scene === room.entrance && offset < 0) {
     composePassage(out, offset + 1, mobile)
+    if (offset > -.14) {
+      const exit = smooth((offset + .14) / .14)
+      const lift = Math.sin(Math.PI * exit)
+      const base = shots[room.entrance]!
+      for (let i=0; i<6; i++) {
+        const start = sphereExit[i]!
+        out[i] = start + (base.base[i]! + mobile * base.phone[i]! - start) * exit
+      }
+      out[1] += lift * .45
+    }
     return 0
   }
   for (let i = 0; i < 6; i++) {

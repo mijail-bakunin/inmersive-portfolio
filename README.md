@@ -6,7 +6,9 @@ Un recorrido en siete escenas desarrollado con Next.js, React Three Fiber y Thre
 
 El laberinto funciona como pasaje de cámara entre la ciudad y The Entrance. El scroll permite recorrerlo en ambos sentidos. La geometría compartida se construye en `src/scenes/LabApproach.ts` y el recorrido en `src/experience/labPath.ts`. Las vistas fijas se regeneran con `LAB_ONLY=1 npm run posters` y `APP_URL` apuntando a la compilación local.
 
-Las flechas permiten avanzar y retroceder por tramos del laberinto. El altar incluye dos guardianes de bronce y una superficie reflectante. En móviles se ofrece capturar un fotograma con permiso explícito. La imagen se mantiene en memoria durante la visita y la cámara se detiene al capturarla o cerrar el diálogo.
+En el laberinto, mantené pulsadas las flechas abajo o derecha para avanzar y arriba o izquierda para retroceder. W y S también permiten caminar; A y D giran para explorar las bifurcaciones. En pantalla táctil, deslizá verticalmente para caminar y horizontalmente para girar. El desplazamiento y las transiciones se pueden invertir en cualquier punto.
+
+La sala del altar reúne columnas estriadas, dos relieves de toro y un aro atravesado por luz. La lluvia forma ondas sobre el suelo y el agua. Al llegar, la mano toca el borde, aparece el reflejo y la cámara desciende bajo la superficie hasta The Entrance. El icono de cámara ofrece video en vivo con permiso explícito. El video se procesa en el dispositivo, se usa un retrato generado cuando no se detecta un rostro y la cámara se detiene al salir del laberinto.
 
 ## Ejecución local
 

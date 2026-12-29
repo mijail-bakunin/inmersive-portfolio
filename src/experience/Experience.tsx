@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic'
 import { Component, type ReactNode } from 'react'
 import { motion, set, useStudio } from './state'
 import { useJourney } from './useJourney'
-import { progressFromPosition, room, stops } from './transition'
+import { progressFromPosition, room, stops, journeyVh } from './transition'
 import Interface from '@/ui/Interface'
 import { SiteFooter } from '@/ui/SiteChrome'
 const World = dynamic(() => import('./World'), { ssr: false })
@@ -31,6 +31,7 @@ export default function Experience() {
   return (
     <main
       id="journey"
+      style={{ height: journeyVh + 100 + 'svh' }}
       data-state={status}
       data-reduced={reduced}
       data-scene={scene}
@@ -43,9 +44,10 @@ export default function Experience() {
         onPointerMove={() => {
           motion.label = null
         }}
-        onPointerDown={() => {
-          if (scene === room.human) motion.hold = true
+        onPointerDown={(event) => {
+          if (scene === room.human && event.button === 0) motion.facePress = true
         }}
+        onContextMenu={(event) => { if (scene === room.human) event.preventDefault() }}
         onClick={(e) => {
           if (scene === room.gallery && status === 'ready')
             motion.pick = [(e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2]
@@ -65,7 +67,7 @@ export default function Experience() {
           <span
             key={index}
             id={'scene-' + index}
-            style={{ top: progressFromPosition(index) * 760 + 'svh' }}
+            style={{ top: progressFromPosition(index) * journeyVh + 'svh' }}
           />
         ))}
       </div>

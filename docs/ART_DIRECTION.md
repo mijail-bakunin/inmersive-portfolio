@@ -1,5 +1,13 @@
 # Dirección de arte de Strata
 
+## The Human Element — etapas de disolución
+
+Al mantener pulsado el «+» o el retrato, el mármol se fragmenta y deja ver los músculos y tendones. Después el tejido se desprende en partículas y revela el cráneo. Finalmente el hueso se disuelve en polvo. Al soltar, el retrato se reconstruye. La secuencia dura doce segundos.
+
+El cráneo se genera localmente mediante un campo de distancia con órbitas, apertura nasal, mandíbula y dientes. El material combina iluminación, poros, suturas y desgaste. `npm run generate:skull` reconstruye las mallas para escritorio y móvil. Es una interpretación artística de la anatomía.
+
+Los números del margen derecho recorren las escenas intermedias y sus transiciones. Al llegar al destino se completa su movimiento de cámara propio.
+
 ## El Laberinto
 
 El pasaje de hormigón enlaza el descenso de la ciudad con The Entrance. La cámara sigue la planta en ambos sentidos y se inclina hacia el altar circular antes de recuperar el encuadre de entrada. Dos cabezas de minotauro esculpidas en bronce flanquean el altar. El marco de acceso conserva el mismo hormigón que el pasaje en ambas escenas.

@@ -25,6 +25,7 @@ export class Ambience {
   reverb = this.context.createConvolver()
   lastCinema = -1
   nextSpark = 0
+  lastWater = 0
   interval = 0
   visibility = () => this.update()
   constructor() {
@@ -82,12 +83,29 @@ export class Ambience {
     source.onended = () => { source.disconnect(); filter.disconnect(); envelope.disconnect() }
     source.start(t, 0, landing ? .3 : .1)
   }
+  splash() {
+    const a=this.context, t=a.currentTime
+    const source=a.createBufferSource(), filter=a.createBiquadFilter(), gain=a.createGain()
+    source.buffer=this.noise; filter.type='lowpass'
+    filter.frequency.setValueAtTime(2400,t)
+    filter.frequency.exponentialRampToValueAtTime(160,t+.65)
+    gain.gain.setValueAtTime(.0001,t)
+    gain.gain.exponentialRampToValueAtTime(.23,t+.025)
+    gain.gain.exponentialRampToValueAtTime(.0001,t+.8)
+    source.connect(filter).connect(gain); gain.connect(this.output); gain.connect(this.reverb)
+    source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect()}
+    source.start(t,0,.85)
+  }
   update() {
     const t = this.context.currentTime,
       p = motion.scroll,
       i = Math.min(lastStop - 1, Math.floor(p)),
       fraction = smooth(p - i)
     const { audio, volume, project } = get()
+    if(audio && !document.hidden && Math.abs(p-this.lastWater)<.2 && this.lastWater<1.85 && p>=1.85) this.splash()
+    this.lastWater=p
+    const rain=smooth((p-.85)/.14)*(1-smooth((p-1.82)/.14))
+    const submerged=smooth((p-1.841)/.023)*(1-smooth((p-1.92)/.075))
     const film = p / .78
     if (audio && !document.hidden && film >= 0 && film <= 1) {
       const forward = this.lastCinema >= 0 && film > this.lastCinema && film - this.lastCinema < .025
@@ -112,11 +130,11 @@ export class Ambience {
       )
     }
     this.wind.gain.setTargetAtTime(
-      0.56 * v(4) + Math.sin(fraction * Math.PI) * 0.08 + (motion.hold ? 0.16 : 0),
+      0.56 * v(4) + Math.sin(fraction * Math.PI) * 0.08 + (motion.hold ? 0.16 : 0) + rain*.07 + submerged*.09,
       t,
       0.098,
     )
-    this.air.frequency.setTargetAtTime(v(5) + beat * 1600 + (motion.hold ? 840 : 0), t, 0.09)
+    this.air.frequency.setTargetAtTime(v(5) + beat * 1600 + (motion.hold ? 840 : 0) + rain*1250 - submerged*180, t, 0.09)
   }
   async toggle() {
     await this.context.resume()

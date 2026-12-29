@@ -42,12 +42,36 @@ samples.push(corners[corners.length - 1]!)
 const lengths = [0]
 for (let i = 1; i < samples.length; i++)
   lengths.push(lengths[i - 1]! + Math.hypot(samples[i]![0] - samples[i - 1]![0], samples[i]![1] - samples[i - 1]![1]))
-const headings: number[] = []
-for (let i = 0; i < samples.length; i++) {
-  const a = samples[Math.max(0, i - 1)]!, b = samples[Math.min(samples.length - 1, i + 1)]!
-  const angle = Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]))
-  const previous = headings[i - 1] ?? angle
-  headings.push(previous + Math.atan2(Math.sin(angle - previous), Math.cos(angle - previous)))
+export const passageLength = lengths[lengths.length - 1]!
+
+// Distances in world metres. Both cameras meet at the gate to the hall.
+export const hallGate = 1.70
+export const rimApproach = 1.745
+export const handRest = 1.81
+export const waterLine = 1.08
+export const rimHeight = 1.10
+export const gateZ = 20.4
+export const rimZ = 17.38
+const gateDistance = passageLength - (gateZ - 12)
+export function passageProgress(p: number) {
+  const d = p < hallGate ? (p - .78) / (hallGate - .78) * gateDistance :
+    gateDistance + (p - hallGate) / (rimApproach - hallGate) * (gateZ - rimZ)
+  return d / passageLength
+}
+
+// Only the scroll indicator follows this projection. Never pull a player
+// back to the guided route, even when crossing another corridor.
+export function routePosition(x: number, z: number) {
+  if (z <= gateZ) return hallGate + (rimApproach - hallGate) * Math.min(1, (gateZ - z) / (gateZ - rimZ))
+  let best = Infinity, distance = 0
+  for (let i = 1; i < samples.length; i++) {
+    const a = samples[i - 1]!, b = samples[i]!
+    const dx = b[0] - a[0], dz = b[1] - a[1]
+    const f = Math.max(0, Math.min(1, ((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)))
+    const d = (x-a[0]-f*dx)**2 + (z-a[1]-f*dz)**2
+    if (d < best) { best = d; distance = lengths[i-1]! + f * (lengths[i]!-lengths[i-1]!) }
+  }
+  return .78 + (hallGate - .78) * Math.min(1, distance / gateDistance)
 }
 function segmentAt(t: number) {
   const d = Math.max(0, Math.min(1, t)) * lengths[lengths.length - 1]!
@@ -65,6 +89,6 @@ export function passagePoint(t: number): Point {
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]
 }
 export function passageHeading(t: number) {
-  const [lo, hi, f] = segmentAt(t)
-  return headings[lo]! + (headings[hi]! - headings[lo]!) * f
+  const near = passagePoint(t - .95 / passageLength), far = passagePoint(t + .95 / passageLength)
+  return Math.atan2(near[0] - far[0], near[1] - far[1])
 }

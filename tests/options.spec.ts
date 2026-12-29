@@ -53,18 +53,18 @@ test('keyboard reaches a stop in under one second and accepts fast, opposite ges
 }) => {
   await page.goto('/?static')
   await ready(page)
-  const elapsed = await page.evaluate(async () => {
+  const elapsed = await page.evaluate(async (target) => {
     const now = performance.now()
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }))
     while (
-      scrollY < (document.documentElement.scrollHeight - innerHeight) * 2.6 / 7.6 * 0.9996 &&
+      scrollY < (document.documentElement.scrollHeight - innerHeight) * target * 0.9996 &&
       performance.now() - now < 1800
     )
       await new Promise((r) => requestAnimationFrame(r))
     return performance.now() - now
-  })
+  }, progressFromPosition(.91))
   expect(elapsed).toBeLessThan(1000)
-  await expect.poll(() => threshold(page)).toBe(100)
+  await expect.poll(() => threshold(page)).toBe(91)
   await visitScene(page, room.entrance)
   await expect.poll(() => threshold(page)).toBe(200)
   await page.keyboard.press('ArrowDown')

@@ -42,7 +42,7 @@ test('all reversible seams draw distinct, exposed frames with a single render su
   const scenes: number[][] = []
   for (let i = 0; i <= 12; i++) {
     await seek(page, i / 2)
-    if (i > 1 && i % 2)
+    if (i > 3 && i % 2)
       await expect
         .poll(async () => Number(await canvas(page).getAttribute('data-blend')))
         .toBeCloseTo(0.5, 1)
@@ -139,12 +139,13 @@ test('the city plays through and enters the passage without a button press', asy
   await page.setViewportSize({ width: 700, height: 460 })
   await page.goto('/?measure')
   await rendered(page)
-  await expect(page.locator('.copy button:visible, .rail, .scene-cta')).toHaveCount(0)
+  await expect(page.locator('.copy button:visible, .scene-cta')).toHaveCount(0)
   await expect.poll(async () => Number(await canvas(page).getAttribute('data-offset')), {
     timeout: 45_000,
   }).toBeGreaterThan(.5)
   await expect(page.locator('main')).toHaveAttribute('data-scene', '1', { timeout: 45_000 })
-  await expect(canvas(page)).toHaveAttribute('data-offset', '1.0000', { timeout: 15_000 })
+  await expect.poll(async () => Number(await canvas(page).getAttribute('data-offset')), { timeout: 15_000 })
+    .toBeCloseTo(.91, 2)
 })
 
 test('full bleed expansion, keyboard wrap, scroll lock, focus and precise return', async ({

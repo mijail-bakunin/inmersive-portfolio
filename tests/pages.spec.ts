@@ -75,15 +75,19 @@ test('direct scene hashes open the requested stop', async ({ page }) => {
   await expect(page).toHaveURL(/#scene-4$/)
 })
 
-test('opening has no jump controls and contact remains available at the exit', async ({ page }) => {
+test('numbered scene navigation and contact remain available', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?static')
   await expect(page.getByRole('button', { name: 'Contact', exact: true })).toHaveCount(0)
-  await expect(page.locator('.rail, .scene-cta, a[href*="#scene-"]')).toHaveCount(0)
-  await expect(page.locator('header .brand')).toHaveJSProperty('tagName', 'SPAN')
+  await expect(page.locator('.rail button')).toHaveCount(7)
+  await expect(page.locator('.rail button[aria-current="step"]')).toHaveText('00')
+  await expect(page.locator('.scene-cta, a[href*="#scene-"]')).toHaveCount(0)
+  await expect(page.locator('header .brand')).toHaveJSProperty('tagName', 'BUTTON')
+  await expect(page.locator('header').getByRole('button', { name: 'Home', exact: true })).toBeVisible()
   await expect(page.locator('header').getByRole('button', { name: 'Contact', exact: true })).toHaveCount(0)
-  await page.keyboard.press('End')
+  await page.locator('.rail button').nth(6).click()
   await expect(page.locator('main')).toHaveAttribute('data-scene', '6')
+  await expect(page.locator('.rail button[aria-current="step"]')).toHaveText('06')
   await expect(page.getByRole('button', { name: 'Contact', exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Start a project', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Start a project' }).click()

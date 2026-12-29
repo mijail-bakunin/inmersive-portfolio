@@ -3,12 +3,25 @@ varying vec2 vUv;
 void main(){ vUv=uv;gl_Position=vec4(position.xy,0.,1.); }`
 export const postFragment = `
 uniform sampler2D first, second;
-uniform float progress,energy,time,grain,curve,exposure,bloom,crt,cut,drive,daylight,machine,human,city,continuous;
+uniform float progress,energy,time,grain,curve,exposure,bloom,crt,cut,drive,daylight,machine,human,tissue,city,continuous,water;
 uniform vec2 px;
 uniform vec4 humanBounds,cityOptics;
 uniform vec4 factorySparks[5];
 varying vec2 vUv;
 float random(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
+float bubbleLayer(vec2 uv,float scale,float speed){
+  vec2 q=uv*scale+vec2(0.,-time*speed);
+  vec2 cell=floor(q), f=fract(q);
+  vec2 seed=vec2(random(cell),random(cell+vec2(21.7,13.2)));
+  vec2 center=.24+seed*.52;
+  center.x+=.035*sin(time*1.7+seed.y*17.);
+  vec2 d=f-center;
+  float radius=.035+.14*seed.x;
+  float r=length(d)/radius;
+  float rim=exp(-abs(r-.88)*13.);
+  float glint=exp(-length(d/radius-vec2(-.36,.42))*8.);
+  return (rim*.20+glint*.55)*step(.58,seed.y);
+}
 float printValue(vec3 c){
   // The original warm key light is exposed through a red-sensitive monochrome stock.
   return dot(c,vec3(.42,.46,.12))+.088*max(0.,c.r-c.b);
@@ -54,6 +67,7 @@ void main(){
   float wave=exp(-abs(seam)*32.)*energy;
   float band=exp(-abs(xy.y-.24*sin(time*.61))*77.)*crt;
   st.x+=(noise*.069+.014*sin(line*.43))*wave+noise*.025*band;
+  st+=water*vec2(sin(vUv.y*39.+time*2.4),cos(vUv.x*34.-time*2.))* .006;
   st.y=fract(seam);
   float turn=(st.y-.5);
   st.x=.5+(st.x-.5)*(1.-energy*(.095+.13*turn))+energy*turn*bow*.34;
@@ -109,6 +123,7 @@ void main(){
   float chroma=smoothstep(.025,.13,rawHigh-rawLow)*human*portraitMask;
   vec3 rawGray=vec3(dot(raw,vec3(.333333)));
   base+=(raw-rawGray)*chroma*2.15;
+  base+=(raw-rawGray)*tissue*portraitMask*.78;
   vec3 sparkColor=vec3(0.);
   float sparkEnergy=0.;
   for(int i=0;i<5;i++){
@@ -128,5 +143,17 @@ void main(){
     }
   }
   base=mix(base,sparkColor/max(sparkEnergy,.001),min(.9,sparkEnergy*machine));
+  base=mix(base,base*vec3(.68,.87,.96)+vec3(.035,.075,.095),water*.78);
+  if(water>.001){
+    vec2 wuv=vUv*vec2(px.y/px.x,1.);
+    vec2 cone=vec2((vUv.x-.5)*px.y/px.x,1.23-vUv.y);
+    float beam=atan(cone.x,cone.y);
+    float rays=.5+.25*sin(beam*22.+time*1.4+sin(beam*34.))+.25*sin(beam*57.-time);
+    float sun=exp(-length(cone)*2.6)*(.64+.60*rays);
+    vec3 deep=vec3(.018,.047,.066)+sun*vec3(.38,.51,.56)+grain*dust;
+    base=mix(base,deep,smoothstep(.2,1.,water)*.98);
+    float bubbles=bubbleLayer(wuv,12.,1.1)+bubbleLayer(wuv+vec2(.31,.74),27.,1.8)*.55;
+    base+=vec3(.66,.80,.86)*bubbles*water;
+  }
   gl_FragColor=vec4(base,1.);
 }`

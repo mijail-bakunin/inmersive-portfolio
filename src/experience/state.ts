@@ -19,7 +19,6 @@ type State = {
   still: boolean
   cinemaPlaying: boolean
   cameraPrompt: boolean
-  walking: boolean
 }
 export const useStudio = create<State>(() => ({
   locale: initialLocale,
@@ -39,7 +38,6 @@ export const useStudio = create<State>(() => ({
   still: false,
   cinemaPlaying: false,
   cameraPrompt: false,
-  walking: false,
 }))
 export const set = useStudio.setState,
   get = useStudio.getState
@@ -51,6 +49,7 @@ export const motion = {
   x: 0,
   y: 0,
   hold: false,
+  facePress: false,
   faceClick: false,
   facePulse: 0,
   over: false,
@@ -63,7 +62,10 @@ export const motion = {
   label: null as number | null,
   time: 0,
   skipArrival: -1,
+  travelTarget: -1,
+  arrivalScene: -1,
   cinemaZoom: 1,
+  walkPose: null as { x: number; z: number; yaw: number; pitch: number; weight: number; bob: number } | null,
   seekCinema: (progress: number) => { void progress },
   playCinema: () => {},
   zoomCinema: (amount: number) => { void amount },

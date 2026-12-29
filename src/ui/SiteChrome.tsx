@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { set, useStudio, useText } from '@/experience/state'
+import { motion, set, useStudio, useText } from '@/experience/state'
 import { number, site } from '@/config/site'
 import Preferences from './Preferences'
 import Sound from './Sound'
@@ -76,15 +76,16 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
     <>
       <header className="site-header">
         {home ? (
-          <span className="brand">
+          <button type="button" className="brand" onClick={() => motion.go(0)}>
             <BrandMark />{site.name}<sup>™</sup>
-          </span>
+          </button>
         ) : (
           <Link aria-label={site.name + '™ — ' + t.backHome} className="brand" href="/">
             <BrandMark />{site.name}<sup>™</sup>
           </Link>
         )}
         <div className="tools">
+          {home && <button type="button" className="header-home micro" onClick={() => motion.go(0)}>{t.pages[0]!.name}</button>}
           <Preferences />
           <Sound />
           <button

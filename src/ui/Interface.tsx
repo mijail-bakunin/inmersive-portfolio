@@ -3,7 +3,7 @@ import { room } from '@/experience/transition'
 import Contact from './Contact'
 import Projects from './Projects'
 import { motion, useStudio, useText } from '@/experience/state'
-import { number, site } from '@/config/site'
+import { number, sceneNumber, site } from '@/config/site'
 import { SiteHeader } from './SiteChrome'
 import FlipText from './FlipText'
 import AltarCamera from './AltarCamera'
@@ -44,7 +44,7 @@ export default function Interface() {
     <div className="ui">
       <div className="shade" />
       <SiteHeader home />
-      {scene !== room.labyrinth && <article key={scene} className={'copy s' + (scene >= room.entrance ? scene - 1 : 0)}>
+      <article key={scene} className={'copy ' + (scene === room.labyrinth ? 'lab-copy' : 's' + (scene >= room.entrance ? scene - 1 : 0))}>
         {scene === 0 ? <h1>
           {current.lines.map((l, i) => (
             <span key={l}>
@@ -83,6 +83,8 @@ export default function Interface() {
             className="interact"
             aria-label={t.disperse}
             onPointerDown={() => (motion.hold = true)}
+            onPointerCancel={() => (motion.hold = false)}
+            onContextMenu={(event) => event.preventDefault()}
             onKeyDown={(e) => {
               if (e.key === ' ' || e.key === 'Enter') motion.hold = true
             }}
@@ -93,9 +95,23 @@ export default function Interface() {
           </button>
         )}
         <Contact showButton={scene === room.exit} />
-      </article>}
+      </article>
       <AltarCamera />
       <Projects />
+      <nav className="rail" aria-label={t.nav}>
+        {scenes.map(({ name }, i) => (
+          <button
+            type="button"
+            key={name}
+            className="micro"
+            aria-label={sceneNumber(i) + ' ' + name}
+            aria-current={scene === i ? 'step' : undefined}
+            onClick={() => motion.go(i)}
+          >
+            <span>{sceneNumber(i)}</span><i aria-hidden />
+          </button>
+        ))}
+      </nav>
       <div className="progress" />
       <div className="pointer" />
       {status === 'loading' && (

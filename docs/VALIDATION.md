@@ -1,3 +1,10 @@
+# Validación del recorrido libre y el altar
+
+- `npm run verify` completó ESLint, TypeScript, 18 pruebas unitarias y la compilación de producción.
+- La ejecución completa de Playwright aprobó 27 de 30 pruebas. Se corrigieron las tres incidencias observadas y las nueve pruebas de laberinto, opciones y navegación pasaron al repetirlas. Tras ajustar el inicio del movimiento de llegada, la prueba del menú volvió a pasar por separado.
+- Se regeneraron las 40 vistas de respaldo y se guardaron capturas en `docs/captures/v16`. La revisión automatizada del navegador no informó errores de consola.
+- La cámara se comprobó con un flujo de video simulado. Quedan pendientes la cámara física y la fluidez en teléfonos con GPU real. La mano, los relieves y el retrato alternativo son modelos generados en el proyecto.
+
 # Validación del arco sin iluminación RGB
 
 - El arco usa el material de hormigón compartido en ambas escenas. Se retiraron su barra luminosa, el resplandor y el tratamiento cromático específico.
@@ -390,4 +397,24 @@ El browser usa SwiftShader en esta máquina; los tiempos de pruebas WebGL varía
 - `npm run verify` completó lint, TypeScript, 16 pruebas unitarias y la compilación.
 - La suite del navegador aprobó 27 de 28 pruebas. La prueba nueva contaba botones de un diálogo cerrado. Se corrigió para comprobar solo los visibles y pasó al repetirla individualmente. También pasó la prueba de reproducción completa sin interacción.
 - La comprobación de rueda se ajustó para llegar mediante el teclado y pasó en la corrida completa. No se modificaron los materiales ni las vistas de respaldo en este cambio de interfaz.
+
+# Validación de las etapas del rostro
+
+- Se revisaron capturas del retrato, la anatomía, las cavidades, el polvo y la desaparición en `docs/captures/v13`.
+- La prueba del navegador mantiene pulsado el retrato, verifica el avance y comprueba su reconstrucción al soltar.
+- `npm run verify` y las 29 pruebas de `npm run test:e2e` finalizaron correctamente. La prueba de navegación usa una respuesta local de cotización para evitar depender del servicio externo.
+- Los encuadres en reposo conservan la composición anterior. Las vistas fijas siguen mostrando el retrato sin animación.
+
+# Validación del cráneo y la navegación lateral
+
+- Se generaron las mallas anatómicas locales en dos resoluciones. La prueba del navegador comprobó la secuencia mantenida, el polvo y la reconstrucción al soltar.
+- La navegación numerada se comprobó en ambos sentidos, con escenas intermedias, mezcla entre escenas y movimiento de llegada.
+- `npm run verify` completó lint, TypeScript, 16 pruebas unitarias y la compilación. Las 30 pruebas E2E pasaron sobre la compilación final.
+- Las capturas están en `docs/captures/v14`. Queda pendiente una revisión en GPU y pantallas físicas.
+
+# Revisión de la secuencia del rostro
+
+- La pulsación sostenida fragmenta primero el mármol, revela músculos y tendones y después el cráneo. El hueso termina en polvo.
+- Se verificó la pulsación sobre el rostro y el botón, incluida la reconstrucción al soltar. Las capturas están en `docs/captures/v15`.
+- `npm run verify` y las 31 pruebas de `npm run test:e2e` pasaron.
 
