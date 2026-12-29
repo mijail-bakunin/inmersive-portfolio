@@ -295,3 +295,69 @@ Las figuras se representan mediante recortes animados en planos y tienen una per
 
 ![Llegada](captures/v7/city-arrival.jpg)
 
+
+## Iteración 12 — propuesta de valor, navegación y carga, 29 de diciembre de 2026
+
+El hero conserva “Impossible Geometry.” y ahora explica en el primer pantallazo que Strata es un estudio creativo de diseño digital, desarrollo web interactivo y experiencias visuales. Sumé CTA de contacto y una bajada/acción contextual por escena. El recorrido de la ciudad pasó de 48 a 18 segundos; los controles de la intro se habilitan al terminar de cargar la escena y la interfaz, el texto y el póster siguen visibles durante esa carga. En calidad baja, la lluvia usa menos partículas.
+
+La cabecera separa **Scenes / Escenas** de **Pages / Páginas**. Las seis escenas muestran propósito y descripción; Home, About, Contact, Articles, Tools y Credits tienen rutas estáticas con copy placeholder. Los enlaces de escena admiten `/#scene-N`. El footer adapta iconos sociales grises a ambos temas. Los formularios validan los campos y preparan un borrador `mailto:`; no existe un servicio de envío.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| `npm run verify` | Aprobados ESLint, TypeScript, 12 pruebas unitarias y build de producción |
+| `npm run test:e2e` | 19 de 19 aprobadas en 7 minutos con Chromium y SwiftShader |
+| Navegación directa `/#scene-4` | Aprobada en una prueba aislada posterior |
+| Accesibilidad | Axe pasó en las seis escenas; menú, páginas y títulos localizados pasaron Playwright |
+| Recursos | Diez recorridos mantuvieron el Canvas en `89/50` |
+| Rutas | Home y cinco páginas de contenido prerenderizadas/SSG |
+
+El dominio canónico depende de `NEXT_PUBLIC_SITE_URL`; hasta configurarlo, Next informa que usa `http://localhost:3000` como base para resolver imágenes sociales y no emite canonical absoluto. Reemplazá el correo y las seis URL sociales `REPLACE_WITH_...` en `src/config/site.ts`. Las páginas secundarias y los tres proyectos siguen siendo muestras editables.
+
+No regeneré `public/stills` ni `docs/captures`: ya había nueve imágenes modificadas localmente y se conservaron. La reducción de lluvia afecta calidad baja; hay que generar y revisar las vistas verticales de ciudad si se decide actualizar esos recursos. La prueba usa gráficos por software y no mide una GPU física ni un teléfono real.
+
+
+## Iteración 13 — páginas editoriales y títulos de tablero, 29 de diciembre de 2026
+
+About, Contact, Articles, Tools y Credits ahora tienen una imagen local con texto alternativo, título, descripción y dos subsecciones de contenido de muestra en inglés y español. Las imágenes salen de los renders que ya existían en `public/stills`; no se añadieron fotografías ni recursos externos. Instrument Serif y Manrope se solicitan de forma asíncrona a Google Fonts solo en las páginas editoriales, con fallbacks locales; Space Grotesk, Inter e IBM Plex Mono siguen locales. Los encabezados de página y subsección forman su frase carácter a carácter y respetan movimiento reducido. El menú ya no repite los resúmenes de escena, las páginas evitan CTAs duplicados con la cabecera y el CTA fijo desaparece al llegar a The Exit.
+
+El modo claro usa grafito para títulos editoriales y conserva naranja en los acentos. En Contact se oculta el enlace de cabecera que apuntaría a la misma página del formulario.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| `npm run verify` | Aprobados ESLint, TypeScript, 12 pruebas unitarias y build de producción |
+| `npm run test:e2e` | 22 de 22 aprobadas en 7 minutos con Chromium y SwiftShader; tras limitar las fuentes remotas a páginas editoriales, las cinco pruebas de `pages.spec.ts` pasaron nuevamente |
+| Páginas | Aprobadas imágenes con alt, dos secciones por página, idioma, overflow móvil, tema claro y giro de caracteres |
+| Navegación | Menú separado de escenas/páginas; índice `00` visible; el CTA de cabecera se oculta en The Exit |
+| Movimiento | La prueba de intro, extendida a 240 s para SwiftShader, pasó en la corrida completa |
+
+Las fuentes editoriales requieren conexión para cargar Google Fonts; si la solicitud falla, se usan las pilas serif y sans de respaldo. El dominio canónico depende de `NEXT_PUBLIC_SITE_URL`; sin esa variable Next usa `http://localhost:3000` como base de Open Graph y Twitter. Las vistas de página reusan renders locales y los textos continúan marcados como contenido para completar.
+
+
+## Iteración 14 — giro de letras y limpieza de navegación, 29 de diciembre de 2026
+
+El tablero recorre glifos dentro de celdas segmentadas con una línea central visible, mantiene el ancho de cada carácter y rota el glifo en un ángulo legible antes de fijarlo en secuencia. Se aplica a los títulos de las páginas editoriales y sus subsecciones; no a los títulos de escenas. La prueba comprueba el fondo de la celda, la transformación, el cambio de carácter y el estado final. Movimiento reducido deja el texto asentado.
+
+El menú Pages omite Home porque llega al mismo destino que `00 Impossible Geometry`; la marca y la primera escena ya vuelven al inicio. El CTA del hero ocupa la apertura; el CTA fijo aparece en las escenas intermedias y desaparece tanto al inicio como en The Exit. Quité el lema repetido del footer y el rótulo que duplicaba el nombre de cada página.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| `npm run verify` | Aprobados ESLint, TypeScript, 12 pruebas unitarias y build después del último ajuste de contenido |
+| `npm run test:e2e` | 22 de 22 aprobadas en 9,4 minutos con Chromium y SwiftShader antes del último ajuste visual de las celdas |
+| `tests/pages.spec.ts` | 5 de 5 aprobadas después del ajuste visual; CSS de celda y giro, menú, CTA y letras que cambian antes de asentarse |
+
+La prueba E2E completa usa renderizado por software. Falta validar sensación visual, estabilidad de fuentes y rendimiento del Canvas en un teléfono con GPU física.
+
+
+## Iteración 15 — tablero sin placas y escenas seleccionadas, 29 de diciembre de 2026
+
+`FlipText` ahora se comparte entre páginas y la experiencia. Anima títulos de las escenas Impossible Geometry, The Human Element, Selected Works y The Machine; también anima una palabra del copy en Impossible Geometry y Selected Works. El tablero no pinta recuadros: superpone cada glifo sobre un carácter invisible del mismo ancho y deja espacios reales para el ajuste de línea. El ciclo corre en intervalos de 48 ms mediante actualizaciones directas del glifo, sin render React por fotograma; IntersectionObserver inicia la secuencia cuando el texto entra en pantalla.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| `npm run verify` | Aprobados ESLint, TypeScript, 12 pruebas unitarias y build de producción |
+| `tests/pages.spec.ts` | 6 de 6 aprobadas: páginas, menús, escenas, copy, ausencia de bordes y cambio visible de caracteres |
+| Tema claro móvil/apaisado | 1 de 1 aprobada después de corregir los saltos de línea en títulos con letras animadas |
+| Suite E2E completa | 22 de 23 en la última corrida; la aserción restante consultaba un transform después de que la letra se asentara. Se reemplazó por comprobaciones de glifos cambiantes y estilos sin placas. La suite completa no se volvió a correr tras ese ajuste. |
+
+El browser usa SwiftShader en esta máquina; los tiempos de pruebas WebGL varían y llegan a varios minutos en recorridos repetidos. La prueba de páginas confirma el ciclo de glifos; una revisión visual en dispositivo físico todavía ayudaría a ajustar la cadencia final.
+

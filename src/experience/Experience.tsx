@@ -3,8 +3,9 @@ import dynamic from 'next/dynamic'
 import { Component, type ReactNode } from 'react'
 import { motion, set, useStudio } from './state'
 import { useJourney } from './useJourney'
-import { room } from './transition'
+import { progressFromPosition, room } from './transition'
 import Interface from '@/ui/Interface'
+import { SiteFooter } from '@/ui/SiteChrome'
 const World = dynamic(() => import('./World'), { ssr: false })
 
 const Diagnostics =
@@ -49,6 +50,7 @@ export default function Experience() {
             motion.pick = [(e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2]
         }}
       >
+        {status === 'loading' && <div className="loading-poster city-poster" aria-hidden="true" />}
         {status !== 'static' ? (
           <Guard>
             <World />
@@ -57,7 +59,17 @@ export default function Experience() {
           <div className={scene === room.city ? 'poster city-poster' : 'poster p' + (scene - 1)} />
         )}
       </div>
+      <div className="scene-anchors" aria-hidden="true">
+        {Array.from({ length: 6 }, (_, index) => (
+          <span
+            key={index}
+            id={'scene-' + index}
+            style={{ top: progressFromPosition(index) * 660 + 'svh' }}
+          />
+        ))}
+      </div>
       <Interface />
+      <SiteFooter className="journey-footer" />
       {debug && Diagnostics && <Diagnostics />}
     </main>
   )

@@ -2,16 +2,18 @@
 
 ## Identidad provisional
 
-`src/config/site.ts` contiene la marca Strata, la lista de escenas, las capacidades y el cierre de contacto. El símbolo se construye en `src/ui/Interface.tsx` y `src/app/icon.svg`. Las fuentes tienen licencia local en `docs/licenses`.
+`src/config/site.ts` contiene la marca Strata, la lista de escenas, las páginas de muestra, las capacidades, las redes y el cierre de contacto. El símbolo se construye en `src/ui/SiteChrome.tsx` y `src/app/icon.svg`. Las fuentes tienen licencia local en `docs/licenses`.
 
 El campo `site.portrait` centraliza la ruta al retrato proporcionado por el usuario. La imagen optimizada vive en `public/images/luminous-echoe-medium-shot.webp` y se carga localmente como textura de The Human Element. No depende de un servicio externo.
+
+Las páginas About, Contact, Articles, Tools y Credits también centralizan su imagen, texto alternativo y subsecciones en los objetos `pages` de `src/config/site.ts`. Reutilizan los renders locales de `public/stills`; el contenido de cada sección está redactado como borrador para completar. Instrument Serif y Manrope se solicitan después de hidratar las páginas editoriales y no bloquean su primer render ni se descargan en la portada 3D. Si Google Fonts no está disponible, quedan los fallbacks serif y sans; Space Grotesk, Inter e IBM Plex Mono siguen cargándose localmente con Fontsource para la interfaz. Instrument Serif y Manrope usan SIL Open Font License 1.1 ([Instrument Serif](https://github.com/google/fonts/blob/main/ofl/instrumentserif/OFL.txt), [Manrope](https://github.com/google/fonts/blob/main/ofl/manrope/OFL.txt)).
 
 ## Cómo sumar un idioma
 
 El único archivo de contenido es `src/config/site.ts`. La clave `initialLocale` determina el idioma inicial. El catálogo tiene inglés y español, con inglés por defecto. El sitio recuerda la selección bajo `strata.locale` y `strata.theme`. El estado guardado se valida contra los códigos disponibles.
 
 1. Duplicá el bloque de español en el mismo archivo. En un idioma nuevo, por ejemplo francés, declaralo como `const fr: typeof en = { … }`.
-2. Traducí el nombre del idioma, los metadatos, los controles y los textos de cada escena y proyecto. Conservá las posiciones de las cinco escenas y las tres fichas. `lines` contiene las líneas tipográficas de cada título. Conservá los campos compartidos de tecnología y año si corresponden.
+2. Traducí el nombre del idioma, los metadatos, los controles y los textos de cada escena y proyecto. Conservá las seis paradas (Impossible Geometry y los cinco espacios) y las tres fichas. `lines` contiene las líneas tipográficas de cada título. Conservá los campos compartidos de tecnología y año si corresponden.
 3. Agregá la clave al registro. Para el ejemplo anterior quedaría `export const catalog = { en, es, fr } satisfies Record<string, typeof en>`. El tipo Locale, el desplegable y la validación de preferencias se derivan de ese registro.
 4. Ejecutá `npm run typecheck` y `npm test`. La prueba del catálogo comprueba claves, estructura y cadenas vacías. Revisá manualmente el ajuste de títulos y la lectura de las fichas del nuevo idioma en pantallas angostas.
 
@@ -29,7 +31,9 @@ Cada elemento de `projects` define name, type, text, tech y year. Su orden enlaz
 
 ## Contacto
 
-Reemplazá REPLACE_WITH_EMAIL, REPLACE_WITH_LINKEDIN_URL, REPLACE_WITH_GITHUB_URL y REPLACE_WITH_INSTAGRAM_URL en site.ts por los datos confirmados. El diálogo ofrece un borrador local y permite copiarlo. El correo habilita un enlace al cliente de correo. Los canales sin configurar permanecen ocultos. La aplicación carece de servicio de envío.
+Reemplazá `REPLACE_WITH_EMAIL` y las seis URLs `REPLACE_WITH_...` en `site.ts` por los datos confirmados. El formulario valida nombre, email, tipo de proyecto y mensaje y prepara un borrador en el cliente de correo. La aplicación carece de un servicio de envío y no puede confirmar que el visitante envió el mensaje. Los iconos sin URL permanecen visibles y atenuados, sin enlace.
+
+Definí `NEXT_PUBLIC_SITE_URL` con el dominio público en el entorno de producción para generar canonical y completar las URLs absolutas de Open Graph y Twitter. La vista de ciudad local funciona como imagen social provisional.
 
 ## Parámetros ajustables
 

@@ -3,7 +3,7 @@ import { positionFromProgress, progressFromPosition } from '../src/experience/tr
 import AxeBuilder from '@axe-core/playwright'
 
 const ready = (page: Page, mode = 'static') =>
-  expect(page.locator('main')).toHaveAttribute('data-state', mode)
+  expect(page.locator('main')).toHaveAttribute('data-state', mode, { timeout: 45_000 })
 const threshold = async (page: Page) =>
   Math.round(100 * positionFromProgress(await page.evaluate(() => scrollY / (document.documentElement.scrollHeight - innerHeight))))
 
@@ -30,12 +30,16 @@ test('header switches locale and theme independently, persists them and translat
   await page.getByRole('button', { name: /Inteligencia artificial/ }).click()
   await expect(page.getByRole('dialog')).toHaveAccessibleName('Detalles del proyecto')
   await page.getByLabel('Proyecto siguiente').click()
-  await expect(page.locator('dialog h2')).toHaveText('Experiencias interactivas')
+  await expect(page.locator('dialog.details h2')).toHaveText('Experiencias interactivas')
   await page.keyboard.press('Escape')
   await page.keyboard.press('End')
   await page.getByRole('button', { name: 'Iniciar un proyecto' }).click()
-  await page.getByLabel('¿Qué querés crear?').fill('Prueba')
-  await expect(page.getByRole('button', { name: 'Copiar resumen' })).toBeEnabled()
+  await page.getByLabel('Nombre').fill('Estudio de prueba')
+  await page.getByLabel('Correo electrónico').fill('hola@example.org')
+  await page.getByLabel('Tipo de proyecto').selectOption('Diseño digital')
+  await page.getByLabel('Mensaje').fill('Necesitamos una experiencia digital interactiva.')
+  await page.getByRole('button', { name: 'Preparar correo' }).click()
+  await expect(page.getByRole('status').last()).toHaveText('Se abrió un borrador en tu aplicación de correo. Enviá el mensaje para completar el contacto.')
   await page.keyboard.press('Escape')
   await page.getByLabel('Usar tema oscuro').click()
   await page.getByLabel('Idioma', { exact: true }).selectOption('en')

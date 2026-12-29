@@ -2,9 +2,9 @@
 
 ## Entrada y navegación
 
-Next.js sirve la ruta raíz. `src/experience/Experience.tsx` separa los controles HTML de `World.tsx`, que crea un Canvas de React Three Fiber. Los cinco constructores de `src/scenes` reciben un Kit. Zustand comunica estados discretos mientras `motion` conserva los valores de alta frecuencia fuera de React.
+Next.js sirve la ruta raíz. `src/experience/Experience.tsx` separa los controles HTML de `World.tsx`, que crea un Canvas de React Three Fiber. El recorrido tiene seis paradas: la apertura Impossible Geometry y los cinco espacios principales. Los módulos de `src/scenes` reciben un Kit. Zustand comunica estados discretos mientras `motion` conserva los valores de alta frecuencia fuera de React.
 
-Lenis recibe el reloj de GSAP. ScrollTrigger mide la longitud desplazable y `useJourney.ts` la convierte en una posición entre 0 y 4. Los enteros corresponden a las composiciones principales. El movimiento corto deja el plano donde lo soltó el visitante. En el intervalo donde se ven dos espacios, `landing` completa la transición según el último sentido del gesto. Las flechas y la barra lateral apuntan a enteros.
+Lenis recibe el reloj de GSAP. ScrollTrigger mide la longitud desplazable y `useJourney.ts` la convierte en una posición entre 0 y 5. Los enteros corresponden a las paradas numeradas 00–05. El movimiento corto deja el plano donde lo soltó el visitante. En el intervalo donde se ven dos espacios, `landing` completa la transición según el último sentido del gesto. Las flechas y la barra lateral apuntan a enteros.
 
 El teclado usa un reloj de 480 ms con requestAnimationFrame. Cada pulsación parte de la posición actual y calcula la próxima parada desde el destino ya solicitado. Se omite la toma de llegada para esos saltos. Al cambiar el tamaño de la ventana se sincronizan las dimensiones de Lenis y ScrollTrigger y se conserva el progreso.
 
