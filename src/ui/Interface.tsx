@@ -7,7 +7,6 @@ import { motion, set, useStudio, useText } from '@/experience/state'
 import { number, sceneNumber, site } from '@/config/site'
 import { SiteHeader } from './SiteChrome'
 import FlipText from './FlipText'
-import LabyrinthControls from './LabyrinthControls'
 
 export function Arrow({ angle = 0 }: { angle?: number }) {
   return (
@@ -106,7 +105,6 @@ export default function Interface() {
         <Contact showButton={scene === room.exit} />
       </article>
       {scene === room.city && <CinemaControls ready={status === 'ready'} />}
-      {scene === room.labyrinth && <LabyrinthControls />}
       <Projects />
       <nav className="rail" aria-label={t.nav}>
         {scenes.map(({ name }, i) => (

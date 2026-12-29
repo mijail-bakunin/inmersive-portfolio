@@ -1,3 +1,5 @@
+import { passageHeading, passagePoint } from './labPath.ts'
+
 export const clamp = (x: number) => Math.max(0, Math.min(1, x))
 export function smooth(x: number) {
   const u = clamp(x)
@@ -54,7 +56,7 @@ export const shots: Shot[] = [
     duration: 3.2,
   },
   {
-    base: [0, 1.65, 24.7, 0.12, 0, 65],
+    base: [0, 1.84, 40, 0.04, 0, 50],
     enter: [0, 0, 1, 0, 0, 0],
     leave: [0, 0, -2, 0, 0, 0],
     pickup: [0, 0, 1, 0, 0, 0],
@@ -137,14 +139,41 @@ function composeCity(out: number[], offset: number, mobile: number, take: number
   }
   out[5] += mobile * Math.min(8, 74 - out[5])
 }
+function composePassage(out: number[], offset: number, mobile: number) {
+    // City coordinates are translated into the entrance's coordinate system.
+    // The first and last poses exactly match the adjoining cameras.
+    const t = smooth((offset + .22) / .935)
+    const end = shots[room.entrance]!
+    const start: Pose = [0, 2.15, 68.6, -.015, 0, 45 + mobile * 8]
+    for (let i = 0; i < 6; i++) {
+      const finish = end.base[i]! + mobile * end.phone[i]!
+      out[i] = start[i]! + (finish - start[i]!) * t
+    }
+    const p = passagePoint(t)
+    out[0] = p[0] + mobile * end.phone[0]! * smooth((20 - p[1]) / 8)
+    out[2] = p[1]
+    out[4] = passageHeading(t)
+    out[3] -= .065 * Math.sin(Math.PI * t) ** 2
+}
 export function compose(out: number[], scene: number, offset: number, mobile: number, elapsed: number) {
   const shot = shots[scene]
   const before = smooth(-offset / 0.52),
     after = smooth(offset / 0.52)
   const take = (1 - smooth(elapsed / shot.duration)) * (1 - smooth(Math.abs(offset) / 0.37))
   if (scene === room.city) {
+    if (offset > cinemaSpan) {
+      composePassage(out, offset - 1, mobile)
+      out[0] -= 22
+      out[2] -= 59.2
+      return 0
+    }
     composeCity(out, offset, mobile, take)
     return take
+  }
+  if (scene === room.labyrinth) { composePassage(out, offset, mobile); return 0 }
+  if (scene === room.entrance && offset < -.285) {
+    composePassage(out, offset + 1, mobile)
+    return 0
   }
   for (let i = 0; i < 6; i++) {
     const panCorrection = i === 0 ? 0.61 : i === 2 && scene !== room.machine ? 0.35 : i === 4 ? 0.3 : 0
@@ -152,7 +181,8 @@ export function compose(out: number[], scene: number, offset: number, mobile: nu
       shot.base[i] +
       mobile * shot.phone[i] +
       (1 - mobile * panCorrection) *
-        (before * shot.enter[i] + after * shot.leave[i] + take * shot.pickup[i])
+        (before * shot.enter[i] + after * shot.leave[i] +
+          (scene === room.entrance ? 0 : take) * shot.pickup[i])
   }
   return take
 }

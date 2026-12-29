@@ -27,7 +27,7 @@ class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
 }
 export default function Experience() {
   useJourney()
-  const { status, scene, hover, still, debug, reduced, exploring, labNear } = useStudio()
+  const { status, scene, hover, still, debug, reduced } = useStudio()
   return (
     <main
       id="journey"
@@ -35,8 +35,6 @@ export default function Experience() {
       data-reduced={reduced}
       data-scene={scene}
       data-layout={scene === room.labyrinth ? 6 : scene >= room.entrance ? scene - 1 : 0}
-      data-exploring={exploring}
-      data-lab-near={labNear}
       className={still ? 'still' : ''}
     >
       <div
@@ -59,7 +57,7 @@ export default function Experience() {
             <World />
           </Guard>
         ) : (
-          <div className={scene === room.city ? 'poster city-poster' : scene === room.labyrinth ? 'poster lab-poster' + (labNear ? ' lab-altar-poster' : '') : 'poster p' + (scene - 2)} />
+          <div className={scene === room.city ? 'poster city-poster' : scene === room.labyrinth ? 'poster lab-poster' : 'poster p' + (scene - 2)} />
         )}
       </div>
       <div className="scene-anchors" aria-hidden="true">

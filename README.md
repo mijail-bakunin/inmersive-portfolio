@@ -4,11 +4,7 @@ Un recorrido en siete escenas desarrollado con Next.js, React Three Fiber y Thre
 
 ## El Laberinto
 
-La escena 01 continúa el acceso de la ciudad y desemboca en The Entrance. W/S y las flechas verticales permiten avanzar y retroceder, A/D desplazarse de lado y Q/E o las flechas horizontales girar. En pantallas táctiles, deslizá verticalmente para avanzar o retroceder y horizontalmente para girar. Escape vuelve a la ciudad. El icono de avance rápido permite saltar el laberinto.
-
-Al acercarte al altar, mantené Espacio o presioná el borde para apoyar la mano y entrar al agua. Ese gesto solicita permiso para mostrar tu reflejo sobre el agua. El vídeo se procesa en el dispositivo, sin grabación ni envío, y la cámara se detiene al alejarse, salir o abrir el menú. El navegador requiere HTTPS o localhost para acceder a la cámara. Podés continuar sin cámara. Con movimiento reducido el desplazamiento es por pasos. Sin WebGL se muestran vistas fijas y una indicación de dirección.
-
-La planta y las colisiones comparten `src/experience/labyrinthLayout.ts`. La arquitectura y sus materiales procedurales viven en `src/scenes/Labyrinth.ts`. Las cuatro vistas de respaldo se generan con `LAB_ONLY=1 npm run posters` y `APP_URL` apuntando a la compilación local.
+El laberinto funciona como pasaje de cámara entre la ciudad y The Entrance. El scroll permite recorrerlo en ambos sentidos. La geometría compartida se construye en `src/scenes/LabApproach.ts` y el recorrido en `src/experience/labPath.ts`. Las vistas fijas se regeneran con `LAB_ONLY=1 npm run posters` y `APP_URL` apuntando a la compilación local.
 
 ## Ejecución local
 

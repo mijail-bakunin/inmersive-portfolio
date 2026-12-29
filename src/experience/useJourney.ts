@@ -4,7 +4,6 @@ import Lenis from 'lenis'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { get, set, motion } from './state'
-import { labMotion } from './labyrinthMotion'
 import { transition, smooth, landing, room, lastStop, positionFromProgress, progressFromPosition, cinemaSpan, cinemaSeconds } from './transition'
 
 export function useJourney() {
@@ -88,7 +87,6 @@ export function useJourney() {
     motion.seekCinema = seekCinema
     motion.playCinema = playCinema
     motion.zoomCinema = zoomCinema
-    let labArrivalAllowed = true, labScheduled = false, labReverse = false
     let direction = 0,
       resizing = false
     const update = (v: number) => {
@@ -97,17 +95,6 @@ export function useJourney() {
       if (get().cinemaPlaying && Math.abs(p - playhead * cinemaSpan) > .02) stopCinema()
       if (motion.scroll !== p) direction = Math.sign(p - motion.scroll)
       motion.scroll = p
-      if (activeLabCandidate(p) && labArrivalAllowed && !get().still && !get().exploring && !labScheduled) {
-        labScheduled = true
-        requestAnimationFrame(() => {
-          labScheduled = false
-          if (!labArrivalAllowed || get().exploring || !activeLabCandidate(motion.scroll)) return
-          labMotion.reset(labReverse || direction < 0)
-          lenis.scrollTo(progressFromPosition(room.labyrinth) * lenis.limit, { immediate: true, force: true })
-          set({ exploring: true, labNear: labMotion.near })
-          lenis.stop()
-        })
-      }
       ui.setProperty('--cinema-title', String(1 - smooth((p / cinemaSpan - 0.08) / 0.16)))
       if (p <= 1) window.dispatchEvent(new CustomEvent('strata-cinema', { detail: Math.min(1, p / cinemaSpan) }))
       if (p > 1) motion.cinemaZoom = 1
@@ -137,18 +124,6 @@ export function useJourney() {
       onRefresh: (s) => update(s.progress),
     })
     update(ctrl.progress)
-    function activeLabCandidate(p: number) {
-      return Math.abs(p - room.labyrinth) < .09
-    }
-    motion.finishLab = () => {
-      if (!get().exploring || !labMotion.diving) return
-      labArrivalAllowed = false
-      set({ exploring: false, labNear: false })
-      lenis.start()
-      lenis.scrollTo(progressFromPosition(room.entrance) * lenis.limit, { immediate: true, force: true })
-      ctrl.update()
-      labMotion.reset()
-    }
     let quickFrame = 0,
       destination: number | null = null
     const stopKeys = () => {
@@ -180,13 +155,6 @@ export function useJourney() {
       manual = false
       window.clearTimeout(settle)
       const target = Math.max(0, Math.min(lastStop, i))
-      labArrivalAllowed = target === room.labyrinth
-      labReverse = target === room.labyrinth && get().scene > room.labyrinth
-      if (get().exploring) {
-        set({ exploring: false, labNear: false })
-        labMotion.reset()
-        lenis.start()
-      }
       set({ menu: false, brief: false, project: null })
       motion.skipArrival = fast ? target : -1
       // Wall time keeps keyboard travel responsive even when the GPU misses frames.
@@ -235,9 +203,6 @@ export function useJourney() {
     let settle = 0,
       manual = false
     const interact = (event?: Event) => {
-      if (get().exploring) return
-      labArrivalAllowed = true
-      labReverse = false
       if (event instanceof TouchEvent && (!(event.target instanceof Element) || !event.target.closest('.stage'))) return
       if (get().project !== null || get().menu || get().brief) return
       stopCinema()
@@ -317,7 +282,6 @@ export function useJourney() {
       motion.hold = false
     }
     const key = (e: KeyboardEvent) => {
-      if (get().exploring) return
       if (get().project !== null) return
       if (e.key === 'Escape') {
         set({ menu: false, brief: false, project: null })
@@ -362,7 +326,6 @@ export function useJourney() {
     window.addEventListener('keydown', key)
     return () => {
       stopCinema()
-      motion.finishLab = () => {}
       auto()
       window.removeEventListener('wheel', wheelZoom, true)
       window.removeEventListener('pointerdown', dragStart)

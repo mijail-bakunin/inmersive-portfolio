@@ -2,11 +2,7 @@
 
 ## El Laberinto
 
-La llegada a la ciudad continúa por un vestíbulo de hormigón húmedo. Los pasillos alternan juntas de encofrado, piedra oscura y cruces marcados por luz cenital. La sala final reúne columnas, un relieve circular y un altar de plata líquida. El relieve anticipa la esfera de The Entrance. El agua deforma las dos vistas durante el paso entre escenas.
-
-La geometría, el agregado del hormigón y las ondas se generan en el proyecto. La cámara opcional se proyecta localmente sobre el altar y se detiene al abandonar su zona. Sin cámara, el material conserva reflejos y ondas procedurales.
-
-La revisión añade columnas estriadas, frisos y una greca sobre el borde del altar. Un relieve de piedra con cuernos sugiere al Minotauro en el muro lateral de la cámara final. La lluvia cae en trazos finos y cada impacto produce anillos concéntricos con tiempos y centros independientes. El agua combina normales animadas, reflejos de la sala y luz especular. El gesto sostenido acerca una mano escultórica al borde y revela la imagen local de la cámara cuando hay permiso.
+El pasaje de hormigón enlaza el descenso de la ciudad con The Entrance. La cámara sigue la planta por un recorrido suavizado y comparte las poses de entrada y salida con las escenas vecinas. La unión conserva perspectiva y campo visual. No hay interacción de altar ni cámara de vídeo.
 
 ## Continuidad
 

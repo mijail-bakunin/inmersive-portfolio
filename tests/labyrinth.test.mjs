@@ -1,33 +1,62 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { labyrinthPlan, canStand, moveInLab, startZ, altarZ, labDirection } from '../src/experience/labyrinthLayout.ts'
+import { passageHeading, passagePoint } from '../src/experience/labPath.ts'
+import { compose, room } from '../src/experience/transition.ts'
 
-test('all corridors connect the entrance to the altar', () => {
-  const queue = [[6, 0]], seen = new Set()
-  while (queue.length) {
-    const [x, y] = queue.pop(), key = x + ',' + y
-    if (seen.has(key) || labyrinthPlan[y]?.[x] !== '.') continue
-    seen.add(key)
-    queue.push([x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1])
+test('the passage shares its endpoint poses with the city and entrance', () => {
+  for (const mobile of [0, .5, 1]) {
+    const city = [], start = [], end = [], entrance = []
+    compose(city, room.city, .78, mobile, 100)
+    compose(start, room.labyrinth, -.22, mobile, 100)
+    compose(end, room.labyrinth, .715, mobile, 100)
+    compose(entrance, room.entrance, -.285, mobile, 100)
+    const mapped = [city[0] + 22, city[1], city[2] + 59.2, city[3], city[4], city[5]]
+    for (let i = 0; i < 6; i++) assert.ok(Math.abs(start[i] - mapped[i]) < 1e-8)
+    for (let i = 0; i < 6; i++) assert.ok(Math.abs(end[i] - entrance[i]) < 1e-8)
   }
-  assert.ok(seen.has('6,12'))
-  assert.equal(seen.size, labyrinthPlan.join('').split('.').length - 1)
-  assert.ok(canStand(0, startZ))
-  assert.ok(canStand(0, altarZ + 2.6))
 })
 
-test('swept movement cannot cross walls, altar or outer boundaries', () => {
-  const [x, z] = moveInLab(0, startZ, 12, 0)
-  assert.ok(x < 3.4)
-  assert.equal(z, startZ)
-  const [ax, az] = moveInLab(0, altarZ + 3, 0, -10)
-  assert.ok(Math.hypot(ax, az - altarZ) > 2.32)
-  assert.ok(canStand(ax, az))
+test('both renderers use the same camera throughout each overlap', () => {
+  for (const t of [.79, .85, .9, .95, 1]) {
+    const city = [], lab = []
+    compose(city, room.city, t, 1, 100)
+    compose(lab, room.labyrinth, t - 1, 1, 100)
+    city[0] += 22
+    city[2] += 59.2
+    for (let i = 0; i < 6; i++) assert.ok(Math.abs(city[i] - lab[i]) < 1e-8)
+  }
+  for (const t of [.285, .4, .5, .6, .715]) {
+    const lab = [], entrance = []
+    compose(lab, room.labyrinth, t, 1, 100)
+    compose(entrance, room.entrance, t - 1, 1, 100)
+    for (let i = 0; i < 6; i++) assert.ok(Math.abs(lab[i] - entrance[i]) < 1e-8)
+  }
 })
 
-test('still-view guidance points toward the chamber and responds to heading', () => {
-  assert.equal(labDirection(0, startZ, 0), 'forward')
-  assert.equal(labDirection(0, startZ, Math.PI / 2), 'right')
-  assert.equal(labDirection(0, startZ, -Math.PI / 2), 'left')
-  assert.equal(labDirection(0, altarZ + 3, 0), 'forward')
+test('the camera path is finite and continuous in both directions', () => {
+  assert.deepEqual(passagePoint(0), [0, 68.6])
+  assert.deepEqual(passagePoint(1), [0, 12])
+  let previous = passagePoint(0)
+  let heading = passageHeading(0)
+  for (let i = 1; i <= 1000; i++) {
+    const next = passagePoint(i / 1000)
+    assert.ok(next.every(Number.isFinite))
+    assert.ok(Math.hypot(next[0] - previous[0], next[1] - previous[1]) < .3)
+    assert.deepEqual(next, passagePoint(i / 1000))
+    const angle = passageHeading(i / 1000)
+    assert.ok(Math.abs(angle - heading) < .3)
+    heading = angle
+    previous = next
+  }
+})
+
+test('the camera advances smoothly through the shared passage', () => {
+  let previous = []
+  for (let i = 0; i <= 10000; i++) {
+    const pose = []
+    compose(pose, room.labyrinth, -.22 + i / 10000 * .935, 1, 100)
+    assert.ok(pose.every(Number.isFinite))
+    if (i) assert.ok(pose.every((v, c) => Math.abs(v - previous[c]) < .1))
+    previous = pose
+  }
 })

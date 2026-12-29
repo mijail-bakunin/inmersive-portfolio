@@ -1,3 +1,13 @@
+# Validación del laberinto y del altar
+
+- `npm run verify` aprobó ESLint, TypeScript, las 15 pruebas de Node y la compilación de producción.
+- `npm run test:e2e` aprobó las 25 pruebas sobre la compilación local con Chromium y gráficos por software.
+- La prueba del laberinto recorrió la planta con teclado, mantuvo el gesto del altar, comprobó la detención de una cámara simulada y revisó errores de shaders. Otra prueba cubrió el gesto táctil en la vista fija con permiso denegado.
+- Se regeneraron las vistas de respaldo del laberinto y del altar para ambos temas y orientaciones. Las capturas de revisión están en `docs/captures/v10`.
+- La primera corrida integral detectó una carrera entre la carga del 3D y el gesto del altar. Se corrigió la continuidad del gesto durante la carga y la corrida final pasó.
+
+Queda pendiente comprobar la cámara física, el tacto y el rendimiento en GPU de dispositivos reales. El permiso de cámara depende del navegador y de un contexto HTTPS o localhost.
+
 # Validación de la tercera iteración
 
 ## El Laberinto

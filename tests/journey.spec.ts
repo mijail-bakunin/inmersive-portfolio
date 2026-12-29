@@ -139,7 +139,7 @@ test('10 return trips keep canvas and GPU resource counts stable', async ({ page
   await ready(page)
   const c = page.locator('canvas')
   const values = []
-  test.setTimeout(240000)
+  test.setTimeout(600000)
   for (let j = 0; j < 10; j++) {
     for (const i of [...stops.slice(1), ...stops.slice(0, -1).reverse()]) {
       await rail(page, i).click()

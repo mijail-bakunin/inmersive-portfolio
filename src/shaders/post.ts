@@ -3,7 +3,7 @@ varying vec2 vUv;
 void main(){ vUv=uv;gl_Position=vec4(position.xy,0.,1.); }`
 export const postFragment = `
 uniform sampler2D first, second;
-uniform float progress,energy,time,grain,curve,exposure,bloom,crt,cut,drive,daylight,machine,human,city,waterDive;
+uniform float progress,energy,time,grain,curve,exposure,bloom,crt,cut,drive,daylight,machine,human,city,continuous;
 uniform vec2 px;
 uniform vec4 humanBounds,cityOptics;
 uniform vec4 factorySparks[5];
@@ -60,18 +60,12 @@ void main(){
   // Refraction at the transit projection and a restrained anamorphic edge.
   float scanPass=cityOptics.x;
   st.x+=scanPass*(sin(line*.16+frame*.8)*.0018+noise*.0025);
-  float immersion=waterDive<0.?0.:sin(clamp(waterDive,0.,1.)*3.141593);
-  if(waterDive>=0.) {
-    vec2 d=vUv-vec2(.5,.45);
-    float radius=length(d*vec2(1.3,1.));
-    float ripple=sin(radius*65.-waterDive*25.)*immersion;
-    st=vUv+normalize(d+vec2(.0001))*ripple*.018;
-  }
+  if(continuous>.5) { st=vUv; wave=0.; }
   vec2 uv=clamp(st,px,1.-px);
   float blur=wave*2.2+energy*.66+smoothstep(.15,.5,r)*drive;
   float lum=seam>=0.?shot(first,uv,blur):shot(second,uv,blur);
   vec3 raw=seam>=0.?texture2D(first,uv).rgb:texture2D(second,uv).rgb;
-  if(waterDive>=0.) {
+  if(continuous>.5) {
     lum=mix(shot(first,uv,blur),shot(second,uv,blur),progress);
     raw=mix(texture2D(first,uv).rgb,texture2D(second,uv).rgb,progress);
   }
@@ -134,6 +128,5 @@ void main(){
     }
   }
   base=mix(base,sparkColor/max(sparkEnergy,.001),min(.9,sparkEnergy*machine));
-  base=mix(base,base*vec3(.74,.91,1.06)+vec3(.014,.028,.035),immersion*.55);
   gl_FragColor=vec4(base,1.);
 }`
