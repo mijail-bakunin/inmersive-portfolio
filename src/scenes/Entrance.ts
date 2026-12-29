@@ -39,10 +39,12 @@ export function mist(k: Kit, pos: V, width: number, strength: number) {
   k.plane(pos, width, width * 0.23, mat)
 }
 
-export function entrance(k: Kit) {
-  k.ground()
-  k.sky()
-  k.dust()
+export function entrance(k: Kit, environment = true) {
+  if (environment) {
+    k.ground()
+    k.sky()
+    k.dust()
+  }
   const soot = k.surface(0, 0.34),
     slab = k.surface(0, 0.59),
     lit = k.surface(0, 0.95)

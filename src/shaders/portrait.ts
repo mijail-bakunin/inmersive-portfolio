@@ -1,3 +1,6 @@
+import { facialStages, facialFibers } from './facialStages'
+import { tissueStages } from './skull'
+
 export const portraitVertex = `
 uniform sampler2D portrait;
 uniform float time,pressure,pulse;
@@ -21,12 +24,16 @@ void main(){
 
 export const portraitFragment = `
 uniform sampler2D portrait;
-uniform float amount,pressure,pulse,phase,time,daylight;
+uniform sampler2D anatomy;
+uniform float amount,held,pressure,pulse,phase,time,daylight;
 uniform vec2 cursor;
 uniform vec2 flow;
 varying vec2 portraitUv;
 varying float imageLight;
 float hash(vec2 p){return fract(sin(dot(p,vec2(13.11,73.983)))*43758.5453);}
+${facialStages}
+${facialFibers}
+${tissueStages}
 void main(){
   vec2 uv=portraitUv;
   float frame=floor(time*3.8);
@@ -65,13 +72,31 @@ void main(){
   float lum=mix(dot(source,vec3(.2126,.7152,.0722)),imageLight,.08);
   float mask=smoothstep(.008,.035,lum);
   if(mask<.012)discard;
-  float cell=hash(floor(uv*vec2(156.,232.)));
-  float edge=.15+cell*.66+lum*.12;
-  float dissolve=max(amount*1.2,hoverField*.96);
+  float edge=tissueEdge(uv);
+  float marble=marbleProgress(amount);
+  float anatomyMix=smoothstep(edge-.045,edge+.045,marble);
+  float tissue=tissueProgress(amount);
+  vec2 face=vec2(uv.x,1.-uv.y);
+  float outline=faceOutline(face);
+  mask*=mix(1.,outline,smoothstep(.12,.36,amount));
+  if(mask<.012)discard;
+  float dissolve=max(tissue,hoverField*.96*(1.-held));
   if(dissolve>edge)discard;
   float fracture=1.-smoothstep(.006,.046,abs(dissolve-edge));
   float tone=pow(max(lum,0.),.62);
   vec3 c=vec3(.014,.014,.022)+tone*vec3(.52,.5,.58);
+  if(anatomyMix>0.){
+    vec4 fibers=texture2D(anatomy,uv);
+    float strands=muscleStrands(face);
+    vec3 muscle=c*vec3(1.28,.89,.72)+vec3(.035,.014,.009);
+    muscle*=1.+strands*.26;
+    vec3 tissue=pow(max(fibers.rgb,vec3(.001)),vec3(2.2));
+    tissue=mix(vec3(dot(tissue,vec3(.2126,.7152,.0722))),tissue,.57);
+    muscle=mix(muscle,tissue*(.9+tone*1.35)*1.65,fibers.a*.78);
+    c=mix(c,muscle,anatomyMix*outline);
+  }
+  float marbleFracture=(1.-smoothstep(.01,.07,abs(marble-edge)))*outline;
+  c+=vec3(.15,.115,.085)*marbleFracture;
   float fringe=burst*.2+slice*pressure*.06+cyberGlitch*.32;
   c.r+=max(0.,source.r-source.g)*fringe*.14;
   c.b+=max(0.,source.b-source.g)*fringe*.22;
@@ -99,7 +124,7 @@ void main(){
 }`
 
 export const portraitDustVertex = `
-uniform float amount,pressure,pulse,time;
+uniform float amount,held,pressure,pulse,time;
 uniform vec2 resolution;
 uniform vec2 cursor;
 uniform vec2 flow;
@@ -109,9 +134,22 @@ varying vec2 particleUv;
 varying float scatter;
 varying float hover;
 varying float chromatic;
+varying float released;
+varying float stageVisibility;
+${facialStages}
+${tissueStages}
 void main(){
   particleUv=imageUv;
-  float heldScatter=smoothstep(0.,1.,max(0.,amount*1.55-seed.x*.46));
+  float marble=marbleProgress(amount);
+  float tissue=tissueProgress(amount);
+  vec2 face=vec2(imageUv.x,1.-imageUv.y);
+  float edge=tissueEdge(imageUv);
+  float age=clamp((max(tissue,marble)-edge)*2.,0.,1.);
+  float marbleRelease=smoothstep(edge-.08,edge+.05,marble)*(1.-smoothstep(edge+.06,edge+.30,marble))
+    *(1.-smoothstep(.34,.43,amount));
+  float tissueRelease=smoothstep(edge-.08,edge+.05,tissue)*(1.-smoothstep(edge+.10,edge+.46,tissue));
+  released=max(marbleRelease,tissueRelease);
+  stageVisibility=mix(1.,faceOutline(face),smoothstep(.12,.36,amount))*(1.-smoothstep(.70,.77,amount));
   vec3 p=position;
   vec2 delta=(imageUv-cursor)*vec2(1.,1.5);
   float distanceToCursor=length(delta);
@@ -133,10 +171,10 @@ void main(){
   p.xy+=radial*ripple*fluid*.075;
   p.z+=fluid*(.03+movement*.055+ripple*.018);
   hover=max(cursorHover,wake*.82);
-  float hoverScatter=smoothstep(.035,.68,max(0.,hover*(.5+speed*.68)-seed.x*.54));
-  scatter=max(heldScatter,max(hoverScatter,wake*.75));
-  p+=heldScatter*(vec3((seed.x-.47)*6.2,(seed.y-.5)*4.7,(seed.z-.5)*2.6+1.05));
-  p.x+=heldScatter*.42*sin(time*1.4+seed.y*27.);
+  float hoverScatter=smoothstep(.035,.68,max(0.,hover*(.5+speed*.68)-seed.x*.54))*(1.-held);
+  scatter=max(released,max(hoverScatter,wake*.75));
+  p+=released*(.18+age*2.)*vec3((seed.x-.47)*1.8,(seed.y-.5)*1.3,(seed.z-.5)*1.6+.36);
+  p.x+=released*age*.22*sin(time*1.4+seed.y*27.);
   chromatic=fract(seed.x*.73+seed.z*.29+imageUv.x*.68);
   vec4 mv=modelViewMatrix*vec4(p,1.);
   gl_Position=projectionMatrix*mv;
@@ -150,6 +188,8 @@ varying vec2 particleUv;
 varying float scatter;
 varying float hover;
 varying float chromatic;
+varying float released;
+varying float stageVisibility;
 void main(){
   float dotMask=1.-smoothstep(.12,.5,length(gl_PointCoord-.5));
   vec3 photo=texture2D(portrait,particleUv).rgb;
@@ -162,6 +202,6 @@ void main(){
   cyber=mix(cyber,vec3(.15,.39,1.),step(.6,chromatic));
   cyber=mix(cyber,vec3(.2,.9,.43),step(.8,chromatic));
   vec3 color=mix(stone,cyber,hover*.9);
-  float visible=clamp(amount*1.25*(.32+.68*scatter)+hover*.78,0.,.98);
-  gl_FragColor=vec4(color,visible*subject*dotMask);
+  float visible=clamp(scatter*.9+released*.32+hover*.78,0.,.98);
+  gl_FragColor=vec4(color,visible*subject*dotMask*stageVisibility);
 }`

@@ -12,53 +12,11 @@ import { cityCinema } from './CityCinema'
 import { cityMaterials } from './CityMaterials'
 import { cityDetails } from './CityDetails'
 import { cityArchitecture } from './CityArchitecture'
+import { cityLabOrigin, labApproach, labConcrete } from './LabApproach'
 import { cityFacadeMaterial } from './CityFacades'
 
 const PI = Math.PI
 const palette: V[] = [[.06,.72,.88],[.9,.035,.32],[.31,.12,.95],[1,.24,.045],[.06,.85,.57]]
-
-function mazeWalls(): [V, V][] {
-  const random = rng(405)
-  const n = 7, cell = 2.4, visited = new Set<number>()
-  const walls = new Set<string>()
-  const edge = (a: number, b: number) => Math.min(a, b) + ':' + Math.max(a, b)
-  for (let z = 0; z < n; z++)
-    for (let x = 0; x < n; x++) {
-      const a = z * n + x
-      if (x < n - 1) walls.add(edge(a, a + 1))
-      if (z < n - 1) walls.add(edge(a, a + n))
-    }
-  const stack = [3]
-  visited.add(3)
-  while (stack.length) {
-    const a = stack[stack.length - 1]!
-    const x = a % n, z = Math.floor(a / n)
-    const next = [x > 0 ? a - 1 : -1, x < n - 1 ? a + 1 : -1,
-      z > 0 ? a - n : -1, z < n - 1 ? a + n : -1].filter((b) => b >= 0 && !visited.has(b))
-    if (!next.length) { stack.pop(); continue }
-    const b = next[Math.floor(random() * next.length)]!
-    walls.delete(edge(a, b))
-    visited.add(b)
-    stack.push(b)
-  }
-  // Keep the approach visible from the plaza before the first turn.
-  for (let z = 0; z < 3; z++) walls.delete(edge(z * n + 3, (z + 1) * n + 3))
-  const result: [V, V][] = []
-  const left = -22 - n * cell / 2, front = -5
-  for (let z = 0; z < n; z++)
-    for (let x = 0; x < n; x++) {
-      const a = z * n + x, cx = left + (x + .5) * cell, cz = front - (z + .5) * cell
-      if (x < n - 1 && walls.has(edge(a, a + 1)))
-        result.push([[cx + cell / 2, 1.05, cz], [.17, 2.1, cell + .05]])
-      if (z < n - 1 && walls.has(edge(a, a + n)))
-        result.push([[cx, 1.05, cz - cell / 2], [cell + .05, 2.1, .17]])
-      if (x === 0) result.push([[cx - cell / 2, 1.05, cz], [.17, 2.1, cell + .05]])
-      if (x === n - 1) result.push([[cx + cell / 2, 1.05, cz], [.17, 2.1, cell + .05]])
-      if (z === n - 1) result.push([[cx, 1.05, cz - cell / 2], [cell + .05, 2.1, .17]])
-      if (z === 0 && x !== 3) result.push([[cx, 1.05, cz + cell / 2], [cell + .05, 2.1, .17]])
-    }
-  return result
-}
 
 
 export function city(k: Kit) {
@@ -126,8 +84,11 @@ export function city(k: Kit) {
 
   type Tower = { x: number; z: number; w: number; d: number; h: number; style: number; phase: number; motion: number }
   const towers: Tower[] = []
-  const tower = (x: number, z: number, w: number, d: number, h: number, style: number, move = .3) =>
-    towers.push({ x, z, w, d, h, style, phase: random() * PI * 2, motion: move })
+  const tower = (x: number, z: number, w: number, d: number, h: number, style: number, move = .3) => {
+    const phase = random() * PI * 2
+    if (x === -22 && z === -33) return
+    towers.push({ x, z, w, d, h, style, phase, motion: move })
+  }
   // Layered skyline. The open corridor at x=-22 is reserved for the descent.
   for (const z of [-49, -35, -21, -5, 10]) {
     for (let x = -57; x <= 45; x += 10.5) {
@@ -287,13 +248,8 @@ export function city(k: Kit) {
     k.box([x + .37, 3.58, 16.8], [.8, .11, .25], steel)
     k.box([x + .4, 3.51, 16.8], [.65, .035, .2], lamps[1]!)
   }
-  const maze = mazeWalls()
-  k.boxes(maze, concrete)
-  k.box([-24.65, 1.85, -4.4], [.55, 3.7, .85], concrete)
-  k.box([-19.35, 1.85, -4.4], [.55, 3.7, .85], concrete)
-  k.box([-22, 3.65, -4.4], [5.85, .55, .85], concrete)
-  k.box([-22, 3.34, -3.95], [4.7, .055, .05], lamps[2]!)
-  k.glow([-22, 2.6, -3.7], 6, 4, .14, [.85, .06, .28])
+  const passage = k.group(cityLabOrigin)
+  labApproach(k, labConcrete(k, cityLabOrigin), passage)
 
   // Soft, broken reflections on the wet road beneath the signage.
   const canvas = document.createElement('canvas')

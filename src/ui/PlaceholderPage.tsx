@@ -28,7 +28,7 @@ export default function PlaceholderPage({ slug }: { slug: string }) {
     <main className="site-page">
       <RemoteFonts />
       <div className="page-grain" aria-hidden="true" />
-      <SiteHeader contactPage={slug === 'contact'} />
+      <SiteHeader />
       <div className="page-content">
         <section className="page-hero" aria-labelledby="page-title">
           <div className="page-copy">
