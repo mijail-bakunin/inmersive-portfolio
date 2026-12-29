@@ -18,7 +18,7 @@ export function progressFromPosition(position: number) {
   return (p <= 1 ? p * cityWeight : cityWeight + p - 1) / journeyWeight
 }
 export const cinemaSpan = 0.78
-export const cinemaSeconds = 48
+export const cinemaSeconds = 18
 export const gate = 0.285
 export function transition(p: number, reduced = false) {
   const position = clamp(p / lastStop) * lastStop

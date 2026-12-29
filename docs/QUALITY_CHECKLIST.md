@@ -16,11 +16,12 @@ La verificación encadena ESLint, TypeScript, pruebas de Node y compilación de 
 
 | Archivo | Casos | Condiciones de aceptación |
 | --- | --- | --- |
-| tests/transition.test.mjs | 7 | Reposo en los cinco hitos, cuatro cruces reversibles, fin exacto del plano automático, desplazamiento interno, gesto corto y asentamiento, continuidad de pose en tres formatos, límites y movimiento reducido. |
+| tests/transition.test.mjs | 7 | Reposo en las seis paradas, cuatro cruces reversibles, fin exacto del plano automático, desplazamiento interno, gesto corto y asentamiento, continuidad de pose en tres formatos, límites y movimiento reducido. |
 | tests/catalog.test.mjs | 3 | Estructura completa de cada idioma, profundidad de la nave en dos formatos y partitura cíclica de 16 compases. |
-| tests/cinema.spec.ts | 6 | Nueve fotogramas contrastados y diferenciados, rueda breve, expansión a pantalla completa con bloqueo de scroll y foco restaurado, swipe horizontal con espacio para controles, preferencia de movimiento y pérdida del contexto durante una ficha abierta. |
-| tests/journey.spec.ts | 5 | Recorrido WebGL con dispersión y retorno medidos, audio e interacción, tacto con las tres obras, inicio sin WebGL, reglas de axe en cinco escenas y estabilidad de recursos en diez vueltas. |
+| tests/cinema.spec.ts | 7 | Nueve fotogramas contrastados y diferenciados, rueda breve, expansión a pantalla completa con bloqueo de scroll y foco restaurado, swipe horizontal con espacio para controles, preferencia de movimiento y pérdida del contexto durante una ficha abierta. |
+| tests/journey.spec.ts | 5 | Recorrido WebGL con dispersión y retorno medidos, audio e interacción, tacto con las tres obras, inicio sin WebGL, reglas de axe en cada parada y estabilidad de recursos en diez vueltas. |
 | tests/options.spec.ts | 5 | Persistencia y traducciones, teclado en menos de un segundo y cambios de dirección, reacción al puntero en las cinco escenas, señal de audio bajo demanda y contraste y encuadre en español claro. |
+| tests/pages.spec.ts | 6 | Menú de escenas y páginas, contenido y alt de páginas placeholder, móvil sin overflow, idioma, tema claro, contacto, hash directo, títulos de tablero y palabras animadas en escenas/copy sin cajas. |
 
 Para repetir una parte se puede usar `npm run test:e2e -- tests/cinema.spec.ts`. Las pruebas escriben evidencia en test-results y capturas adicionales ante fallos. La prueba de imagen reduce cada muestra a 64 × 40 píxeles, comprueba contraste, diferencia entre vistas sucesivas y distancia entre canales. El objetivo es detectar cuadros vacíos, congelados o coloreados por error. La composición artística se revisa aparte.
 

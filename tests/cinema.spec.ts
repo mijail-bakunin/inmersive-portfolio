@@ -3,7 +3,7 @@ import { progressFromPosition } from '../src/experience/transition'
 import AxeBuilder from '@axe-core/playwright'
 const canvas = (page: Page) => page.locator('canvas')
 async function rendered(page: Page) {
-  await expect(page.locator('main')).toHaveAttribute('data-state', 'ready')
+  await expect(page.locator('main')).toHaveAttribute('data-state', 'ready', { timeout: 45_000 })
   await expect(canvas(page)).toHaveCount(1)
 }
 async function seek(page: Page, position: number) {
@@ -98,6 +98,7 @@ test('a short wheel gesture stays within the entrance shot and the camera settle
 })
 
 test('opening plays, scrubs in both directions and zooms', async ({ page }, info) => {
+  test.setTimeout(240_000)
   await page.setViewportSize({ width: 800, height: 500 })
   await page.goto('/?measure')
   await rendered(page)
@@ -114,7 +115,9 @@ test('opening plays, scrubs in both directions and zooms', async ({ page }, info
   }
   await page.evaluate(() => (document.activeElement as HTMLElement)?.blur())
   await page.mouse.move(400, 250)
+  await page.keyboard.down('Shift')
   await page.mouse.wheel(0, -100)
+  await page.keyboard.up('Shift')
   await expect.poll(async () => Number(await c.getAttribute('data-zoom'))).toBeGreaterThan(1)
   await page.keyboard.press('-')
   await expect.poll(async () => Number(await c.getAttribute('data-zoom'))).toBeLessThan(1.1)

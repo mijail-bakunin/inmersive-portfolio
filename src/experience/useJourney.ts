@@ -184,6 +184,11 @@ export function useJourney() {
         easing: (t) => 0.5 - 0.5 * Math.cos(Math.PI * t),
       })
     }
+    const hashScene = /^#scene-(\d)$/.exec(location.hash)?.[1]
+    const hasSceneTarget = query.has('scene') || hashScene !== undefined
+    const requestedScene = Number(query.get('scene') ?? hashScene)
+    if (hasSceneTarget && Number.isInteger(requestedScene) && requestedScene >= 0 && requestedScene <= lastStop)
+      requestAnimationFrame(() => motion.go(requestedScene, true))
     const off = subscribeOverlays(lenis, () => update(ctrl.progress))
     let startedCinema = false
     const auto = useStudio.subscribe((s, old) => {
@@ -197,7 +202,8 @@ export function useJourney() {
     // Only the visible join between two shots should settle automatically.
     let settle = 0,
       manual = false
-    const interact = () => {
+    const interact = (event?: Event) => {
+      if (event instanceof TouchEvent && (!(event.target instanceof Element) || !event.target.closest('.stage'))) return
       if (get().project !== null || get().menu || get().brief) return
       stopCinema()
       stopKeys()
@@ -222,7 +228,7 @@ export function useJourney() {
       }, 440)
     }
     const wheelZoom = (e: WheelEvent) => {
-      if (get().scene !== room.city || get().status !== 'ready' || get().reduced || get().menu || get().brief || e.ctrlKey) return
+      if (get().scene !== room.city || get().status !== 'ready' || get().reduced || get().menu || get().brief || e.ctrlKey || !e.shiftKey) return
       if (!(e.target instanceof Element) || !e.target.closest('.stage')) return
       e.preventDefault()
       e.stopImmediatePropagation()

@@ -59,11 +59,10 @@ export default function Projects() {
             }}
             onClick={() => set({ project: i })}
           >
-            <small className="micro">
-              {number(i)}
-            </small>
+            <small className="micro">{number(i)} / {v.type}</small>
             <span>{v.name}</span>
             <Arrow angle={-45} />
+            <span className="project-summary">{v.text}</span>
           </button>
         ))}
       </section>
