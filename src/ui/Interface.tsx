@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
 import { room } from '@/experience/transition'
-import CinemaControls from './CinemaControls'
 import Contact from './Contact'
 import Projects from './Projects'
-import { motion, set, useStudio, useText } from '@/experience/state'
+import { motion, useStudio, useText } from '@/experience/state'
 import { number, sceneNumber, site } from '@/config/site'
 import { SiteHeader } from './SiteChrome'
 import FlipText from './FlipText'
+import AltarCamera from './AltarCamera'
 
 export function Arrow({ angle = 0 }: { angle?: number }) {
   return (
@@ -44,8 +44,7 @@ export default function Interface() {
     <div className="ui">
       <div className="shade" />
       <SiteHeader home />
-      <article key={scene} className={'copy s' + scene}>
-        <span className="scene-eyebrow micro">{sceneNumber(scene)} / {current.purpose}</span>
+      <article key={scene} className={'copy ' + (scene === room.labyrinth ? 'lab-copy' : 's' + (scene >= room.entrance ? scene - 1 : 0))}>
         {scene === 0 ? <h1>
           {current.lines.map((l, i) => (
             <span key={l}>
@@ -64,15 +63,6 @@ export default function Interface() {
         <p className="scene-description">
           {boardCopy ? <><FlipText text={copyLead} /> {copyRest.join(' ')}</> : current.description}
         </p>
-        {current.action && (
-          <button
-            className="scene-cta start micro"
-            type="button"
-            onClick={() => scene === 0 ? set({ brief: true }) : motion.go(current.target ?? room.exit, true)}
-          >
-            {current.action} <Arrow angle={-45} />
-          </button>
-        )}
         {scene === room.machine && (
           <ol className="sectors micro">
             {areas.map((name, i) => (
@@ -93,6 +83,8 @@ export default function Interface() {
             className="interact"
             aria-label={t.disperse}
             onPointerDown={() => (motion.hold = true)}
+            onPointerCancel={() => (motion.hold = false)}
+            onContextMenu={(event) => event.preventDefault()}
             onKeyDown={(e) => {
               if (e.key === ' ' || e.key === 'Enter') motion.hold = true
             }}
@@ -104,19 +96,19 @@ export default function Interface() {
         )}
         <Contact showButton={scene === room.exit} />
       </article>
-      {scene === room.city && <CinemaControls ready={status === 'ready'} />}
+      <AltarCamera />
       <Projects />
       <nav className="rail" aria-label={t.nav}>
         {scenes.map(({ name }, i) => (
           <button
+            type="button"
             key={name}
-            aria-label={sceneNumber(i) + ' ' + name}
-            aria-current={i === scene ? 'step' : undefined}
             className="micro"
+            aria-label={sceneNumber(i) + ' ' + name}
+            aria-current={scene === i ? 'step' : undefined}
             onClick={() => motion.go(i)}
           >
-            <span>{sceneNumber(i)}</span>
-            <i />
+            <span>{sceneNumber(i)}</span><i aria-hidden />
           </button>
         ))}
       </nav>

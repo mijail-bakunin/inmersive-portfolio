@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { motion, set, useStudio, useText } from '@/experience/state'
-import { number, sceneNumber, site } from '@/config/site'
+import { number, site } from '@/config/site'
 import Preferences from './Preferences'
 import Sound from './Sound'
 
@@ -32,9 +32,9 @@ function BrandMark() {
   )
 }
 
-function SceneMenu() {
+function SiteMenu() {
   const t = useText()
-  const { menu, scene } = useStudio()
+  const { menu } = useStudio()
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current
@@ -42,14 +42,6 @@ function SceneMenu() {
     if (menu && !dialog.open) dialog.showModal()
     else if (!menu && dialog.open) dialog.close()
   }, [menu])
-
-  function goToScene(event: MouseEvent<HTMLAnchorElement>, index: number) {
-    set({ menu: false })
-    if (window.location.pathname === '/') {
-      event.preventDefault()
-      motion.go(index)
-    }
-  }
 
   return (
     <dialog
@@ -61,27 +53,6 @@ function SceneMenu() {
       <button type="button" className="close micro" aria-label={t.close} onClick={() => set({ menu: false })}>
         <span aria-hidden>×</span>
       </button>
-      <section className="menu-group">
-        <h2 className="menu-heading micro">{t.sceneHeading}</h2>
-        <nav aria-label={t.jump}>
-          {t.scenes.map(({ name, purpose }, i) => (
-            <Link
-              href={'/#scene-' + i}
-              key={name}
-              aria-label={sceneNumber(i) + ' ' + name + ' — ' + purpose}
-              aria-current={scene === i ? 'step' : undefined}
-              onClick={(event) => goToScene(event, i)}
-            >
-              <small className="micro">{sceneNumber(i)}</small>
-              <span className="menu-link-copy">
-                <strong>{name}</strong>
-                <em>{purpose}</em>
-              </span>
-              <NavArrow />
-            </Link>
-          ))}
-        </nav>
-      </section>
       <section className="menu-group menu-pages">
         <h2 className="menu-heading micro">{t.pagesHeading}</h2>
         <nav aria-label={t.pagesHeading}>
@@ -98,19 +69,14 @@ function SceneMenu() {
   )
 }
 
-export function SiteHeader({ home = false, contactPage = false }: { home?: boolean; contactPage?: boolean }) {
+export function SiteHeader({ home = false }: { home?: boolean }) {
   const t = useText()
-  const { menu, scene } = useStudio()
+  const { menu } = useStudio()
   return (
     <>
       <header className="site-header">
         {home ? (
-          <button
-            type="button"
-            aria-label={site.name + '™ — ' + t.start}
-            className="brand"
-            onClick={() => motion.go(0, true)}
-          >
+          <button type="button" className="brand" onClick={() => motion.go(0)}>
             <BrandMark />{site.name}<sup>™</sup>
           </button>
         ) : (
@@ -119,19 +85,13 @@ export function SiteHeader({ home = false, contactPage = false }: { home?: boole
           </Link>
         )}
         <div className="tools">
+          {home && <button type="button" className="header-home micro" onClick={() => motion.go(0)}>{t.pages[0]!.name}</button>}
           <Preferences />
           <Sound />
-          {home && scene > 0 && scene < 5 ? (
-            <button type="button" className="header-cta micro" onClick={() => motion.go(5, true)}>
-              {t.contactShort}
-            </button>
-          ) : home || contactPage ? null : (
-            <Link className="header-cta micro" href="/contact">{t.contactShort}</Link>
-          )}
           <button
             type="button"
             className="menu"
-            aria-label={t.sceneMenu}
+            aria-label={t.menuLabel}
             aria-haspopup="dialog"
             aria-expanded={menu}
             onClick={() => set({ menu: true })}
@@ -140,7 +100,7 @@ export function SiteHeader({ home = false, contactPage = false }: { home?: boole
           </button>
         </div>
       </header>
-      <SceneMenu />
+      <SiteMenu />
     </>
   )
 }

@@ -1,24 +1,19 @@
 import { test, expect } from '@playwright/test'
 
-test('scene menu and page menu have separate destinations', async ({ page }) => {
+test('site menu lists pages without scene jumps', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?static')
   await expect(page.locator('main')).toHaveAttribute('data-state', 'static')
 
-  await page.getByRole('button', { name: 'Scene menu' }).click()
+  await page.getByRole('button', { name: 'Site navigation' }).click()
   const menu = page.locator('dialog.scene-menu')
   await expect(menu).toBeVisible()
-  await expect(menu.getByRole('heading', { name: 'Scenes' })).toBeVisible()
+  await expect(menu.getByRole('heading', { name: 'Scenes' })).toHaveCount(0)
   await expect(menu.getByRole('heading', { name: 'Pages' })).toBeVisible()
-  await expect(menu.locator('.menu-group').nth(0).getByRole('link')).toHaveCount(6)
-  await expect(menu.locator('.menu-group').nth(0).getByRole('link').first()).toHaveAccessibleName(/00 Impossible Geometry/)
-  await expect(menu.locator('.menu-group').nth(1).getByRole('link')).toHaveCount(5)
-
-  await menu.getByRole('link', { name: /The Entrance/ }).click()
-  await expect(page.locator('main')).toHaveAttribute('data-scene', '1')
-  await page.getByRole('button', { name: 'Scene menu' }).click()
-  await menu.locator('.menu-group').nth(1).getByRole('link', { name: /About/ }).click()
+  await expect(menu.getByRole('link')).toHaveCount(5)
+  await expect(menu.locator('a[href*="#scene-"]')).toHaveCount(0)
+  await menu.getByRole('link', { name: /About/ }).click()
   await expect(page).toHaveURL(/\/about$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('About the studio.')
   await expect(page.locator('.page-section')).toHaveCount(2)
@@ -80,18 +75,23 @@ test('direct scene hashes open the requested stop', async ({ page }) => {
   await expect(page).toHaveURL(/#scene-4$/)
 })
 
-test('hero project action opens the brief while header contact navigates to the exit', async ({ page }) => {
+test('numbered scene navigation and contact remain available', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?static')
   await expect(page.getByRole('button', { name: 'Contact', exact: true })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Start a project' }).click()
-  await expect(page.getByRole('dialog', { name: 'Project brief' })).toBeVisible()
-  await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: /01 The Entrance/ }).click()
-  await page.getByRole('button', { name: 'Contact', exact: true }).click()
-  await expect(page.locator('main')).toHaveAttribute('data-scene', '5')
+  await expect(page.locator('.rail button')).toHaveCount(7)
+  await expect(page.locator('.rail button[aria-current="step"]')).toHaveText('00')
+  await expect(page.locator('.scene-cta, a[href*="#scene-"]')).toHaveCount(0)
+  await expect(page.locator('header .brand')).toHaveJSProperty('tagName', 'BUTTON')
+  await expect(page.locator('header').getByRole('button', { name: 'Home', exact: true })).toBeVisible()
+  await expect(page.locator('header').getByRole('button', { name: 'Contact', exact: true })).toHaveCount(0)
+  await page.locator('.rail button').nth(6).click()
+  await expect(page.locator('main')).toHaveAttribute('data-scene', '6')
+  await expect(page.locator('.rail button[aria-current="step"]')).toHaveText('06')
   await expect(page.getByRole('button', { name: 'Contact', exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Start a project', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Start a project' }).click()
+  await expect(page.getByRole('dialog', { name: 'Project brief' })).toBeVisible()
 })
 
 test('editorial titles cycle character by character and then settle', async ({ page }) => {
@@ -111,6 +111,15 @@ test('editorial titles cycle character by character and then settle', async ({ p
 })
 
 test('scene title and selected copy words flip without visible character boxes', async ({ page }) => {
+  await page.addInitScript(() => {
+    new MutationObserver((records) => {
+      for (const record of records) {
+        const target = record.target instanceof Element ? record.target : record.target.parentElement
+        if (target?.matches('.copy.s0 .scene-description .flip-board__glyph'))
+          document.documentElement.dataset.copyFlipped = 'true'
+      }
+    }).observe(document, { subtree: true, childList: true, characterData: true })
+  })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/?static')
   const sceneTitle = page.locator('.copy.s0 h1 .flip-board__char[data-locked="false"]')
@@ -124,7 +133,5 @@ test('scene title and selected copy words flip without visible character boxes',
     return style.backgroundImage + ':' + style.borderWidth
   })).toBe('none:0px')
 
-  const copyGlyphs = page.locator('.copy.s0 .scene-description .flip-board__glyph')
-  const firstGlyphFrame = await copyGlyphs.allTextContents()
-  await expect.poll(() => copyGlyphs.allTextContents(), { timeout: 1500 }).not.toEqual(firstGlyphFrame)
+  await expect(page.locator('html')).toHaveAttribute('data-copy-flipped', 'true')
 })

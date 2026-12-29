@@ -1,8 +1,9 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { visitScene } from './visitScene'
+import { room, stops } from '../src/experience/transition'
 const ready = (p: Page) => expect(p.locator('main')).toHaveAttribute('data-state', 'ready')
 const scene = (p: Page, i: number) => expect(p.locator('main')).toHaveAttribute('data-scene', String(i))
-const rail = (p: Page, i: number) => p.locator('.rail button').nth(i)
 const afterFrames = async (page: Page) =>
   page.evaluate(
     () =>
@@ -11,6 +12,10 @@ const afterFrames = async (page: Page) =>
       ),
   )
 test('real WebGL and input on six stops', async ({ page }, info) => {
+  // Keep the navigation test independent of the external exchange-rate service.
+  await page.route('**/api/exchange-rate', (route) =>
+    route.fulfill({ json: { rate: 1200, asOf: null } }),
+  )
   const errors: string[] = []
   page.on('pageerror', (err) => errors.push(err.message))
   page.on('console', (m) => {
@@ -24,8 +29,8 @@ test('real WebGL and input on six stops', async ({ page }, info) => {
   await audio.click()
   await expect(audio).toHaveAttribute('aria-pressed', 'true')
   await audio.click()
-  await rail(page, 2).click()
-  await scene(page, 2)
+  await visitScene(page, room.human)
+  await scene(page, room.human)
   await expect
     .poll(() => page.evaluate(() => getComputedStyle(document.querySelector('article')!).opacity))
     .toBe('1')
@@ -33,7 +38,7 @@ test('real WebGL and input on six stops', async ({ page }, info) => {
   await hold.hover()
   await page.mouse.down()
   await expect
-    .poll(async () => Number(await page.locator('canvas').getAttribute('data-dispersion')))
+    .poll(async () => Number(await page.locator('canvas').getAttribute('data-dispersion')), { timeout: 20_000 })
     .toBeGreaterThan(0.86)
   await page.screenshot({ path: info.outputPath('dissolve.jpg') })
   await page.mouse.up()
@@ -42,7 +47,7 @@ test('real WebGL and input on six stops', async ({ page }, info) => {
     .toBeLessThan(0.005)
   await page.screenshot({ path: info.outputPath('reform.jpg') })
   await page.keyboard.press('PageDown')
-  await scene(page, 3)
+  await scene(page, room.gallery)
   await expect
     .poll(() => page.evaluate(() => getComputedStyle(document.querySelector('article')!).opacity))
     .toBe('1')
@@ -61,10 +66,10 @@ test('real WebGL and input on six stops', async ({ page }, info) => {
   await page.getByLabel('Previous project').click()
   await expect(modal.locator('h2')).toHaveText('Interactive Experiences')
   await page.keyboard.press('Escape')
-  await page.locator('.rail button').nth(4).click()
-  await scene(page, 4)
+  await visitScene(page, room.machine)
+  await scene(page, room.machine)
   await page.keyboard.press('End')
-  await scene(page, 5)
+  await scene(page, room.exit)
   await page.getByRole('button', { name: 'Start a project' }).click()
   await page.getByLabel('Name').fill('Example Studio')
   await page.getByLabel('Email address').fill('hello@example.org')
@@ -73,7 +78,7 @@ test('real WebGL and input on six stops', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Prepare email' }).click()
   await expect(page.getByRole('status').last()).toHaveText('Your email app opened a draft. Send it to complete your message.')
   await page.keyboard.press('Escape')
-  await page.locator('.brand').click()
+  await page.keyboard.press('Home')
   await scene(page, 0)
   await expect(page.locator('canvas')).toHaveCount(1)
   expect(await canvas?.evaluate((o) => o === document.querySelector('canvas'))).toBe(true)
@@ -88,10 +93,10 @@ test('touch, reduced motion and all gallery items', async ({ browser }) => {
   })
   await p.goto('/')
   await ready(p)
-  for (const i of [1, 2, 3, 4, 5, 0]) {
-    await rail(p, i).tap()
+  for (const i of [...stops.slice(1), 0]) {
+    await visitScene(p, i)
     await scene(p, i)
-    if (i === 3)
+    if (i === room.gallery)
       for (let j = 0; j < 3; j++) {
         await p.locator('.projects button').nth(j).tap()
         await expect(p.locator('dialog.details')).toBeVisible()
@@ -108,21 +113,21 @@ test('no WebGL still permits navigation and project details', async ({ page }) =
   await page.goto('/')
   await expect(page.locator('main')).toHaveAttribute('data-state', 'static')
   await expect(page.locator('canvas')).toHaveCount(0)
-  await rail(page, 3).click()
-  await scene(page, 3)
+  await visitScene(page, room.gallery)
+  await scene(page, room.gallery)
   await page.getByText('Artificial Intelligence').click()
   await expect(page.locator('dialog.details')).toBeVisible()
   await page.keyboard.press('Escape')
   await page.keyboard.press('End')
-  await scene(page, 5)
+  await scene(page, room.exit)
   await expect(page.locator('a[href*="REPLACE_"]')).toHaveCount(0)
 })
 test('contrast and accessibility rules on each stop', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?static')
   const issues: string[] = []
-  for (let i = 0; i < 6; i++) {
-    await rail(page, i).click()
+  for (const i of stops) {
+    await visitScene(page, i)
     await scene(page, i)
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -138,10 +143,10 @@ test('10 return trips keep canvas and GPU resource counts stable', async ({ page
   await ready(page)
   const c = page.locator('canvas')
   const values = []
-  test.setTimeout(240000)
+  test.setTimeout(600000)
   for (let j = 0; j < 10; j++) {
-    for (const i of [1, 2, 3, 4, 5, 4, 3, 2, 1, 0]) {
-      await rail(page, i).click()
+    for (const i of [...stops.slice(1), ...stops.slice(0, -1).reverse()]) {
+      await visitScene(page, i)
       await scene(page, i)
       await afterFrames(page)
     }

@@ -5,6 +5,8 @@ import { site } from '@/config/site'
 import { levels } from '@/config/quality'
 import { rng } from '@/lib/math'
 import { common } from '@/shaders/environment'
+import { facialAnatomyTexture } from './FacialAnatomy'
+import { attachSkull } from './Skull'
 import {
   portraitDustFragment,
   portraitDustVertex,
@@ -69,7 +71,10 @@ export function human(k: Kit) {
     pressure: { value: 0 },
     pulse: { value: 0 },
     amount: { value: 0 },
+    held: { value: 0 },
+    anatomy: { value: k.trackTexture(facialAnatomyTexture()) },
   }
+  const skull = attachSkull(k, head, params.amount)
   const portraitGeometry = k.geometry(
     'portrait-image',
     () => new T.PlaneGeometry(portraitWidth, portraitHeight, 144, 216),
@@ -177,16 +182,23 @@ export function human(k: Kit) {
   let lastCursorX = 0.5
   let lastCursorY = 0.5
   let cursorReady = false
+  let lastHoldTime = 0
   k.ticks.push((time, dt, offset) => {
     const active = k.active && !get().menu
-    const target = active && motion.hold ? 1 : 0.26 * T.MathUtils.smoothstep(Math.abs(offset), 0.11, 0.38)
-    params.amount.value = T.MathUtils.damp(
-      params.amount.value,
-      target,
-      get().reduced ? 18 : target ? 1.75 : 3.7,
-      dt,
-    )
+    const holding = active && motion.hold
+    if (holding) {
+      const now = performance.now()
+      const elapsed = lastHoldTime ? Math.min(1, (now - lastHoldTime) / 1000) : 0
+      const next = get().reduced ? .77 : Math.min(1, params.amount.value + elapsed / 12)
+      params.amount.value = skull.ready ? next : Math.min(.46, next)
+      lastHoldTime = now
+    } else {
+      lastHoldTime = 0
+      params.amount.value = T.MathUtils.damp(params.amount.value, 0, get().reduced ? 18 : 3.7, dt)
+    }
     k.dispersed = params.amount.value
+    params.held.value = Number(holding)
+    skull.update(params.amount.value, k.quality)
     if (params.amount.value < 0.002) params.amount.value = 0
     params.pressure.value = T.MathUtils.damp(
       params.pressure.value,

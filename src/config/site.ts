@@ -1,3 +1,5 @@
+import { room } from '../experience/transition.ts'
+
 export const site = {
   name: 'Strata',
   url: process.env.NEXT_PUBLIC_SITE_URL ?? '',
@@ -15,14 +17,22 @@ export const site = {
   volume: 0.32,
   year: 2026,
 }
-const scenes = [
+type SceneContent = { name: string; purpose: string; lines: string[]; description: string; action?: string; target?: number }
+const scenes: SceneContent[] = [
   {
     name: 'Impossible Geometry',
     purpose: 'Home',
     lines: ['Impossible', 'Geometry'],
     description: 'Strata designs and builds custom digital systems, bespoke websites and practical automation for independent professionals and growing businesses.',
     action: 'Start a project',
-    target: 5,
+    target: room.exit,
+  },
+  {
+    name: 'The Labyrinth',
+    purpose: 'Spatial exploration',
+    lines: ['The', 'labyrinth'],
+    description: 'Follow the concrete passage toward the entrance.',
+    target: room.entrance,
   },
   {
     name: 'The Entrance',
@@ -30,7 +40,7 @@ const scenes = [
     lines: ['We build', 'digital', 'worlds'],
     description: 'We turn practical business needs into clear, well-made digital tools.',
     action: 'Meet the team',
-    target: 2,
+    target: room.human,
   },
   {
     name: 'The Human Element',
@@ -38,7 +48,7 @@ const scenes = [
     lines: ['We question', 'the default'],
     description: 'We work closely with the people who will use each product, keeping the interface clear and the underlying logic dependable.',
     action: 'See selected work',
-    target: 3,
+    target: room.gallery,
   },
   {
     name: 'Selected Works',
@@ -46,7 +56,7 @@ const scenes = [
     lines: ['Selected works'],
     description: 'Explore concept projects in generative identity, interactive research and spatial experiences.',
     action: 'Explore our process',
-    target: 4,
+    target: room.machine,
   },
   {
     name: 'The Machine',
@@ -54,14 +64,14 @@ const scenes = [
     lines: ['The', 'machine'],
     description: 'We connect engineering, interface design and automation to make custom tools useful, legible and maintainable.',
     action: 'Start a project',
-    target: 5,
+    target: room.exit,
   },
   {
     name: 'The Exit',
     purpose: 'Contact',
     lines: ['Have', 'an idea?'],
     description: 'Tell us what needs doing, what is getting in the way and what you would like to change.',
-    target: 5,
+    target: room.exit,
   },
 ]
 const pages = [
@@ -186,6 +196,8 @@ const en = {
     { value: 'scope-first', label: 'Let’s scope it first', lower: 0, upper: 0 },
   ],
   sceneHeading: 'Scenes',
+  lab: {
+  },
   pagesHeading: 'Pages',
   contactShort: 'Contact',
   startProject: 'Start a project',
@@ -208,6 +220,13 @@ const en = {
   areas,
   projects,
   cinema: 'Opening film',
+  mirrorTitle: 'The reflection',
+  mirrorQuestion: 'What do you see when the surface looks back?',
+  mirrorPrivacy: 'Your live image stays on this device and appears in the water while you explore.',
+  mirrorEnable: 'Enable camera',
+  mirrorCapture: 'Capture reflection',
+  mirrorSkip: 'Continue without camera',
+  mirrorError: 'Camera unavailable. You can continue without it.',
   play: 'Play',
   pause: 'Pause',
   seek: 'Film position',
@@ -221,7 +240,7 @@ const en = {
   start: 'Back to start',
   sceneMenu: 'Scene menu',
   jump: 'Jump to scene',
-  disperse: 'Hold to disperse',
+  disperse: 'Hold to reveal the skull and disperse it',
   nav: 'Scene navigation',
   loading: 'Loading experience',
   languageLabel: 'Language',
@@ -264,11 +283,12 @@ const es: typeof en = {
   description: 'Sistemas a medida, sitios web personalizados y automatización útil, diseñados e implementados por Strata para profesionales y empresas.',
   scenes: [
     { ...scenes[0], name: 'Geometría imposible', purpose: 'Inicio', lines: ['Geometría', 'imposible'], description: 'Strata diseña e implementa sistemas a medida, sitios web personalizados y automatizaciones prácticas para profesionales y empresas.', action: 'Iniciar un proyecto' },
-    { ...scenes[1], name: 'La entrada', purpose: 'Propuesta', lines: ['Creamos', 'mundos', 'digitales'], description: 'Convertimos necesidades concretas del trabajo en herramientas digitales claras y bien construidas.', action: 'Conocé el estudio' },
-    { ...scenes[2], name: 'El factor humano', purpose: 'Equipo y enfoque', lines: ['Cuestionamos', 'lo establecido'], description: 'Trabajamos cerca de quienes usarán cada producto: una interfaz clara y una lógica confiable desde la base.', action: 'Ver proyectos' },
-    { ...scenes[3], name: 'Obras elegidas', purpose: 'Proyectos', lines: ['Obras elegidas'], description: 'Explorá conceptos de identidad generativa, investigación interactiva y experiencias espaciales.', action: 'Conocé el proceso' },
-    { ...scenes[4], name: 'La máquina', purpose: 'Proceso y tecnología', lines: ['La', 'máquina'], description: 'Unimos desarrollo, diseño de interfaces y automatización para crear herramientas a medida, útiles y fáciles de mantener.', action: 'Iniciar un proyecto' },
-    { ...scenes[5], name: 'La salida', purpose: 'Contacto', lines: ['¿Tenés', 'una idea?'], description: 'Contanos qué necesitás resolver, qué está trabando el trabajo y qué te gustaría cambiar.' },
+    { ...scenes[1], name: 'El Laberinto', purpose: 'Recorrido espacial', lines: ['El', 'laberinto'], description: 'El recorrido de hormigón continúa hacia la entrada.' },
+    { ...scenes[2], name: 'La entrada', purpose: 'Propuesta', lines: ['Creamos', 'mundos', 'digitales'], description: 'Convertimos necesidades concretas del trabajo en herramientas digitales claras y bien construidas.', action: 'Conocé el estudio' },
+    { ...scenes[3], name: 'El factor humano', purpose: 'Equipo y enfoque', lines: ['Cuestionamos', 'lo establecido'], description: 'Trabajamos cerca de quienes usarán cada producto: una interfaz clara y una lógica confiable desde la base.', action: 'Ver proyectos' },
+    { ...scenes[4], name: 'Obras elegidas', purpose: 'Proyectos', lines: ['Obras elegidas'], description: 'Explorá conceptos de identidad generativa, investigación interactiva y experiencias espaciales.', action: 'Conocé el proceso' },
+    { ...scenes[5], name: 'La máquina', purpose: 'Proceso y tecnología', lines: ['La', 'máquina'], description: 'Unimos desarrollo, diseño de interfaces y automatización para crear herramientas a medida, útiles y fáciles de mantener.', action: 'Iniciar un proyecto' },
+    { ...scenes[6], name: 'La salida', purpose: 'Contacto', lines: ['¿Tenés', 'una idea?'], description: 'Contanos qué necesitás resolver, qué está trabando el trabajo y qué te gustaría cambiar.' },
   ],
   pages: [
     { ...pages[0], name: 'Inicio', title: 'Geometría imposible', description: 'Sistemas a medida, sitios web personalizados y automatización práctica para profesionales y empresas.', body: 'Herramientas digitales claras para el trabajo real: sistemas a medida, sitios cuidados y automatizaciones con un propósito concreto.', imageAlt: 'Una ciudad procedural de noche' },
@@ -344,6 +364,8 @@ const es: typeof en = {
     { value: 'scope-first', label: 'Prefiero conversar el alcance', lower: 0, upper: 0 },
   ],
   sceneHeading: 'Escenas',
+  lab: {
+  },
   pagesHeading: 'Páginas',
   contactShort: 'Contacto',
   startProject: 'Iniciar un proyecto',
@@ -385,6 +407,13 @@ const es: typeof en = {
     },
   ],
   cinema: 'Intro cinematográfica',
+  mirrorTitle: 'El reflejo',
+  mirrorQuestion: '¿Qué ves cuando la superficie te devuelve la mirada?',
+    mirrorPrivacy: 'Tu imagen en vivo queda en este dispositivo y aparece en el agua durante el recorrido.',
+  mirrorEnable: 'Activar cámara',
+  mirrorCapture: 'Capturar reflejo',
+  mirrorSkip: 'Continuar sin cámara',
+  mirrorError: 'La cámara no está disponible. Podés continuar sin ella.',
   play: 'Reproducir',
   pause: 'Pausar',
   seek: 'Posición de la intro',
@@ -398,7 +427,7 @@ const es: typeof en = {
   start: 'Volver al inicio',
   sceneMenu: 'Menú de escenas',
   jump: 'Ir a una escena',
-  disperse: 'Mantené para dispersar',
+  disperse: 'Mantené pulsado para revelar y dispersar la calavera',
   nav: 'Navegación por escenas',
   loading: 'Cargando experiencia',
   languageLabel: 'Idioma',

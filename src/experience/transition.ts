@@ -1,36 +1,47 @@
+import { passageHeading, passagePoint, passageProgress, rimApproach, rimZ, handRest } from './labPath.ts'
+
 export const clamp = (x: number) => Math.max(0, Math.min(1, x))
 export function smooth(x: number) {
   const u = clamp(x)
   return u * u * (3 - 2 * u)
 }
-export const room = { city: 0, entrance: 1, human: 2, gallery: 3, machine: 4, exit: 5 } as const
+export const room = { city: 0, labyrinth: 1, entrance: 2, human: 3, gallery: 4, machine: 5, exit: 6 } as const
 export const lastStop = room.exit
-export const stops = [0, 1, 2, 3, 4, 5]
+export const stops = Array.from({ length: lastStop + 1 }, (_, i) => i)
 const cityWeight = 2.6
-const journeyWeight = cityWeight + lastStop - 1
-// The opening has more scroll space while the remaining rooms retain their pacing.
+const labyrinthWeight = 12
+const journeyWeight = cityWeight + labyrinthWeight + lastStop - 2
+export const journeyVh = Math.round(journeyWeight * 100)
 export function positionFromProgress(progress: number) {
-  const distance = clamp(progress) * journeyWeight
-  return distance <= cityWeight ? distance / cityWeight : 1 + distance - cityWeight
+  const d = clamp(progress) * journeyWeight
+  if (d <= cityWeight) return d / cityWeight
+  if (d <= cityWeight + labyrinthWeight) return 1 + (d - cityWeight) / labyrinthWeight
+  return 2 + d - (cityWeight + labyrinthWeight)
 }
 export function progressFromPosition(position: number) {
   const p = clamp(position / lastStop) * lastStop
-  return (p <= 1 ? p * cityWeight : cityWeight + p - 1) / journeyWeight
+  const d = p <= 1 ? p * cityWeight : p < 2 ? cityWeight + (p - 1) * labyrinthWeight :
+    cityWeight + labyrinthWeight + p - 2
+  return d / journeyWeight
 }
 export const cinemaSpan = 0.78
-export const cinemaSeconds = 18
+export const cinemaSeconds = 20
 export const gate = 0.285
 export function transition(p: number, reduced = false) {
   const position = clamp(p / lastStop) * lastStop
   const index = Math.min(Math.floor(position), lastStop - 1),
     t = position - index
   const opening = index === room.city
-  const blend = reduced ? Number(t >= (opening ? 0.89 : 0.5)) : opening ? smooth((t - 0.78) / 0.22) : smooth((t - gate) / (1 - 2 * gate))
-  const active = opening ? Number(t >= 0.89) : Math.round(position)
+  const blend = reduced ? Number(t >= (opening ? 0.89 : 0.5)) : opening ? smooth((t - 0.78) / 0.12) : index === room.labyrinth ? smooth((t - .875) / .063) : smooth((t - gate) / (1 - 2 * gate))
+  const active = reduced ? index + blend : opening ? Number(t >= 0.89) :
+    index === room.labyrinth ? (position >= 1.98 ? room.entrance : room.labyrinth) : Math.round(position)
   return { index, t, blend, active, energy: 4 * blend * (1 - blend) }
 }
 // Keep short gestures in the current shot. Only finish a cut if two rooms are visible.
 export function landing(p: number, direction: number) {
+  // The labyrinth is a traversable shot. Leave its scroll position under
+  // the visitor's control in either direction.
+  if (p > .78 && p < room.entrance) return p
   if (p > 0 && p < 1) {
     if (p <= 0.78) return p
     return direction > 0 ? 1 : direction < 0 ? 0.78 : Math.round(p)
@@ -52,6 +63,14 @@ export const shots: Shot[] = [
     pickup: [0, 0, 0, 0, 0, 0],
     phone: [0, 0, 0, 0, 0, 8],
     duration: 3.2,
+  },
+  {
+    base: [0, 1.84, 40, 0.04, 0, 50],
+    enter: [0, 0, 1, 0, 0, 0],
+    leave: [0, 0, -2, 0, 0, 0],
+    pickup: [0, 0, 1, 0, 0, 0],
+    phone: [0, 0, 0, 0, 0, 5],
+    duration: 1,
   },
   {
     base: [0, 1.84, 12, 0.125, 0, 52],
@@ -129,14 +148,82 @@ function composeCity(out: number[], offset: number, mobile: number, take: number
   }
   out[5] += mobile * Math.min(8, 74 - out[5])
 }
+// Position, Z, eye height and pitch for the reversible first-person reach.
+const altarKeys = [
+  [rimApproach, rimZ, 1.68, -.09],
+  [1.766, 17.13, 1.62, -.30],
+  [1.792, 16.99, 1.54, -.61],
+  [handRest, 16.95, 1.52, -.69],
+  [1.824, 16.83, 1.50, -.74],
+  [1.845, 16.22, 1.22, -1.18],
+  [1.865, 15.69, .56, -1.05],
+  [1.895, 15.31, .12, -.25],
+  [1.94, 15, .05, .62],
+  [2, 12, 1.84, .125],
+] as const
+function slope(j: number, c: number) {
+  if (j===0 || j===altarKeys.length-1) return 0
+  const l=altarKeys[j-1]!, m=altarKeys[j]!, r=altarKeys[j+1]!
+  const x=(m[c]!-l[c]!)/(m[0]-l[0]), y=(r[c]!-m[c]!)/(r[0]-m[0])
+  return x*y<=0 ? 0 : 2*x*y/(x+y)
+}
+function composePassage(out: number[], offset: number, mobile: number) {
+  const position=offset+1
+  const settle=smooth((position-.78)/.13)
+  const join=smooth((position-1.94)/.06)
+  out[5]=45+mobile*8+(6+mobile*3)*settle+(1-mobile*5)*join
+  if (position <= rimApproach) {
+    const t=passageProgress(position)
+    const point=passagePoint(t)
+    out[0]=point[0]
+    out[1]=2.15-.47*settle
+    out[2]=point[1]
+    out[3]=-.015-.075*settle
+    out[4]=passageHeading(t)
+    return
+  }
+  let i=0
+  while(i<altarKeys.length-2 && position>altarKeys[i+1]![0]) i++
+  const a=altarKeys[i]!, b=altarKeys[i+1]!, span=b[0]-a[0], u=clamp((position-a[0])/span)
+  for(let c=1;c<=3;c++) {
+    out[c===1 ? 2 : c===2 ? 1 : 3]=
+      (2*u**3-3*u**2+1)*a[c]!+(u**3-2*u**2+u)*slope(i,c)*span+
+      (-2*u**3+3*u**2)*b[c]!+(u**3-u**2)*slope(i+1,c)*span
+  }
+  out[0]=mobile*shots[room.entrance]!.phone[0]!*join
+  out[3]+=mobile*shots[room.entrance]!.phone[3]!*join
+  out[4]=0
+}
+const sphereExit: Pose = [4.58, 3.52, 2.08, -.04, .03, 51]
 export function compose(out: number[], scene: number, offset: number, mobile: number, elapsed: number) {
   const shot = shots[scene]
   const before = smooth(-offset / 0.52),
     after = smooth(offset / 0.52)
   const take = (1 - smooth(elapsed / shot.duration)) * (1 - smooth(Math.abs(offset) / 0.37))
   if (scene === room.city) {
+    if (offset > cinemaSpan) {
+      composePassage(out, offset - 1, mobile)
+      out[0] -= 22
+      out[2] -= 59.2
+      return 0
+    }
     composeCity(out, offset, mobile, take)
     return take
+  }
+  if (scene === room.labyrinth) { composePassage(out, offset, mobile); return 0 }
+  if (scene === room.entrance && offset < 0) {
+    composePassage(out, offset + 1, mobile)
+    if (offset > -.14) {
+      const exit = smooth((offset + .14) / .14)
+      const lift = Math.sin(Math.PI * exit)
+      const base = shots[room.entrance]!
+      for (let i=0; i<6; i++) {
+        const start = sphereExit[i]!
+        out[i] = start + (base.base[i]! + mobile * base.phone[i]! - start) * exit
+      }
+      out[1] += lift * .45
+    }
+    return 0
   }
   for (let i = 0; i < 6; i++) {
     const panCorrection = i === 0 ? 0.61 : i === 2 && scene !== room.machine ? 0.35 : i === 4 ? 0.3 : 0
@@ -144,7 +231,8 @@ export function compose(out: number[], scene: number, offset: number, mobile: nu
       shot.base[i] +
       mobile * shot.phone[i] +
       (1 - mobile * panCorrection) *
-        (before * shot.enter[i] + after * shot.leave[i] + take * shot.pickup[i])
+        (before * shot.enter[i] + after * shot.leave[i] +
+          (scene === room.entrance ? 0 : take) * shot.pickup[i])
   }
   return take
 }

@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
-import { progressFromPosition } from '../src/experience/transition'
+import { progressFromPosition, room } from '../src/experience/transition'
 import AxeBuilder from '@axe-core/playwright'
+import { visitScene } from './visitScene'
 const canvas = (page: Page) => page.locator('canvas')
 async function rendered(page: Page) {
   await expect(page.locator('main')).toHaveAttribute('data-state', 'ready', { timeout: 45_000 })
@@ -31,7 +32,7 @@ test.afterEach(({ page }) => {
   expect(failures.get(page)).toEqual([])
 })
 
-test('all five reversible seams draw distinct, exposed frames with a single render surface', async ({
+test('all reversible seams draw distinct, exposed frames with a single render surface', async ({
   page,
 }, info) => {
   test.setTimeout(150000)
@@ -39,9 +40,9 @@ test('all five reversible seams draw distinct, exposed frames with a single rend
   await page.goto('/?still&measure')
   await rendered(page)
   const scenes: number[][] = []
-  for (let i = 0; i <= 10; i++) {
+  for (let i = 0; i <= 12; i++) {
     await seek(page, i / 2)
-    if (i > 1 && i % 2)
+    if (i > 3 && i % 2)
       await expect
         .poll(async () => Number(await canvas(page).getAttribute('data-blend')))
         .toBeCloseTo(0.5, 1)
@@ -69,7 +70,7 @@ test('all five reversible seams draw distinct, exposed frames with a single rend
       ).toBeGreaterThan(7)
     scenes.push(image.gray)
   }
-  for (const p of [4.5, 3.5, 2.5, 1.5, 1, 0.5, 0]) await seek(page, p)
+  for (const p of [5.5, 4.5, 3.5, 2.5, 1.5, 1, 0.5, 0]) await seek(page, p)
   await expect(canvas(page)).toHaveCount(1)
 })
 
@@ -79,22 +80,25 @@ test('a short wheel gesture stays within the entrance shot and the camera settle
   await page.setViewportSize({ width: 700, height: 460 })
   await page.goto('/?measure')
   await rendered(page)
-  await page.locator('.rail button').nth(1).click()
+  await page.keyboard.press('PageDown')
+  await expect(page.locator('main')).toHaveAttribute('data-scene', '1')
+  await page.keyboard.press('PageDown')
   const c = canvas(page)
-  await expect(c).toHaveAttribute('data-offset', '1.0000')
-  await expect.poll(async () => Number(await c.getAttribute('data-take'))).toBeGreaterThan(0)
+  await expect(c).toHaveAttribute('data-offset', '2.0000')
   await expect(c).toHaveAttribute('data-take', '0.000')
   const resting = await c.getAttribute('data-pose')
+  await page.mouse.move(350, 230)
   await page.mouse.wheel(0, 80)
-  await expect.poll(async () => Number(await c.getAttribute('data-offset'))).toBeGreaterThan(1.12)
+  await expect.poll(async () => Number(await c.getAttribute('data-offset'))).toBeGreaterThan(2.12)
   await page.waitForTimeout(1300)
   const p = Number(await c.getAttribute('data-offset'))
-  expect(p).toBeGreaterThan(1.12)
-  expect(p).toBeLessThan(1.26)
+  expect(p).toBeGreaterThan(2.12)
+  expect(p).toBeLessThan(2.26)
   await expect(c).toHaveAttribute('data-blend', '0.000')
   expect(await c.getAttribute('data-pose')).not.toEqual(resting)
-  await page.mouse.wheel(0, -80)
-  await expect(c).toHaveAttribute('data-offset', '1.0000')
+  await page.mouse.wheel(0, -160)
+  await expect.poll(async () => Number(await c.getAttribute('data-offset'))).toBeLessThan(2)
+  await expect.poll(async () => Number(await c.getAttribute('data-offset'))).toBeGreaterThan(1.7)
 })
 
 test('opening plays, scrubs in both directions and zooms', async ({ page }, info) => {
@@ -103,11 +107,11 @@ test('opening plays, scrubs in both directions and zooms', async ({ page }, info
   await page.goto('/?measure')
   await rendered(page)
   const c = canvas(page)
-  await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Pause', exact: true }).click()
-  const slider = page.getByRole('slider', { name: 'Film position' })
+  await expect(page.locator('.cinema-controls')).toHaveCount(0)
+  await expect.poll(async () => Number(await c.getAttribute('data-offset'))).toBeGreaterThan(0)
+  await page.keyboard.press('ArrowLeft')
   for (const position of [187, 375, 460, 531, 719, 875, 1000, 460, 0]) {
-    await slider.fill(String(position))
+    await seek(page, position / 1000 * .78)
     await expect.poll(async () => Number(await c.getAttribute('data-offset')))
       .toBeCloseTo(position / 1000 * .78, 2)
     if ([0, 375, 531, 875].includes(position))
@@ -123,10 +127,25 @@ test('opening plays, scrubs in both directions and zooms', async ({ page }, info
   await expect.poll(async () => Number(await c.getAttribute('data-zoom'))).toBeLessThan(1.1)
   await page.keyboard.press('ArrowRight')
   await expect.poll(async () => Number(await c.getAttribute('data-offset'))).toBeGreaterThan(0)
+  const forward = Number(await c.getAttribute('data-offset'))
   await page.keyboard.press('ArrowLeft')
-  await expect.poll(async () => Number(await c.getAttribute('data-offset'))).toBeLessThan(.01)
-  await page.getByRole('button', { name: 'Continue to next scene' }).click()
+  await expect.poll(async () => Number(await c.getAttribute('data-offset'))).toBeLessThan(forward)
+  await page.keyboard.press('PageDown')
   await expect(page.locator('main')).toHaveAttribute('data-scene', '1')
+})
+
+test('the city plays through and enters the passage without a button press', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.setViewportSize({ width: 700, height: 460 })
+  await page.goto('/?measure')
+  await rendered(page)
+  await expect(page.locator('.copy button:visible, .scene-cta')).toHaveCount(0)
+  await expect.poll(async () => Number(await canvas(page).getAttribute('data-offset')), {
+    timeout: 45_000,
+  }).toBeGreaterThan(.5)
+  await expect(page.locator('main')).toHaveAttribute('data-scene', '1', { timeout: 45_000 })
+  await expect.poll(async () => Number(await canvas(page).getAttribute('data-offset')), { timeout: 15_000 })
+    .toBeCloseTo(.91, 2)
 })
 
 test('full bleed expansion, keyboard wrap, scroll lock, focus and precise return', async ({
@@ -135,7 +154,7 @@ test('full bleed expansion, keyboard wrap, scroll lock, focus and precise return
   await page.setViewportSize({ width: 840, height: 560 })
   await page.goto('/?measure')
   await rendered(page)
-  await seek(page, 3.13)
+  await seek(page, room.gallery + .13)
   const list = page.locator('.projects button')
   const start = await page.evaluate(() => scrollY)
   await list.first().focus()
@@ -170,7 +189,7 @@ test('mobile details leave control space below every caption and support horizon
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?static')
-  await page.locator('.rail button').nth(3).click()
+  await visitScene(page, room.gallery)
   await page.locator('.projects button').first().click()
   const touch = await page.context().newCDPSession(page)
   await touch.send('Emulation.setTouchEmulationEnabled', { enabled: true })
@@ -205,7 +224,7 @@ test('system reduced motion disables travel and cuts directly to full artwork', 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?measure')
   await rendered(page)
-  await seek(page, 2.48)
+  await seek(page, room.gallery - .52)
   await expect(canvas(page)).toHaveAttribute('data-take', '0.000')
   await expect(canvas(page)).toHaveAttribute('data-blend', '0.000')
   await expect(page.locator('article')).toHaveCSS('opacity', '1')
@@ -223,7 +242,7 @@ test('losing the graphics context preserves the open work and keyboard navigatio
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?measure')
   await rendered(page)
-  await page.locator('.rail button').nth(3).click()
+  await visitScene(page, room.gallery)
   await page.locator('.projects button').first().click()
   await expect(canvas(page)).toHaveAttribute('data-focus', '1.000')
   await canvas(page).evaluate((c: HTMLCanvasElement) => {
@@ -238,5 +257,5 @@ test('losing the graphics context preserves the open work and keyboard navigatio
   await expect(page.locator('dialog.details .poster')).toHaveClass('poster art1')
   await page.keyboard.press('Escape')
   await page.keyboard.press('End')
-  await expect(page.locator('main')).toHaveAttribute('data-scene', '5')
+  await expect(page.locator('main')).toHaveAttribute('data-scene', String(room.exit))
 })

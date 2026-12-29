@@ -12,6 +12,7 @@ export class Kit {
   geometries = new Map<string, T.BufferGeometry>()
   materials = new Map<string, T.Material>()
   textures = new Set<T.Texture>()
+  disposers: (() => void)[] = []
   floor?: T.Mesh
   portraitHead?: T.Group
   portraitSize = new T.Vector2()
@@ -180,6 +181,7 @@ export class Kit {
     this.ticks.push(() => g.setDrawRange(0, levels[this.quality].dust))
   }
   dispose() {
+    this.disposers.forEach((dispose) => dispose())
     const resources = new Set<T.Material | T.BufferGeometry>([
       ...this.geometries.values(),
       ...this.materials.values(),
