@@ -3,6 +3,7 @@ import { type Kit, type V } from '@/geometry/kit'
 import { type CityAssets } from '@/scene/assets.js'
 import { common } from '@/shaders/environment'
 import { rng } from '@/lib/math'
+import { get } from '@/experience/state'
 import { clamp, smooth, cinemaSpan } from '@/experience/transition'
 
 export function cityCinema(k: Kit, assets: CityAssets) {
@@ -71,7 +72,8 @@ export function cityCinema(k: Kit, assets: CityAssets) {
     }`)
   vapor.transparent = true; vapor.depthWrite = false; vapor.side = T.DoubleSide
   for (const p of [[-22, .55, 1], [-27, .6, 9], [-16, .65, 8], [-22, 8, -1]] as V[]) k.plane(p, 7, 1.7, vapor)
-  const count = 24000, positions = new Float32Array(count * 6), seeds = new Float32Array(count * 2)
+  const count = get().quality === 0 ? 8000 : 24000
+  const positions = new Float32Array(count * 6), seeds = new Float32Array(count * 2)
   for (let i = 0; i < count; i++) {
     const x = (random() - .5) * 95, y = random() * 48, z = 27 - random() * 76
     positions.set([x, y, z, x + .026, y - .38, z], i * 6)

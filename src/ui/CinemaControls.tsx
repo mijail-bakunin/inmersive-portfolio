@@ -7,7 +7,7 @@ function clock(t: number) {
   const seconds = Math.round(t * cinemaSeconds)
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
 }
-export default function CinemaControls() {
+export default function CinemaControls({ ready }: { ready: boolean }) {
   const t = useText()
   const playing = useStudio((s) => s.cinemaPlaying)
   const reduced = useStudio((s) => s.reduced || s.still)
@@ -29,11 +29,11 @@ export default function CinemaControls() {
   return (
     <section className="cinema-controls" aria-label={t.cinema}>
       {!reduced && <>
-        <button type="button" onClick={motion.playCinema} aria-label={playing ? t.pause : t.play}>
+        <button type="button" disabled={!ready} onClick={motion.playCinema} aria-label={playing ? t.pause : t.play}>
           <span aria-hidden>{playing ? 'Ⅱ' : '▶'}</span>
         </button>
-        <span className="cinema-time" ref={time}>0:00 / 0:48</span>
-        <input ref={range} aria-label={t.seek} type="range" min="0" max="1000" defaultValue="0"
+        <span className="cinema-time" ref={time}>{clock(0)} / {clock(1)}</span>
+        <input ref={range} aria-label={t.seek} type="range" min="0" max="1000" defaultValue="0" disabled={!ready}
           onChange={(e) => motion.seekCinema(Number(e.target.value) / 1000)} />
         <button type="button" onClick={() => motion.zoomCinema(-0.09)} aria-label={t.zoomOut}>−</button>
         <button type="button" onClick={() => motion.zoomCinema(0.09)} aria-label={t.zoomIn}>+</button>

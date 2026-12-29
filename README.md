@@ -18,11 +18,11 @@ npm run build
 npm start
 ```
 
-La instalación inicial obtiene los paquetes de npm. Las fuentes se distribuyen localmente con Fontsource. Las escenas y los sonidos funcionan sin servicios externos.
+La instalación inicial obtiene los paquetes de npm. Las fuentes de interfaz se distribuyen localmente con Fontsource; Instrument Serif y Manrope se cargan de forma asíncrona desde Google Fonts para las páginas editoriales, con fallback serif y sans local. Las escenas y los sonidos funcionan sin servicios externos.
 
 ## Intro cinematográfica · Geometría imposible
 
-La apertura reproduce un recorrido 3D de aproximadamente 32 segundos. La cámara recorre el horizonte, atraviesa una proyección de tránsito, desciende entre las torres y frena frente al laberinto. Al terminar, continúa hacia La entrada.
+La apertura reproduce un recorrido 3D de aproximadamente 18 segundos. La cámara recorre el horizonte, atraviesa una proyección de tránsito, desciende entre las torres y frena frente al laberinto. Al terminar, continúa hacia La entrada.
 
 - Usá pausa y reproducción para detener o repetir la intro.
 - Arrastrá horizontalmente o mové el control de tiempo para avanzar y retroceder.
@@ -30,6 +30,8 @@ La apertura reproduce un recorrido 3D de aproximadamente 32 segundos. La cámara
 - Las flechas izquierda y derecha recorren la intro. Page Up/Down y el menú permiten cambiar de escena.
 - El audio sigue apagado hasta activarlo. Los efectos de llegada y chispas acompañan el recorrido cuando está habilitado.
 - Con movimiento reducido se presenta un encuadre fijo y se conserva la navegación.
+
+La cabecera incluye un CTA de contacto y un menú separado en **Scenes / Escenas** y **Pages / Páginas**. Las páginas Home, About, Contact, Articles, Tools y Credits son rutas reales; las secundarias combinan renders locales con dos secciones de texto de muestra, todo editable en `src/config/site.ts`.
 
 La cámara y los tiempos se ajustan en src/experience/transition.ts. La ciudad se construye en src/scenes/City.ts, CityCinema.ts y CityLandmarks.ts. Las capturas de los momentos principales están en docs/captures/v5.
 
@@ -49,7 +51,7 @@ Todos los textos editables del sitio están en `src/config/site.ts`, incluidos t
 - En The Human Element, el puntero arrastra partículas en un campo fluido, con un parche pequeño de wireframe y glitches localizados. Un clic da un impulso breve. El rostro gira con el cursor. Mantené presionado el botón «+» para dispersar la imagen completa; al soltar, se recompone.
 - En Selected Works elegí un panel. La ficha abre a pantalla completa. Usá sus flechas, las teclas izquierda/derecha o un deslizamiento para cambiar de proyecto; el icono «×» o Escape cierra y devuelve el foco.
 - En The Machine recorré la cinta entre dos filas de 16 brazos articulados hasta el reactor original. En escritorio, pasar por las áreas modifica la fase de los brazos y del núcleo.
-- En The Exit, Start a project permite redactar y copiar un texto. El borrador se conserva mientras la sección permanece montada. No se envían formularios. Al configurar el correo aparece la opción de abrir el cliente de correo.
+- En The Exit, el formulario valida nombre, email, tipo de proyecto y mensaje. Al configurar el correo en `src/config/site.ts`, prepara el mensaje en la aplicación de correo del visitante. El sitio no tiene un servicio de envío propio.
 - El icono de barras activa o pausa la música. Al activarla aparece el selector de volumen; el audio se atenúa si la pestaña pierde visibilidad.
 - El menú de la cabecera y la barra lateral permiten recorrer las escenas. La calidad se adapta automáticamente y el sistema respeta `prefers-reduced-motion`.
 
@@ -57,7 +59,7 @@ Todos los textos editables del sitio están en `src/config/site.ts`, incluidos t
 
 | Archivo | Cambios |
 | --- | --- |
-| src/config/site.ts | Nombre, textos, proyectos, capacidades y contacto |
+| src/config/site.ts | Nombre, textos, proyectos, páginas de muestra, redes y contacto |
 | public/images/luminous-echoe-medium-shot.webp | Retrato de referencia suministrado por el usuario; textura de The Human Element |
 | src/config/quality.ts | Límites de DPR, densidades de polvo y dispersión, resolución del reflejo, curva, exposición y grano |
 | src/app/globals.css | Variables CSS de interfaz, tipografía, tamaños y composición responsive |
@@ -74,7 +76,7 @@ Para sustituir los ejemplos, editá `projects` y sus traducciones en `src/config
 
 La puesta en escena está compuesta para tres obras. Para añadir un cuarto panel, extendé el shader con su índice, distribuí los centros en Gallery.ts y actualizá el generador de vistas alternativas y sus reglas CSS. Actualizá también la grilla de los botones en globals.css y la prueba táctil. La alternativa para un catálogo extenso es paginar por grupos de tres.
 
-Reemplazá los campos de contacto REPLACE_WITH_ por un correo y enlaces HTTPS. Los campos incompletos no generan enlaces. El texto y la marca son configurables. El símbolo se dibuja en Interface.tsx y en el favicon de app.
+Reemplazá los campos `REPLACE_WITH_` por un correo y enlaces HTTPS. Los seis iconos del footer aparecen atenuados hasta que cada URL esté configurada. Definí `NEXT_PUBLIC_SITE_URL` con el dominio publicado para habilitar canonical y direcciones absolutas de metadatos. La imagen Open Graph usa la vista local de la ciudad. El texto y la marca son configurables; el símbolo se dibuja en `SiteChrome.tsx` y en el favicon de app.
 
 ## Arquitectura
 

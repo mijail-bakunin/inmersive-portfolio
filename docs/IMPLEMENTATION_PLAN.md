@@ -2,7 +2,7 @@
 
 ## Base conservada
 
-El prototipo de cinco escenas, Canvas persistente, interfaz HTML, navegación directa, sonido opcional, contenido de muestra y alternativa sin WebGL se mantienen. Las figuras, los paneles, los materiales y el entorno se generan en el navegador. El paquete incluye capturas para comparar iteraciones.
+El prototipo conserva sus cinco espacios principales y suma la apertura Impossible Geometry como primera parada: son seis destinos numerados del 00 al 05 sobre un Canvas persistente. También conserva interfaz HTML, navegación directa, sonido opcional, contenido de muestra y alternativa sin WebGL. Las figuras, los paneles, los materiales y el entorno se generan en el navegador. El paquete incluye capturas para comparar iteraciones.
 
 ## Segunda iteración
 
