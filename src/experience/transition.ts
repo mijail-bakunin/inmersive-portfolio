@@ -20,7 +20,7 @@ export function progressFromPosition(position: number) {
   return (p <= 1 ? p * cityWeight : cityWeight + p - 1) / journeyWeight
 }
 export const cinemaSpan = 0.78
-export const cinemaSeconds = 18
+export const cinemaSeconds = 20
 export const gate = 0.285
 export function transition(p: number, reduced = false) {
   const position = clamp(p / lastStop) * lastStop
@@ -28,11 +28,15 @@ export function transition(p: number, reduced = false) {
     t = position - index
   const opening = index === room.city
   const blend = reduced ? Number(t >= (opening ? 0.89 : 0.5)) : opening ? smooth((t - 0.78) / 0.22) : smooth((t - gate) / (1 - 2 * gate))
-  const active = opening ? Number(t >= 0.89) : Math.round(position)
+  const active = reduced ? index + blend : opening ? Number(t >= 0.89) :
+    index === room.labyrinth ? (position >= 1.98 ? room.entrance : room.labyrinth) : Math.round(position)
   return { index, t, blend, active, energy: 4 * blend * (1 - blend) }
 }
 // Keep short gestures in the current shot. Only finish a cut if two rooms are visible.
 export function landing(p: number, direction: number) {
+  // The labyrinth is a traversable shot. Leave its scroll position under
+  // the visitor's control in either direction.
+  if (p > .78 && p < room.entrance) return p
   if (p > 0 && p < 1) {
     if (p <= 0.78) return p
     return direction > 0 ? 1 : direction < 0 ? 0.78 : Math.round(p)
@@ -142,7 +146,7 @@ function composeCity(out: number[], offset: number, mobile: number, take: number
 function composePassage(out: number[], offset: number, mobile: number) {
     // City coordinates are translated into the entrance's coordinate system.
     // The first and last poses exactly match the adjoining cameras.
-    const t = smooth((offset + .22) / .935)
+    const t = smooth((offset + .22) / 1.22)
     const end = shots[room.entrance]!
     const start: Pose = [0, 2.15, 68.6, -.015, 0, 45 + mobile * 8]
     for (let i = 0; i < 6; i++) {
@@ -154,6 +158,9 @@ function composePassage(out: number[], offset: number, mobile: number) {
     out[2] = p[1]
     out[4] = passageHeading(t)
     out[3] -= .065 * Math.sin(Math.PI * t) ** 2
+    // Look into the basin as it comes into view, then lift toward the entrance.
+    out[3] -= .47 * smooth((offset - .61) / .13) * (1 - smooth((offset - .88) / .12))
+    out[5] += 16 * smooth((offset - .61) / .13) * (1 - smooth((offset - .88) / .12))
 }
 export function compose(out: number[], scene: number, offset: number, mobile: number, elapsed: number) {
   const shot = shots[scene]
@@ -171,7 +178,7 @@ export function compose(out: number[], scene: number, offset: number, mobile: nu
     return take
   }
   if (scene === room.labyrinth) { composePassage(out, offset, mobile); return 0 }
-  if (scene === room.entrance && offset < -.285) {
+  if (scene === room.entrance && offset < 0) {
     composePassage(out, offset + 1, mobile)
     return 0
   }

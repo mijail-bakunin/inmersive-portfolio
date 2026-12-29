@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { motion, set, useStudio, useText } from '@/experience/state'
-import { number, sceneNumber, site } from '@/config/site'
+import { set, useStudio, useText } from '@/experience/state'
+import { number, site } from '@/config/site'
 import Preferences from './Preferences'
 import Sound from './Sound'
 
@@ -32,9 +32,9 @@ function BrandMark() {
   )
 }
 
-function SceneMenu() {
+function SiteMenu() {
   const t = useText()
-  const { menu, scene } = useStudio()
+  const { menu } = useStudio()
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current
@@ -42,14 +42,6 @@ function SceneMenu() {
     if (menu && !dialog.open) dialog.showModal()
     else if (!menu && dialog.open) dialog.close()
   }, [menu])
-
-  function goToScene(event: MouseEvent<HTMLAnchorElement>, index: number) {
-    set({ menu: false })
-    if (window.location.pathname === '/') {
-      event.preventDefault()
-      motion.go(index)
-    }
-  }
 
   return (
     <dialog
@@ -61,27 +53,6 @@ function SceneMenu() {
       <button type="button" className="close micro" aria-label={t.close} onClick={() => set({ menu: false })}>
         <span aria-hidden>×</span>
       </button>
-      <section className="menu-group">
-        <h2 className="menu-heading micro">{t.sceneHeading}</h2>
-        <nav aria-label={t.jump}>
-          {t.scenes.map(({ name, purpose }, i) => (
-            <Link
-              href={'/#scene-' + i}
-              key={name}
-              aria-label={sceneNumber(i) + ' ' + name + ' — ' + purpose}
-              aria-current={scene === i ? 'step' : undefined}
-              onClick={(event) => goToScene(event, i)}
-            >
-              <small className="micro">{sceneNumber(i)}</small>
-              <span className="menu-link-copy">
-                <strong>{name}</strong>
-                <em>{purpose}</em>
-              </span>
-              <NavArrow />
-            </Link>
-          ))}
-        </nav>
-      </section>
       <section className="menu-group menu-pages">
         <h2 className="menu-heading micro">{t.pagesHeading}</h2>
         <nav aria-label={t.pagesHeading}>
@@ -105,14 +76,9 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
     <>
       <header className="site-header">
         {home ? (
-          <button
-            type="button"
-            aria-label={site.name + '™ — ' + t.start}
-            className="brand"
-            onClick={() => motion.go(0, true)}
-          >
+          <span className="brand">
             <BrandMark />{site.name}<sup>™</sup>
-          </button>
+          </span>
         ) : (
           <Link aria-label={site.name + '™ — ' + t.backHome} className="brand" href="/">
             <BrandMark />{site.name}<sup>™</sup>
@@ -124,7 +90,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
           <button
             type="button"
             className="menu"
-            aria-label={t.sceneMenu}
+            aria-label={t.menuLabel}
             aria-haspopup="dialog"
             aria-expanded={menu}
             onClick={() => set({ menu: true })}
@@ -133,7 +99,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
           </button>
         </div>
       </header>
-      <SceneMenu />
+      <SiteMenu />
     </>
   )
 }

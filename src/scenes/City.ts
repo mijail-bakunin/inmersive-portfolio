@@ -250,8 +250,6 @@ export function city(k: Kit) {
   }
   const passage = k.group(cityLabOrigin)
   labApproach(k, labConcrete(k, cityLabOrigin), passage)
-  k.box([-22, 3.34, -3.95], [4.7, .055, .05], lamps[2]!)
-  k.glow([-22, 2.6, -3.7], 6, 4, .14, [.85, .06, .28])
 
   // Soft, broken reflections on the wet road beneath the signage.
   const canvas = document.createElement('canvas')

@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { positionFromProgress, progressFromPosition, room, stops } from '../src/experience/transition'
 import AxeBuilder from '@axe-core/playwright'
+import { visitScene } from './visitScene'
 
 const ready = (page: Page, mode = 'static') =>
   expect(page.locator('main')).toHaveAttribute('data-state', mode, { timeout: 45_000 })
@@ -25,7 +26,7 @@ test('header switches locale and theme independently, persists them and translat
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await expect(page.locator('.language select')).toHaveValue('es')
   await expect(page).toHaveTitle(/Estudio creativo/)
-  await page.locator('.rail button').nth(room.gallery).click()
+  await visitScene(page, room.gallery)
   await expect(page.locator('main')).toHaveAttribute('data-scene', String(room.gallery))
   await page.getByRole('button', { name: /Inteligencia artificial/ }).click()
   await expect(page.getByRole('dialog')).toHaveAccessibleName('Detalles del proyecto')
@@ -64,7 +65,7 @@ test('keyboard reaches a stop in under one second and accepts fast, opposite ges
   })
   expect(elapsed).toBeLessThan(1000)
   await expect.poll(() => threshold(page)).toBe(100)
-  await page.locator('.rail button').nth(room.entrance).click()
+  await visitScene(page, room.entrance)
   await expect.poll(() => threshold(page)).toBe(200)
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('ArrowDown')
@@ -179,12 +180,12 @@ test('light Spanish views and header fit phone and landscape layouts', async ({ 
   ]) {
     await page.setViewportSize({ width: w, height: h })
     for (const i of stops) {
-      await page.locator('.rail button').nth(i).click()
+      await visitScene(page, i)
       await expect(page.locator('main')).toHaveAttribute('data-scene', String(i))
       const outside = await page.evaluate(() =>
         [
           ...document.querySelectorAll(
-            'header,.brand,.language,.theme,.sound,.copy,.projects,.rail',
+            'header,.brand,.language,.theme,.sound,.copy,.projects',
           ),
         ]
           .filter((el) => {

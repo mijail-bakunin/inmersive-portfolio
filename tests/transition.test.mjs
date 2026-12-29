@@ -61,14 +61,16 @@ test('the opening crosses the skyline, descends and faces the maze', () => {
   assert.equal(transition(0.95).active, room.labyrinth)
 })
 test('forward and reverse gestures settle at the joins', () => {
-  for (let i = 1; i < lastStop; i++) {
+  for (let i = 2; i < lastStop; i++) {
     assert.equal(landing(i + gate - 0.01, 1), i + gate - 0.01)
     assert.equal(landing(i + 0.32, 1), i + 1)
     assert.equal(landing(i + 0.68, -1), i)
     assert.equal(landing(i + 0.79, -1), i + 0.79)
   }
-  assert.equal(landing(0.9, 1), 1)
-  assert.equal(landing(0.9, -1), 0.78)
+  for (const p of [.79, .9, 1, 1.32, 1.68, 1.99]) {
+    assert.equal(landing(p, 1), p)
+    assert.equal(landing(p, -1), p)
+  }
 })
 test('finite, continuous rig positions for wide, tablet and narrow views', () => {
   for (const i of stops)

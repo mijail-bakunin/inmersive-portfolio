@@ -50,7 +50,7 @@ export function labApproach(k: Kit, material: ReturnType<typeof labConcrete>, pa
   }
   k.boxes(walls, material, parent)
   k.boxes(caps, k.surface(2, .55), parent)
-  for (const x of [-2.65, 2.65]) k.box([x, 1.85, 18.8], [.55, 3.7, .85], material, parent)
-  k.box([0, 3.65, 18.8], [5.85, .55, .85], material, parent)
+  for (const x of [-2.65, 2.65]) k.box([x, 1.85, 18.8], [.56, 3.7, .86], material, parent)
+  k.box([0, 3.65, 18.8], [5.86, .56, .86], material, parent)
   for (const x of [-4.15, 4.15]) k.box([x, 3.1, 28], [1.1, 6.2, 19.5], material, parent)
 }

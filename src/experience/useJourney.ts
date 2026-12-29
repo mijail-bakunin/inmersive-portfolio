@@ -60,7 +60,7 @@ export function useJourney() {
     const tickCinema = (now: number) => {
       if (!playing) return
       if (document.hidden || get().scene !== room.city || get().menu || get().brief || get().project !== null) { stopCinema(); return }
-      if (lastTick) playhead = Math.min(1, playhead + Math.min(now - lastTick, 500) / (cinemaSeconds * 1000))
+      if (lastTick) playhead = Math.min(1, playhead + (now - lastTick) / (cinemaSeconds * 1000))
       lastTick = now
       lenis.scrollTo(progressFromPosition(playhead * cinemaSpan) * lenis.limit, { immediate: true, force: true })
       ctrl.update()
@@ -89,12 +89,20 @@ export function useJourney() {
     motion.zoomCinema = zoomCinema
     let direction = 0,
       resizing = false
+    let offeredCamera = false
     const update = (v: number) => {
       if (resizing) return
       const p = positionFromProgress(v)
       if (get().cinemaPlaying && Math.abs(p - playhead * cinemaSpan) > .02) stopCinema()
       if (motion.scroll !== p) direction = Math.sign(p - motion.scroll)
       motion.scroll = p
+      if (!offeredCamera && !get().reduced && !get().still && get().status === 'ready' &&
+          matchMedia('(pointer: coarse)').matches && innerWidth < 900 && p >= 1.75 && p <= 1.98) {
+        offeredCamera = true
+        stopCinema()
+        queueMicrotask(stopKeys)
+        set({ cameraPrompt: true })
+      }
       ui.setProperty('--cinema-title', String(1 - smooth((p / cinemaSpan - 0.08) / 0.16)))
       if (p <= 1) window.dispatchEvent(new CustomEvent('strata-cinema', { detail: Math.min(1, p / cinemaSpan) }))
       if (p > 1) motion.cinemaZoom = 1
@@ -124,11 +132,32 @@ export function useJourney() {
       onRefresh: (s) => update(s.progress),
     })
     update(ctrl.progress)
+    let programmatic = false
     let quickFrame = 0,
-      destination: number | null = null
+      destination: number | null = null,
+      passageTarget: number | null = null
     const stopKeys = () => {
       cancelAnimationFrame(quickFrame)
       destination = null
+      passageTarget = null
+    }
+    const stepPassage = (direction: number) => {
+      const from = motion.scroll
+      const target = Math.max(.78, Math.min(2, (passageTarget ?? from) + direction * .12))
+      stopCinema()
+      stopKeys()
+      window.clearTimeout(settle)
+      manual = false
+      passageTarget = target
+      const begin = performance.now()
+      const step = (now: number) => {
+        const t = Math.min(1, (now - begin) / 480)
+        const position = from + (target - from) * smooth(t)
+        lenis.scrollTo(progressFromPosition(position) * lenis.limit, { immediate: true, force: true })
+        if (t < 1) quickFrame = requestAnimationFrame(step)
+        else passageTarget = null
+      }
+      quickFrame = requestAnimationFrame(step)
     }
     // Avoid a one-frame mismatch between the viewport and Lenis' debounced dimensions.
     const resize = () => {
@@ -152,6 +181,7 @@ export function useJourney() {
       stopCinema()
       resize()
       stopKeys()
+      programmatic = false
       manual = false
       window.clearTimeout(settle)
       const target = Math.max(0, Math.min(lastStop, i))
@@ -177,11 +207,13 @@ export function useJourney() {
         return
       }
       const diff = Math.abs(target - motion.scroll)
+      programmatic = true
       lenis.scrollTo(progressFromPosition(target) * lenis.limit, {
         immediate: get().reduced || get().still || get().status === 'static',
         force: true,
         duration: Math.min(3.65, 1.23 + 0.61 * diff),
         easing: (t) => 0.5 - 0.5 * Math.cos(Math.PI * t),
+        onComplete: () => { programmatic = false },
       })
     }
     const hashScene = /^#scene-(\d)$/.exec(location.hash)?.[1]
@@ -204,9 +236,16 @@ export function useJourney() {
       manual = false
     const interact = (event?: Event) => {
       if (event instanceof TouchEvent && (!(event.target instanceof Element) || !event.target.closest('.stage'))) return
-      if (get().project !== null || get().menu || get().brief) return
+      if (get().project !== null || get().menu || get().brief || get().cameraPrompt) return
       stopCinema()
       stopKeys()
+      window.clearTimeout(settle)
+      // Cancel any outstanding programmatic Lenis animation before taking
+      // input, including an interrupted jump in the reverse direction.
+      if (programmatic) {
+        programmatic = false
+        lenis.scrollTo(window.scrollY, { immediate: true, force: true })
+      }
       motion.skipArrival = -1
       manual = true
       window.clearTimeout(settle)
@@ -281,7 +320,10 @@ export function useJourney() {
     const up = () => {
       motion.hold = false
     }
+    let cinemaKey: string | null = null
+    let resumeCinema = false
     const key = (e: KeyboardEvent) => {
+      if (get().cameraPrompt) return
       if (get().project !== null) return
       if (e.key === 'Escape') {
         set({ menu: false, brief: false, project: null })
@@ -299,11 +341,22 @@ export function useJourney() {
       if (get().scene === room.city && get().status === 'ready' && !get().reduced) {
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
           e.preventDefault()
+          if (!cinemaKey) resumeCinema = playing
+          cinemaKey = e.key
           seekCinema(motion.scroll / cinemaSpan + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 0.1 : 0.025))
           return
         }
         if (e.key === '+' || e.key === '=' || e.key === '-') { e.preventDefault(); zoomCinema(e.key === '-' ? -0.09 : 0.09); return }
         if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); playCinema(); return }
+      }
+      if (!get().reduced && get().status === 'ready' && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        const dir = e.key === 'ArrowDown' ? 1 : -1
+        const pos = passageTarget ?? motion.scroll
+        if ((dir > 0 && pos >= .78 && pos < 1.999) || (dir < 0 && pos > .781 && pos <= 2.001)) {
+          e.preventDefault()
+          stepPassage(dir)
+          return
+        }
       }
       if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         e.preventDefault()
@@ -318,12 +371,19 @@ export function useJourney() {
         motion.go(e.key === 'Home' ? 0 : lastStop, true)
       }
     }
+    const keyUp = (e: KeyboardEvent) => {
+      if (e.key !== cinemaKey) return
+      cinemaKey = null
+      if (resumeCinema && get().scene === room.city && motion.scroll < cinemaSpan - .001) playCinema()
+      resumeCinema = false
+    }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerdown', move)
     window.addEventListener('pointerup', up)
     window.addEventListener('pointercancel', up)
     window.addEventListener('blur', up)
     window.addEventListener('keydown', key)
+    window.addEventListener('keyup', keyUp)
     return () => {
       stopCinema()
       auto()
@@ -353,14 +413,15 @@ export function useJourney() {
       window.removeEventListener('pointercancel', up)
       window.removeEventListener('blur', up)
       window.removeEventListener('keydown', key)
+      window.removeEventListener('keyup', keyUp)
     }
   }, [])
 }
 import { useStudio } from './state'
 function subscribeOverlays(lenis: Lenis, refresh: () => void) {
   return useStudio.subscribe((s, old) => {
-    if (s.brief !== old.brief || s.menu !== old.menu || s.project !== old.project) {
-      if (s.brief || s.menu || s.project !== null) lenis.stop()
+    if (s.brief !== old.brief || s.menu !== old.menu || s.project !== old.project || s.cameraPrompt !== old.cameraPrompt) {
+      if (s.brief || s.menu || s.cameraPrompt || s.project !== null) lenis.stop()
       else lenis.start()
     }
     if (s.reduced !== old.reduced) {

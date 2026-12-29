@@ -2,7 +2,9 @@
 
 ## El Laberinto
 
-El pasaje de hormigón enlaza el descenso de la ciudad con The Entrance. La cámara sigue la planta por un recorrido suavizado y comparte las poses de entrada y salida con las escenas vecinas. La unión conserva perspectiva y campo visual. No hay interacción de altar ni cámara de vídeo.
+El pasaje de hormigón enlaza el descenso de la ciudad con The Entrance. La cámara sigue la planta en ambos sentidos y se inclina hacia el altar circular antes de recuperar el encuadre de entrada. Dos cabezas de minotauro esculpidas en bronce flanquean el altar. El marco de acceso conserva el mismo hormigón que el pasaje en ambas escenas.
+
+En escritorio, una figura animada cae al agua y aparece en su reflejo. En móviles, un diálogo ofrece capturar un único fotograma local para animarlo sobre la superficie. El agua combina reflexión de escena y ondas concéntricas.
 
 ## Continuidad
 

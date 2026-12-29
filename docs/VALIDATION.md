@@ -1,24 +1,27 @@
-# Validación del laberinto y del altar
+# Validación del arco sin iluminación RGB
 
-- `npm run verify` aprobó ESLint, TypeScript, las 15 pruebas de Node y la compilación de producción.
-- `npm run test:e2e` aprobó las 25 pruebas sobre la compilación local con Chromium y gráficos por software.
-- La prueba del laberinto recorrió la planta con teclado, mantuvo el gesto del altar, comprobó la detención de una cámara simulada y revisó errores de shaders. Otra prueba cubrió el gesto táctil en la vista fija con permiso denegado.
-- Se regeneraron las vistas de respaldo del laberinto y del altar para ambos temas y orientaciones. Las capturas de revisión están en `docs/captures/v10`.
-- La primera corrida integral detectó una carrera entre la carga del 3D y el gesto del altar. Se corrigió la continuidad del gesto durante la carga y la corrida final pasó.
+- El arco usa el material de hormigón compartido en ambas escenas. Se retiraron su barra luminosa, el resplandor y el tratamiento cromático específico.
+- `npm run verify` y las 27 pruebas de `npm run test:e2e` finalizaron correctamente.
+- Se regeneraron los respaldos de la ciudad y del laberinto. La captura del arco está en `docs/captures/v12/altar-0.89.jpg`.
 
-Queda pendiente comprobar la cámara física, el tacto y el rendimiento en GPU de dispositivos reales. El permiso de cámara depende del navegador y de un contexto HTTPS o localhost.
+# Validación del altar y del recorrido inverso
+
+- `npm run verify` completó lint, TypeScript, 16 pruebas unitarias y la compilación.
+- La suite E2E aprobó 26 de 27 pruebas en la corrida completa. La prueba restante dependía de observar una animación breve. Se ajustó para registrar sus cambios desde el inicio y pasó al repetirla individualmente.
+- Se comprobó el recorrido por teclado en ambos sentidos, el desplazamiento inverso con rueda y la captura simulada en móvil con detención de la cámara.
+- Las capturas de revisión están en `docs/captures/v12`. Queda pendiente probar la cámara física y el rendimiento de las reflexiones en teléfonos reales.
+
+# Validación de las transiciones del laberinto
+
+- La planta y la cámara comparten una trayectoria continua entre la ciudad y The Entrance, también al recorrerla en sentido inverso.
+- Se regeneraron las cuatro vistas de respaldo del laberinto. Los encuadres de revisión están en `docs/captures/v11`.
+- Las pruebas unitarias cubren la continuidad de las poses y la trayectoria. La prueba de navegación cubre ambos sentidos.
+- La revisión se realizó con Chromium y gráficos por software. Queda pendiente medir la fluidez en dispositivos con GPU física.
+- `npm run verify` completó ESLint, TypeScript, 16 pruebas unitarias y la compilación de producción.
+- `npm run test:e2e` completó las 24 pruebas sobre la compilación final. Los diez recorridos de ida y vuelta mantuvieron estable el recuento de recursos gráficos.
+- El movimiento de llegada usa tiempo real para conservar su duración cuando el renderizado es lento.
 
 # Validación de la tercera iteración
-
-## El Laberinto
-
-- `npm run verify` aprobó ESLint, TypeScript, 14 pruebas de Node y la compilación de producción.
-- Las pruebas de planta verificaron conectividad de las 82 celdas transitables y colisiones con muros, altar y límites.
-- `npm run test:e2e` se inició sobre la compilación local. Las primeras tres pruebas pasaron y la suite completa quedó interrumpida antes de terminar.
-- `npm run test:e2e -- tests/labyrinth.spec.ts` pasó con movimiento reducido y una cámara simulada en el navegador. Se comprobó el recorrido, la activación, la detención del flujo y el regreso desde The Entrance.
-- Las cuatro vistas de respaldo del laberinto se generaron desde la compilación local. Las capturas del umbral, pasillo y altar están en `docs/captures/v9`.
-
-La revisión visual utilizó Chromium con gráficos por software. Queda pendiente completar la suite E2E, comprobar el permiso con una cámara física y evaluar el tacto y el rendimiento en dispositivos reales. La transición acuática animada requiere una revisión visual adicional en GPU física.
 
 ## Resultado del 14 de diciembre de 2026
 
@@ -380,4 +383,11 @@ La prueba E2E completa usa renderizado por software. Falta validar sensación vi
 | Suite E2E completa | 22 de 23 en la última corrida; la aserción restante consultaba un transform después de que la letra se asentara. Se reemplazó por comprobaciones de glifos cambiantes y estilos sin placas. La suite completa no se volvió a correr tras ese ajuste. |
 
 El browser usa SwiftShader en esta máquina; los tiempos de pruebas WebGL varían y llegan a varios minutos en recorridos repetidos. La prueba de páginas confirma el ciclo de glifos; una revisión visual en dispositivo físico todavía ayudaría a ajustar la cadencia final.
+
+# Reproducción automática y navegación sin saltos de interfaz
+
+- La ciudad se reproduce automáticamente y continúa al pasaje. Se retiraron los botones de salto entre escenas, la barra lateral y los enlaces de escenas del menú. El menú conserva las páginas del sitio.
+- `npm run verify` completó lint, TypeScript, 16 pruebas unitarias y la compilación.
+- La suite del navegador aprobó 27 de 28 pruebas. La prueba nueva contaba botones de un diálogo cerrado. Se corrigió para comprobar solo los visibles y pasó al repetirla individualmente. También pasó la prueba de reproducción completa sin interacción.
+- La comprobación de rueda se ajustó para llegar mediante el teclado y pasó en la corrida completa. No se modificaron los materiales ni las vistas de respaldo en este cambio de interfaz.
 

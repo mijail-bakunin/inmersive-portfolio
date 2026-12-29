@@ -6,6 +6,8 @@ Un recorrido en siete escenas desarrollado con Next.js, React Three Fiber y Thre
 
 El laberinto funciona como pasaje de cámara entre la ciudad y The Entrance. El scroll permite recorrerlo en ambos sentidos. La geometría compartida se construye en `src/scenes/LabApproach.ts` y el recorrido en `src/experience/labPath.ts`. Las vistas fijas se regeneran con `LAB_ONLY=1 npm run posters` y `APP_URL` apuntando a la compilación local.
 
+Las flechas permiten avanzar y retroceder por tramos del laberinto. El altar incluye dos guardianes de bronce y una superficie reflectante. En móviles se ofrece capturar un fotograma con permiso explícito. La imagen se mantiene en memoria durante la visita y la cámara se detiene al capturarla o cerrar el diálogo.
+
 ## Ejecución local
 
 Usá Node 24 y npm 11. El entorno probado usa Node 24.22.3 y npm 11.19.1. Desde la carpeta donde está este archivo ejecutá lo siguiente.
@@ -26,16 +28,15 @@ La instalación inicial obtiene los paquetes de npm. Las fuentes de interfaz se 
 
 ## Intro cinematográfica · Geometría imposible
 
-La apertura reproduce un recorrido 3D de aproximadamente 18 segundos. La cámara recorre el horizonte, atraviesa una proyección de tránsito, desciende entre las torres y frena frente al laberinto. Al terminar, continúa hacia La entrada.
+La apertura reproduce un recorrido 3D de 20 segundos. La cámara recorre el horizonte, atraviesa una proyección de tránsito, desciende entre las torres y frena frente al laberinto. Al terminar, continúa hacia La entrada.
 
-- Usá pausa y reproducción para detener o repetir la intro.
-- Arrastrá horizontalmente o mové el control de tiempo para avanzar y retroceder.
-- La rueda sobre la escena acerca y aleja. También sirven los botones + y − o las teclas + y −.
-- Las flechas izquierda y derecha recorren la intro. Page Up/Down y el menú permiten cambiar de escena.
+- Las flechas izquierda y derecha retroceden y adelantan la intro. Mantenelas pulsadas para recorrerla.
+- También podés arrastrar horizontalmente. La rueda con Shift o las teclas + y − ajustan el acercamiento.
+- Page Up/Down permiten cambiar de escena.
 - El audio sigue apagado hasta activarlo. Los efectos de llegada y chispas acompañan el recorrido cuando está habilitado.
 - Con movimiento reducido se presenta un encuadre fijo y se conserva la navegación.
 
-La cabecera incluye preferencias, audio y un menú separado en **Scenes / Escenas** y **Pages / Páginas**. El contacto sigue disponible en The Exit y en la página Contact. Las páginas Home, About, Contact, Articles, Tools y Credits son rutas reales; las secundarias combinan renders locales con dos secciones de texto de muestra, todo editable en `src/config/site.ts`.
+La cabecera incluye preferencias, audio y un menú de páginas. El contacto sigue disponible en The Exit y en la página Contact. Las páginas Home, About, Contact, Articles, Tools y Credits son rutas reales; las secundarias combinan renders locales con dos secciones de texto de muestra, todo editable en `src/config/site.ts`.
 
 La cámara y los tiempos se ajustan en src/experience/transition.ts. La ciudad se construye en src/scenes/City.ts, CityCinema.ts y CityLandmarks.ts. Las capturas de los momentos principales están en docs/captures/v5.
 
@@ -51,13 +52,13 @@ Todos los textos editables del sitio están en `src/config/site.ts`, incluidos t
 
 ## Recorrido
 
-- Usá los controles de la intro para recorrerla. En las demás escenas, usá la rueda, el gesto vertical, la barra lateral, las flechas, Page Up/Down, Inicio y Fin. Los saltos de teclado duran 480 ms.
+- La intro se reproduce automáticamente. Las flechas izquierda/derecha permiten retroceder y adelantarla. Para recorrer las escenas, usá la rueda, el gesto vertical, las flechas, Page Up/Down, Inicio y Fin. Los saltos de teclado duran 480 ms.
 - En The Human Element, el puntero arrastra partículas en un campo fluido, con un parche pequeño de wireframe y glitches localizados. Un clic da un impulso breve. El rostro gira con el cursor. Mantené presionado el botón «+» para dispersar la imagen completa; al soltar, se recompone.
 - En Selected Works elegí un panel. La ficha abre a pantalla completa. Usá sus flechas, las teclas izquierda/derecha o un deslizamiento para cambiar de proyecto; el icono «×» o Escape cierra y devuelve el foco.
 - En The Machine recorré la cinta entre dos filas de 16 brazos articulados hasta el reactor original. En escritorio, pasar por las áreas modifica la fase de los brazos y del núcleo.
 - En The Exit, el formulario valida nombre, email, tipo de proyecto y mensaje. Al configurar el correo en `src/config/site.ts`, prepara el mensaje en la aplicación de correo del visitante. El sitio no tiene un servicio de envío propio.
 - El icono de barras activa o pausa la música. Al activarla aparece el selector de volumen; el audio se atenúa si la pestaña pierde visibilidad.
-- El menú de la cabecera y la barra lateral permiten recorrer las escenas. La calidad se adapta automáticamente y el sistema respeta `prefers-reduced-motion`.
+- El menú de la cabecera abre las páginas del sitio. La calidad se adapta automáticamente y el sistema respeta `prefers-reduced-motion`.
 
 ## Personalización
 

@@ -18,6 +18,8 @@ type State = {
   debug: boolean
   still: boolean
   cinemaPlaying: boolean
+  cameraPrompt: boolean
+  walking: boolean
 }
 export const useStudio = create<State>(() => ({
   locale: initialLocale,
@@ -36,6 +38,8 @@ export const useStudio = create<State>(() => ({
   debug: false,
   still: false,
   cinemaPlaying: false,
+  cameraPrompt: false,
+  walking: false,
 }))
 export const set = useStudio.setState,
   get = useStudio.getState

@@ -8,8 +8,8 @@ test('the passage shares its endpoint poses with the city and entrance', () => {
     const city = [], start = [], end = [], entrance = []
     compose(city, room.city, .78, mobile, 100)
     compose(start, room.labyrinth, -.22, mobile, 100)
-    compose(end, room.labyrinth, .715, mobile, 100)
-    compose(entrance, room.entrance, -.285, mobile, 100)
+    compose(end, room.labyrinth, 1, mobile, 100)
+    compose(entrance, room.entrance, 0, mobile, 100)
     const mapped = [city[0] + 22, city[1], city[2] + 59.2, city[3], city[4], city[5]]
     for (let i = 0; i < 6; i++) assert.ok(Math.abs(start[i] - mapped[i]) < 1e-8)
     for (let i = 0; i < 6; i++) assert.ok(Math.abs(end[i] - entrance[i]) < 1e-8)
@@ -54,7 +54,7 @@ test('the camera advances smoothly through the shared passage', () => {
   let previous = []
   for (let i = 0; i <= 10000; i++) {
     const pose = []
-    compose(pose, room.labyrinth, -.22 + i / 10000 * .935, 1, 100)
+    compose(pose, room.labyrinth, -.22 + i / 10000 * 1.22, 1, 100)
     assert.ok(pose.every(Number.isFinite))
     if (i) assert.ok(pose.every((v, c) => Math.abs(v - previous[c]) < .1))
     previous = pose
