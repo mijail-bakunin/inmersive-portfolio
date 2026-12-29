@@ -10,6 +10,9 @@ import { Kit, type V } from '@/geometry/kit'
 import { stoneNoise } from '@/geometry/noise'
 import { city } from '@/scenes/City'
 import { entrance } from '@/scenes/Entrance'
+import { labyrinth } from '@/scenes/Labyrinth'
+import { labMotion } from './labyrinthMotion'
+import { altarZ } from './labyrinthLayout'
 import { quadVertex, postFragment } from '@/shaders/post'
 import { levels, options } from '@/config/quality'
 import { compose, transition, clamp, smooth, room, lastStop, cinemaRoll, cinemaSpan } from './transition'
@@ -17,14 +20,15 @@ import { get, motion, set } from './state'
 
 const lamps: V[] = [
   [-22, 12, 5],
+  [0, 10, -24],
   [0.66, 2.6, -1.72],
   [4, 1, 3],
   [0, 3, 1],
   [2.3, 3, 0],
   [3.3, 3, -1],
 ]
-const backgrounds = [0x111124, 0xbab9c2, 0x111114, 0x17151d, 0x1a181c, 0x131215]
-const stages = [city, entrance, human, gallery, machine, exit]
+const backgrounds = [0x111124, 0x292e33, 0xbab9c2, 0x111114, 0x17151d, 0x1a181c, 0x131215]
+const stages = [city, labyrinth, entrance, human, gallery, machine, exit]
 
 export class Renderer {
   kits: (Kit | undefined)[] = []
@@ -60,6 +64,7 @@ export class Renderer {
     daylight: { value: 0 },
     human: { value: 0 },
     city: { value: 0 },
+    waterDive: { value: -1 },
     cityOptics: { value: new T.Vector4() },
     humanBounds: { value: new T.Vector4(0.5, 0.5, 0.3, 0.42) },
     drive: { value: 0 },
@@ -80,6 +85,7 @@ export class Renderer {
   mouse = new T.Vector2()
   hits: T.Intersection[] = []
   portraitCorners = [new T.Vector3(), new T.Vector3(), new T.Vector3(), new T.Vector3()]
+  labPoint = new T.Vector3()
   pointer = { x: 0, y: 0 }
   measureResources = new URLSearchParams(location.search).has('measure')
   width = 0
@@ -101,7 +107,8 @@ export class Renderer {
   }
   prepare(i: number) {
     if (!this.kits[i]) {
-      const k = new Kit(i - 1, this.texture, this.reflection.texture, lamps[i])
+      const shaderRoom = i === room.labyrinth ? 6 : i === room.city ? -1 : i - 2
+      const k = new Kit(shaderRoom, this.texture, this.reflection.texture, lamps[i])
       k.maxAnisotropy = this.maxAnisotropy
       stages[i](k)
       this.kits[i] = k
@@ -121,12 +128,14 @@ export class Renderer {
     const state = get(),
       q = levels[state.quality]
     const info = transition(motion.scroll, state.reduced)
-    const { index, active } = info
+    const diving = state.exploring && labMotion.diving
+    const index = diving ? room.labyrinth : info.index
+    const active = diving ? room.labyrinth : info.active
     const isolate = active === room.gallery && state.project !== null
-    const rawBlend = isolate ? Number(index === room.human) : info.blend
+    const rawBlend = diving ? smooth(labMotion.dive) : isolate ? Number(index === room.human) : info.blend
     // Avoid rendering a nearly invisible room at the ends of a transition.
     const blend = rawBlend < .001 ? 0 : rawBlend > .999 ? 1 : rawBlend
-    const energy = isolate ? 0 : info.energy
+    const energy = diving ? 4 * blend * (1 - blend) : isolate ? 0 : info.energy
     const staticFrame = state.reduced || state.still
     this.width = gl.domElement.width
     this.height = gl.domElement.height
@@ -134,6 +143,14 @@ export class Renderer {
     gl.info.autoReset = false
     gl.info.reset()
     const delta = Math.min(0.2, dt)
+    if (state.exploring) {
+      labMotion.step(delta, state.reduced || state.still)
+      if (labMotion.near !== state.labNear) set({ labNear: labMotion.near })
+      if (labMotion.dive >= 1 && !labMotion.completed) {
+        labMotion.completed = true
+        requestAnimationFrame(() => motion.finishLab())
+      }
+    }
     if (!staticFrame) motion.time += delta
     motion.facePulse = Math.max(0, motion.facePulse - delta * 2.6)
     easing.damp(this.pointer, 'x', staticFrame ? 0 : motion.x, 0.31, delta)
@@ -161,7 +178,7 @@ export class Renderer {
       const frame = i === room.city ? this.cityFrame : this.frames[j]
       if (j === 0) this.uniforms.first.value = frame.texture
       else this.uniforms.second.value = frame.texture
-      const offset = state.reduced ? 0 : motion.scroll - i
+      const offset = diving || state.reduced ? 0 : motion.scroll - i
       k.take = compose(
         this.pose,
         i,
@@ -181,17 +198,28 @@ export class Renderer {
       frame.setSize(w, h)
       const parallax = options.parallax * (1 - motion.focus)
       const pose = this.pose
-      const x = pose[0] + (i === room.city ? 0 : this.pointer.x * 0.155 * parallax)
-      const y = pose[1] + (i === room.city ? 0 : this.pointer.y * 0.105 * parallax)
-      const z = pose[2]
-      const pitch = pose[3]
+      const localLab = i === room.labyrinth && state.exploring
+      const dive = localLab ? smooth(labMotion.dive) : 0
+      const x = localLab ? labMotion.x * (1 - dive) : pose[0] + (i === room.city ? 0 : this.pointer.x * 0.155 * parallax)
+      const y = localLab ? 1.65 - dive * 2.3 : pose[1] + (i === room.city ? 0 : this.pointer.y * 0.105 * parallax)
+      const z = localLab ? labMotion.z * (1 - dive) + (-24) * dive : pose[2]
+      const pitch = localLab ? labMotion.pitch * (1 - dive) - dive * 1.35 : pose[3]
       camera.position.set(x, y, z)
       camera.aspect = aspect
       camera.fov = (pose[5] + energy * 3.4) / (i === room.city ? motion.cinemaZoom : 1)
       const roll = i === room.city ? cinemaRoll(offset / cinemaSpan) : 0
-      camera.rotation.set(pitch, pose[4] - (i === room.city ? 0 : this.pointer.x * 0.011 * parallax), roll, 'YXZ')
+      camera.rotation.set(pitch, localLab ? labMotion.yaw * (1 - dive) : pose[4] - (i === room.city ? 0 : this.pointer.x * 0.011 * parallax), roll, 'YXZ')
       camera.updateProjectionMatrix()
       camera.updateMatrixWorld()
+      if (localLab) {
+        const dx = labMotion.x, dz = labMotion.z - altarZ
+        const distance = Math.max(.001, Math.hypot(dx, dz))
+        this.labPoint.set(dx / distance * 1.65, .59, altarZ + dz / distance * 1.65).project(camera)
+        labMotion.rim.x = this.labPoint.x
+        labMotion.rim.y = this.labPoint.y
+        labMotion.rim.visible = this.labPoint.z > -1 && this.labPoint.z < 1 &&
+          Math.abs(this.labPoint.x) < 1 && Math.abs(this.labPoint.y) < 1
+      }
       if (i === room.machine) {
         assemblyLayout.sparkStations.forEach((station, emitter) => {
           const side = emitter % 2 ? -1 : 1
@@ -267,11 +295,13 @@ export class Renderer {
       if (i === room.human && k.portraitHead) this.updatePortraitBounds(k, camera)
       if (k.floor && !(i === room.gallery && motion.focus === 1)) {
         k.floor.visible = false
+        if (k.reflectionSurface) k.reflectionSurface.visible = false
         camera.position.y = -y
         camera.rotation.x = -pitch
         gl.setRenderTarget(this.reflection)
         gl.render(this.world, camera)
         k.floor.visible = true
+        if (k.reflectionSurface) k.reflectionSurface.visible = true
         camera.position.y = y
         camera.rotation.x = pitch
       }
@@ -295,6 +325,7 @@ export class Renderer {
     u.human.value = Number(active === room.human && motion.inside && motion.over && !state.reduced && !isolate)
     u.machine.value = isolate ? 0 : index === room.machine ? 1 - blend : index === room.gallery ? blend : 0
     u.progress.value = blend
+    u.waterDive.value = diving ? labMotion.dive : -1
     u.energy.value = energy
     u.grain.value = options.grain
     u.curve.value = options.curve
@@ -306,7 +337,7 @@ export class Renderer {
     const fall = index === room.city && !state.reduced ? smooth((ct - .55) / .09) * (1 - smooth((ct - .81) / .08)) : 0
     const flare = index === room.city ? smooth((ct - .34) / .06) * (1 - smooth((ct - .47) / .07)) : 0
     u.cityOptics.value.set(pass, fall, flare, ct)
-    u.cut.value = index - 1
+    u.cut.value = index === room.labyrinth ? 0 : index - 2
     u.drive.value = state.reduced || isolate || index === room.city ? 0 : smooth(Math.abs(motion.scroll - active) / 0.38)
     u.crt.value = state.reduced || index === room.city ? 0 : 0.3 + 0.62 * (index === room.human ? 1 - blend : index === room.entrance ? blend : 0)
     gl.setRenderTarget(null)

@@ -7,6 +7,7 @@ import { motion, set, useStudio, useText } from '@/experience/state'
 import { number, sceneNumber, site } from '@/config/site'
 import { SiteHeader } from './SiteChrome'
 import FlipText from './FlipText'
+import LabyrinthControls from './LabyrinthControls'
 
 export function Arrow({ angle = 0 }: { angle?: number }) {
   return (
@@ -44,7 +45,7 @@ export default function Interface() {
     <div className="ui">
       <div className="shade" />
       <SiteHeader home />
-      <article key={scene} className={'copy s' + scene}>
+      <article key={scene} className={'copy s' + (scene === room.labyrinth ? 6 : scene >= room.entrance ? scene - 1 : 0)}>
         <span className="scene-eyebrow micro">{sceneNumber(scene)} / {current.purpose}</span>
         {scene === 0 ? <h1>
           {current.lines.map((l, i) => (
@@ -105,6 +106,7 @@ export default function Interface() {
         <Contact showButton={scene === room.exit} />
       </article>
       {scene === room.city && <CinemaControls ready={status === 'ready'} />}
+      {scene === room.labyrinth && <LabyrinthControls />}
       <Projects />
       <nav className="rail" aria-label={t.nav}>
         {scenes.map(({ name }, i) => (

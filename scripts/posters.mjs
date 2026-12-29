@@ -25,8 +25,9 @@ try {
     await page.waitForSelector('[data-state=ready]')
     for (let i = 0; i < lastStop + 1 + 3; i++) {
       if (process.env.CITY_ONLY && i !== 0) continue
+      if (process.env.LAB_ONLY && i !== room.labyrinth) continue
       const scene = i <= lastStop ? i : room.gallery
-      const file = i === 0 ? name + '-city' : i <= lastStop ? name + (i - 1) : name + '-art' + (i - lastStop - 1)
+      const file = i === 0 ? name + '-city' : i === room.labyrinth ? name + '-lab' : i <= lastStop ? name + (i - 2) : name + '-art' + (i - lastStop - 1)
       await page.evaluate(
         (progress) => window.scrollTo(0, Math.round((document.documentElement.scrollHeight - innerHeight) * progress)),
         progressFromPosition(scene),

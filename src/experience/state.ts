@@ -18,6 +18,8 @@ type State = {
   debug: boolean
   still: boolean
   cinemaPlaying: boolean
+  exploring: boolean
+  labNear: boolean
 }
 export const useStudio = create<State>(() => ({
   locale: initialLocale,
@@ -36,6 +38,8 @@ export const useStudio = create<State>(() => ({
   debug: false,
   still: false,
   cinemaPlaying: false,
+  exploring: false,
+  labNear: false,
 }))
 export const set = useStudio.setState,
   get = useStudio.getState
@@ -63,6 +67,7 @@ export const motion = {
   seekCinema: (progress: number) => { void progress },
   playCinema: () => {},
   zoomCinema: (amount: number) => { void amount },
+  finishLab: () => {},
   go: (index: number, fast = false) => {
     void fast
     void index

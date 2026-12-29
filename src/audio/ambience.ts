@@ -2,10 +2,12 @@ import { Music } from './music'
 import { get, motion, set } from '@/experience/state'
 import { rng } from '@/lib/math'
 import { smooth, room, lastStop } from '@/experience/transition'
+import { labMotion } from '@/experience/labyrinthMotion'
 
 // Frequencies and amplitudes of six continuously crossfaded sound beds.
 const voices = [
   [49, 73.42, 98, 0.095, 0.028, 420],
+  [43.65, 65.41, 87.3, 0.085, 0.026, 310],
   [55, 82.41, 110.2, 0.11, 0.032, 240],
   [73.42, 146.94, 220, 0.076, 0.018, 570],
   [98, 146.83, 293.96, 0.061, 0.01, 1050],
@@ -15,6 +17,8 @@ const voices = [
 export class Ambience {
   context = new AudioContext()
   output = this.context.createGain()
+  underwater = this.context.createBiquadFilter()
+  lastDive = 0
   tones: OscillatorNode[] = []
   gains: GainNode[] = []
   air = this.context.createBiquadFilter()
@@ -29,7 +33,9 @@ export class Ambience {
   constructor() {
     const a = this.context
     this.output.gain.value = 0
-    this.output.connect(a.destination)
+    this.underwater.type = 'lowpass'
+    this.underwater.frequency.value = 20000
+    this.output.connect(this.underwater).connect(a.destination)
     for (let i = 0; i < 3; i++) {
       const osc = a.createOscillator(),
         gain = a.createGain()
@@ -115,7 +121,11 @@ export class Ambience {
       t,
       0.098,
     )
-    this.air.frequency.setTargetAtTime(v(5) + beat * 1600 + (motion.hold ? 840 : 0), t, 0.09)
+    const submerged = get().exploring ? Math.sin(Math.PI * Math.min(1, labMotion.dive)) : 0
+    if (audio && submerged > .4 && this.lastDive <= .4) this.accent(true)
+    this.lastDive = submerged
+    this.underwater.frequency.setTargetAtTime(20000 - submerged * 18800, t, .08)
+    this.air.frequency.setTargetAtTime(v(5) * (1 - submerged * .76) + beat * 1600 + (motion.hold ? 840 : 0), t, 0.09)
   }
   async toggle() {
     await this.context.resume()

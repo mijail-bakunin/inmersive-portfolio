@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { positionFromProgress, progressFromPosition } from '../src/experience/transition'
+import { positionFromProgress, progressFromPosition, room, stops } from '../src/experience/transition'
 import AxeBuilder from '@axe-core/playwright'
 
 const ready = (page: Page, mode = 'static') =>
@@ -25,8 +25,8 @@ test('header switches locale and theme independently, persists them and translat
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await expect(page.locator('.language select')).toHaveValue('es')
   await expect(page).toHaveTitle(/Estudio creativo/)
-  await page.locator('.rail button').nth(3).click()
-  await expect(page.locator('main')).toHaveAttribute('data-scene', '3')
+  await page.locator('.rail button').nth(room.gallery).click()
+  await expect(page.locator('main')).toHaveAttribute('data-scene', String(room.gallery))
   await page.getByRole('button', { name: /Inteligencia artificial/ }).click()
   await expect(page.getByRole('dialog')).toHaveAccessibleName('Detalles del proyecto')
   await page.getByLabel('Proyecto siguiente').click()
@@ -56,7 +56,7 @@ test('keyboard reaches a stop in under one second and accepts fast, opposite ges
     const now = performance.now()
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }))
     while (
-      scrollY < (document.documentElement.scrollHeight - innerHeight) * 2.6 / 6.6 * 0.9996 &&
+      scrollY < (document.documentElement.scrollHeight - innerHeight) * 2.6 / 7.6 * 0.9996 &&
       performance.now() - now < 1800
     )
       await new Promise((r) => requestAnimationFrame(r))
@@ -64,14 +64,16 @@ test('keyboard reaches a stop in under one second and accepts fast, opposite ges
   })
   expect(elapsed).toBeLessThan(1000)
   await expect.poll(() => threshold(page)).toBe(100)
-  await page.keyboard.press('ArrowDown')
-  await page.keyboard.press('ArrowDown')
-  await expect.poll(() => threshold(page)).toBe(300)
-  await page.keyboard.press('ArrowDown')
-  await page.keyboard.press('ArrowUp')
-  await expect.poll(() => threshold(page)).toBe(300)
-  await page.keyboard.press('ArrowUp')
+  await page.locator('.rail button').nth(room.entrance).click()
   await expect.poll(() => threshold(page)).toBe(200)
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(() => threshold(page)).toBe(400)
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowUp')
+  await expect.poll(() => threshold(page)).toBe(400)
+  await page.keyboard.press('ArrowUp')
+  await expect.poll(() => threshold(page)).toBe(300)
 })
 
 test('pointer activates and releases the particle and mesh response in five interactive rooms', async ({
@@ -99,9 +101,9 @@ test('pointer activates and releases the particle and mesh response in five inte
     await page.mouse.move(24, 120)
     await page.evaluate(
       (n) => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * n),
-      progressFromPosition(i + 1),
+      progressFromPosition(i + 2),
     )
-    await expect.poll(async () => Math.abs(Number(await canvas.getAttribute('data-offset')) - (i + 1))).toBeLessThan(.003)
+    await expect.poll(async () => Math.abs(Number(await canvas.getAttribute('data-offset')) - (i + 2))).toBeLessThan(.003)
     await expect(canvas).toHaveAttribute('data-take', '0.000')
     await page.mouse.move(792 * x, 504 * y)
     await expect.poll(hit).toBeGreaterThan(0.63)
@@ -176,7 +178,7 @@ test('light Spanish views and header fit phone and landscape layouts', async ({ 
     [1280, 780],
   ]) {
     await page.setViewportSize({ width: w, height: h })
-    for (let i = 0; i < 6; i++) {
+    for (const i of stops) {
       await page.locator('.rail button').nth(i).click()
       await expect(page.locator('main')).toHaveAttribute('data-scene', String(i))
       const outside = await page.evaluate(() =>

@@ -57,7 +57,7 @@ test('the opening crosses the skyline, descends and faces the maze', () => {
   compose(end, room.city, 0.78, 0, 100)
   assert.ok(middle[0] < start[0] - 15 && middle[3] < -1)
   assert.ok(end[1] < middle[1] - 15 && Math.abs(end[3]) < 0.1)
-  assert.equal(transition(0.95).active, room.entrance)
+  assert.equal(transition(0.95).active, room.labyrinth)
 })
 test('forward and reverse gestures settle at the joins', () => {
   for (let i = 1; i < lastStop; i++) {

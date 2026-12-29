@@ -1,6 +1,14 @@
 # Strata™ · Portfolio 3D
 
-Un recorrido en seis escenas desarrollado con Next.js, React Three Fiber y Three.js. La marca es provisional y las tres obras son conceptos ficticios. No requiere una cuenta, servidor de datos ni claves de API.
+Un recorrido en siete escenas desarrollado con Next.js, React Three Fiber y Three.js. La marca es provisional y las tres obras son conceptos ficticios. No requiere una cuenta, servidor de datos ni claves de API.
+
+## El Laberinto
+
+La escena 01 continúa el acceso de la ciudad y desemboca en The Entrance. W/S y las flechas verticales permiten avanzar y retroceder, A/D desplazarse de lado y Q/E o las flechas horizontales girar. En pantallas táctiles, deslizá verticalmente para avanzar o retroceder y horizontalmente para girar. Escape vuelve a la ciudad. El icono de avance rápido permite saltar el laberinto.
+
+Al acercarte al altar, mantené Espacio o presioná el borde para apoyar la mano y entrar al agua. Ese gesto solicita permiso para mostrar tu reflejo sobre el agua. El vídeo se procesa en el dispositivo, sin grabación ni envío, y la cámara se detiene al alejarse, salir o abrir el menú. El navegador requiere HTTPS o localhost para acceder a la cámara. Podés continuar sin cámara. Con movimiento reducido el desplazamiento es por pasos. Sin WebGL se muestran vistas fijas y una indicación de dirección.
+
+La planta y las colisiones comparten `src/experience/labyrinthLayout.ts`. La arquitectura y sus materiales procedurales viven en `src/scenes/Labyrinth.ts`. Las cuatro vistas de respaldo se generan con `LAB_ONLY=1 npm run posters` y `APP_URL` apuntando a la compilación local.
 
 ## Ejecución local
 
@@ -31,7 +39,7 @@ La apertura reproduce un recorrido 3D de aproximadamente 18 segundos. La cámara
 - El audio sigue apagado hasta activarlo. Los efectos de llegada y chispas acompañan el recorrido cuando está habilitado.
 - Con movimiento reducido se presenta un encuadre fijo y se conserva la navegación.
 
-La cabecera incluye un CTA de contacto y un menú separado en **Scenes / Escenas** y **Pages / Páginas**. Las páginas Home, About, Contact, Articles, Tools y Credits son rutas reales; las secundarias combinan renders locales con dos secciones de texto de muestra, todo editable en `src/config/site.ts`.
+La cabecera incluye preferencias, audio y un menú separado en **Scenes / Escenas** y **Pages / Páginas**. El contacto sigue disponible en The Exit y en la página Contact. Las páginas Home, About, Contact, Articles, Tools y Credits son rutas reales; las secundarias combinan renders locales con dos secciones de texto de muestra, todo editable en `src/config/site.ts`.
 
 La cámara y los tiempos se ajustan en src/experience/transition.ts. La ciudad se construye en src/scenes/City.ts, CityCinema.ts y CityLandmarks.ts. Las capturas de los momentos principales están en docs/captures/v5.
 

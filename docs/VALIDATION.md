@@ -1,5 +1,15 @@
 # Validación de la tercera iteración
 
+## El Laberinto
+
+- `npm run verify` aprobó ESLint, TypeScript, 14 pruebas de Node y la compilación de producción.
+- Las pruebas de planta verificaron conectividad de las 82 celdas transitables y colisiones con muros, altar y límites.
+- `npm run test:e2e` se inició sobre la compilación local. Las primeras tres pruebas pasaron y la suite completa quedó interrumpida antes de terminar.
+- `npm run test:e2e -- tests/labyrinth.spec.ts` pasó con movimiento reducido y una cámara simulada en el navegador. Se comprobó el recorrido, la activación, la detención del flujo y el regreso desde The Entrance.
+- Las cuatro vistas de respaldo del laberinto se generaron desde la compilación local. Las capturas del umbral, pasillo y altar están en `docs/captures/v9`.
+
+La revisión visual utilizó Chromium con gráficos por software. Queda pendiente completar la suite E2E, comprobar el permiso con una cámara física y evaluar el tacto y el rendimiento en dispositivos reales. La transición acuática animada requiere una revisión visual adicional en GPU física.
+
 ## Resultado del 14 de diciembre de 2026
 
 Pasaron las 26 pruebas. Se usaron Debian 13, Node 24.22.3, npm 11.19.1 y Chromium 156 con WebGL2 mediante SwiftShader. Una copia independiente instalada mediante `npm ci --offline` con 301 paquetes de la caché local también completó `npm run verify`. La compilación normal omite el enlace de descarga de la vista privada.

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { room, stops } from '../src/experience/transition'
 const ready = (p: Page) => expect(p.locator('main')).toHaveAttribute('data-state', 'ready')
 const scene = (p: Page, i: number) => expect(p.locator('main')).toHaveAttribute('data-scene', String(i))
 const rail = (p: Page, i: number) => p.locator('.rail button').nth(i)
@@ -24,8 +25,8 @@ test('real WebGL and input on six stops', async ({ page }, info) => {
   await audio.click()
   await expect(audio).toHaveAttribute('aria-pressed', 'true')
   await audio.click()
-  await rail(page, 2).click()
-  await scene(page, 2)
+  await rail(page, room.human).click()
+  await scene(page, room.human)
   await expect
     .poll(() => page.evaluate(() => getComputedStyle(document.querySelector('article')!).opacity))
     .toBe('1')
@@ -42,7 +43,7 @@ test('real WebGL and input on six stops', async ({ page }, info) => {
     .toBeLessThan(0.005)
   await page.screenshot({ path: info.outputPath('reform.jpg') })
   await page.keyboard.press('PageDown')
-  await scene(page, 3)
+  await scene(page, room.gallery)
   await expect
     .poll(() => page.evaluate(() => getComputedStyle(document.querySelector('article')!).opacity))
     .toBe('1')
@@ -61,10 +62,10 @@ test('real WebGL and input on six stops', async ({ page }, info) => {
   await page.getByLabel('Previous project').click()
   await expect(modal.locator('h2')).toHaveText('Interactive Experiences')
   await page.keyboard.press('Escape')
-  await page.locator('.rail button').nth(4).click()
-  await scene(page, 4)
+  await page.locator('.rail button').nth(room.machine).click()
+  await scene(page, room.machine)
   await page.keyboard.press('End')
-  await scene(page, 5)
+  await scene(page, room.exit)
   await page.getByRole('button', { name: 'Start a project' }).click()
   await page.getByLabel('Name').fill('Example Studio')
   await page.getByLabel('Email address').fill('hello@example.org')
@@ -88,10 +89,10 @@ test('touch, reduced motion and all gallery items', async ({ browser }) => {
   })
   await p.goto('/')
   await ready(p)
-  for (const i of [1, 2, 3, 4, 5, 0]) {
+  for (const i of [...stops.slice(1), 0]) {
     await rail(p, i).tap()
     await scene(p, i)
-    if (i === 3)
+    if (i === room.gallery)
       for (let j = 0; j < 3; j++) {
         await p.locator('.projects button').nth(j).tap()
         await expect(p.locator('dialog.details')).toBeVisible()
@@ -108,20 +109,20 @@ test('no WebGL still permits navigation and project details', async ({ page }) =
   await page.goto('/')
   await expect(page.locator('main')).toHaveAttribute('data-state', 'static')
   await expect(page.locator('canvas')).toHaveCount(0)
-  await rail(page, 3).click()
-  await scene(page, 3)
+  await rail(page, room.gallery).click()
+  await scene(page, room.gallery)
   await page.getByText('Artificial Intelligence').click()
   await expect(page.locator('dialog.details')).toBeVisible()
   await page.keyboard.press('Escape')
   await page.keyboard.press('End')
-  await scene(page, 5)
+  await scene(page, room.exit)
   await expect(page.locator('a[href*="REPLACE_"]')).toHaveCount(0)
 })
 test('contrast and accessibility rules on each stop', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?static')
   const issues: string[] = []
-  for (let i = 0; i < 6; i++) {
+  for (const i of stops) {
     await rail(page, i).click()
     await scene(page, i)
     const results = await new AxeBuilder({ page })
@@ -140,7 +141,7 @@ test('10 return trips keep canvas and GPU resource counts stable', async ({ page
   const values = []
   test.setTimeout(240000)
   for (let j = 0; j < 10; j++) {
-    for (const i of [1, 2, 3, 4, 5, 4, 3, 2, 1, 0]) {
+    for (const i of [...stops.slice(1), ...stops.slice(0, -1).reverse()]) {
       await rail(page, i).click()
       await scene(page, i)
       await afterFrames(page)

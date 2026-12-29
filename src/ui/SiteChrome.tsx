@@ -98,9 +98,9 @@ function SceneMenu() {
   )
 }
 
-export function SiteHeader({ home = false, contactPage = false }: { home?: boolean; contactPage?: boolean }) {
+export function SiteHeader({ home = false }: { home?: boolean }) {
   const t = useText()
-  const { menu, scene } = useStudio()
+  const { menu } = useStudio()
   return (
     <>
       <header className="site-header">
@@ -121,13 +121,6 @@ export function SiteHeader({ home = false, contactPage = false }: { home?: boole
         <div className="tools">
           <Preferences />
           <Sound />
-          {home && scene > 0 && scene < 5 ? (
-            <button type="button" className="header-cta micro" onClick={() => motion.go(5, true)}>
-              {t.contactShort}
-            </button>
-          ) : home || contactPage ? null : (
-            <Link className="header-cta micro" href="/contact">{t.contactShort}</Link>
-          )}
           <button
             type="button"
             className="menu"

@@ -1,3 +1,5 @@
+import { room } from '../experience/transition.ts'
+
 export const site = {
   name: 'Strata',
   url: process.env.NEXT_PUBLIC_SITE_URL ?? '',
@@ -15,14 +17,22 @@ export const site = {
   volume: 0.32,
   year: 2026,
 }
-const scenes = [
+type SceneContent = { name: string; purpose: string; lines: string[]; description: string; action?: string; target?: number }
+const scenes: SceneContent[] = [
   {
     name: 'Impossible Geometry',
     purpose: 'Home',
     lines: ['Impossible', 'Geometry'],
     description: 'Strata designs and builds custom digital systems, bespoke websites and practical automation for independent professionals and growing businesses.',
     action: 'Start a project',
-    target: 5,
+    target: room.exit,
+  },
+  {
+    name: 'The Labyrinth',
+    purpose: 'Spatial exploration',
+    lines: ['The', 'labyrinth'],
+    description: 'Explore the concrete passages and discover the water altar.',
+    target: room.entrance,
   },
   {
     name: 'The Entrance',
@@ -30,7 +40,7 @@ const scenes = [
     lines: ['We build', 'digital', 'worlds'],
     description: 'We turn practical business needs into clear, well-made digital tools.',
     action: 'Meet the team',
-    target: 2,
+    target: room.human,
   },
   {
     name: 'The Human Element',
@@ -38,7 +48,7 @@ const scenes = [
     lines: ['We question', 'the default'],
     description: 'We work closely with the people who will use each product, keeping the interface clear and the underlying logic dependable.',
     action: 'See selected work',
-    target: 3,
+    target: room.gallery,
   },
   {
     name: 'Selected Works',
@@ -46,7 +56,7 @@ const scenes = [
     lines: ['Selected works'],
     description: 'Explore concept projects in generative identity, interactive research and spatial experiences.',
     action: 'Explore our process',
-    target: 4,
+    target: room.machine,
   },
   {
     name: 'The Machine',
@@ -54,14 +64,14 @@ const scenes = [
     lines: ['The', 'machine'],
     description: 'We connect engineering, interface design and automation to make custom tools useful, legible and maintainable.',
     action: 'Start a project',
-    target: 5,
+    target: room.exit,
   },
   {
     name: 'The Exit',
     purpose: 'Contact',
     lines: ['Have', 'an idea?'],
     description: 'Tell us what needs doing, what is getting in the way and what you would like to change.',
-    target: 5,
+    target: room.exit,
   },
 ]
 const pages = [
@@ -186,6 +196,20 @@ const en = {
     { value: 'scope-first', label: 'Let’s scope it first', lower: 0, upper: 0 },
   ],
   sceneHeading: 'Scenes',
+  lab: {
+    help: 'W / S move · A / D strafe · Q / E turn · Esc return to the city',
+    touchHelp: 'Swipe up or down to move · Swipe sideways to turn',
+    handHint: 'Hold Space or press and hold the rim to rest your hand. Camera access is requested for your local reflection.',
+    skip: 'Skip labyrinth',
+    directions: { forward: 'Continue forward', left: 'Turn left', right: 'Turn right' },
+    move: 'Move', forward: 'Forward', backward: 'Backward', left: 'Left', right: 'Right',
+    turnLeft: 'Turn left', turnRight: 'Turn right',
+    camera: 'Use camera', cameraOff: 'Turn camera off',
+    privacy: 'Your camera stays on this device. You can explore without it.',
+    cameraError: 'Camera unavailable. The altar remains accessible.',
+    dive: 'Enter the water', return: 'Return to the city',
+    altar: 'The altar is near', map: 'Labyrinth position',
+  },
   pagesHeading: 'Pages',
   contactShort: 'Contact',
   startProject: 'Start a project',
@@ -264,11 +288,12 @@ const es: typeof en = {
   description: 'Sistemas a medida, sitios web personalizados y automatización útil, diseñados e implementados por Strata para profesionales y empresas.',
   scenes: [
     { ...scenes[0], name: 'Geometría imposible', purpose: 'Inicio', lines: ['Geometría', 'imposible'], description: 'Strata diseña e implementa sistemas a medida, sitios web personalizados y automatizaciones prácticas para profesionales y empresas.', action: 'Iniciar un proyecto' },
-    { ...scenes[1], name: 'La entrada', purpose: 'Propuesta', lines: ['Creamos', 'mundos', 'digitales'], description: 'Convertimos necesidades concretas del trabajo en herramientas digitales claras y bien construidas.', action: 'Conocé el estudio' },
-    { ...scenes[2], name: 'El factor humano', purpose: 'Equipo y enfoque', lines: ['Cuestionamos', 'lo establecido'], description: 'Trabajamos cerca de quienes usarán cada producto: una interfaz clara y una lógica confiable desde la base.', action: 'Ver proyectos' },
-    { ...scenes[3], name: 'Obras elegidas', purpose: 'Proyectos', lines: ['Obras elegidas'], description: 'Explorá conceptos de identidad generativa, investigación interactiva y experiencias espaciales.', action: 'Conocé el proceso' },
-    { ...scenes[4], name: 'La máquina', purpose: 'Proceso y tecnología', lines: ['La', 'máquina'], description: 'Unimos desarrollo, diseño de interfaces y automatización para crear herramientas a medida, útiles y fáciles de mantener.', action: 'Iniciar un proyecto' },
-    { ...scenes[5], name: 'La salida', purpose: 'Contacto', lines: ['¿Tenés', 'una idea?'], description: 'Contanos qué necesitás resolver, qué está trabando el trabajo y qué te gustaría cambiar.' },
+    { ...scenes[1], name: 'El Laberinto', purpose: 'Exploración espacial', lines: ['El', 'laberinto'], description: 'Explorá los pasillos de hormigón y descubrí el altar de agua.' },
+    { ...scenes[2], name: 'La entrada', purpose: 'Propuesta', lines: ['Creamos', 'mundos', 'digitales'], description: 'Convertimos necesidades concretas del trabajo en herramientas digitales claras y bien construidas.', action: 'Conocé el estudio' },
+    { ...scenes[3], name: 'El factor humano', purpose: 'Equipo y enfoque', lines: ['Cuestionamos', 'lo establecido'], description: 'Trabajamos cerca de quienes usarán cada producto: una interfaz clara y una lógica confiable desde la base.', action: 'Ver proyectos' },
+    { ...scenes[4], name: 'Obras elegidas', purpose: 'Proyectos', lines: ['Obras elegidas'], description: 'Explorá conceptos de identidad generativa, investigación interactiva y experiencias espaciales.', action: 'Conocé el proceso' },
+    { ...scenes[5], name: 'La máquina', purpose: 'Proceso y tecnología', lines: ['La', 'máquina'], description: 'Unimos desarrollo, diseño de interfaces y automatización para crear herramientas a medida, útiles y fáciles de mantener.', action: 'Iniciar un proyecto' },
+    { ...scenes[6], name: 'La salida', purpose: 'Contacto', lines: ['¿Tenés', 'una idea?'], description: 'Contanos qué necesitás resolver, qué está trabando el trabajo y qué te gustaría cambiar.' },
   ],
   pages: [
     { ...pages[0], name: 'Inicio', title: 'Geometría imposible', description: 'Sistemas a medida, sitios web personalizados y automatización práctica para profesionales y empresas.', body: 'Herramientas digitales claras para el trabajo real: sistemas a medida, sitios cuidados y automatizaciones con un propósito concreto.', imageAlt: 'Una ciudad procedural de noche' },
@@ -344,6 +369,20 @@ const es: typeof en = {
     { value: 'scope-first', label: 'Prefiero conversar el alcance', lower: 0, upper: 0 },
   ],
   sceneHeading: 'Escenas',
+  lab: {
+    help: 'W / S avanzar · A / D desplazarse · Q / E girar · Esc volver a la ciudad',
+    touchHelp: 'Deslizá hacia arriba o abajo para avanzar · Hacia los lados para girar',
+    handHint: 'Mantené Espacio o presioná el borde para apoyar la mano. Se pedirá acceso a la cámara para tu reflejo local.',
+    skip: 'Saltar el laberinto',
+    directions: { forward: 'Seguí hacia adelante', left: 'Girá a la izquierda', right: 'Girá a la derecha' },
+    move: 'Mover', forward: 'Avanzar', backward: 'Retroceder', left: 'Izquierda', right: 'Derecha',
+    turnLeft: 'Girar a la izquierda', turnRight: 'Girar a la derecha',
+    camera: 'Usar cámara', cameraOff: 'Apagar cámara',
+    privacy: 'La cámara queda en tu dispositivo. Podés explorar sin activarla.',
+    cameraError: 'Cámara no disponible. Podés continuar al altar.',
+    dive: 'Entrar al agua', return: 'Volver a la ciudad',
+    altar: 'El altar está cerca', map: 'Posición en el laberinto',
+  },
   pagesHeading: 'Páginas',
   contactShort: 'Contacto',
   startProject: 'Iniciar un proyecto',

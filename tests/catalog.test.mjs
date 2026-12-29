@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { catalog, initialLocale, locales } from '../src/config/site.ts'
-import { compose } from '../src/experience/transition.ts'
+import { compose, room, stops } from '../src/experience/transition.ts'
 import { cycleLength, hz, stepTime, phrase } from '../src/audio/score.ts'
 
 test('all locale dictionaries match the English schema, down to panel order and leaf types', () => {
@@ -16,7 +16,7 @@ test('all locale dictionaries match the English schema, down to panel order and 
   assert.ok(locales.includes('es'))
   for (const locale of locales) {
     compare(catalog.en, catalog[locale], locale)
-    assert.equal(catalog[locale].scenes.length, 6)
+    assert.equal(catalog[locale].scenes.length, stops.length)
     assert.equal(catalog[locale].projects.length, 3)
   }
 })
@@ -26,7 +26,7 @@ test('the camera travels the length of the industrial aisle in both layouts', ()
     const pose = []
     let prev = Infinity
     for (let frame = -50; frame <= 50; frame++) {
-      compose(pose, 4, frame / 100, mobile, 10)
+      compose(pose, room.machine, frame / 100, mobile, 10)
       assert.ok(pose[2] < prev)
       prev = pose[2]
       if (frame === -50) assert.ok(pose[2] > 50)

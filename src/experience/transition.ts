@@ -3,9 +3,9 @@ export function smooth(x: number) {
   const u = clamp(x)
   return u * u * (3 - 2 * u)
 }
-export const room = { city: 0, entrance: 1, human: 2, gallery: 3, machine: 4, exit: 5 } as const
+export const room = { city: 0, labyrinth: 1, entrance: 2, human: 3, gallery: 4, machine: 5, exit: 6 } as const
 export const lastStop = room.exit
-export const stops = [0, 1, 2, 3, 4, 5]
+export const stops = Array.from({ length: lastStop + 1 }, (_, i) => i)
 const cityWeight = 2.6
 const journeyWeight = cityWeight + lastStop - 1
 // The opening has more scroll space while the remaining rooms retain their pacing.
@@ -52,6 +52,14 @@ export const shots: Shot[] = [
     pickup: [0, 0, 0, 0, 0, 0],
     phone: [0, 0, 0, 0, 0, 8],
     duration: 3.2,
+  },
+  {
+    base: [0, 1.65, 24.7, 0.12, 0, 65],
+    enter: [0, 0, 1, 0, 0, 0],
+    leave: [0, 0, -2, 0, 0, 0],
+    pickup: [0, 0, 1, 0, 0, 0],
+    phone: [0, 0, 0, 0, 0, 5],
+    duration: 1,
   },
   {
     base: [0, 1.84, 12, 0.125, 0, 52],

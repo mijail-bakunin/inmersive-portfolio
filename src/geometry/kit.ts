@@ -13,6 +13,7 @@ export class Kit {
   materials = new Map<string, T.Material>()
   textures = new Set<T.Texture>()
   floor?: T.Mesh
+  reflectionSurface?: T.Mesh
   portraitHead?: T.Group
   portraitSize = new T.Vector2()
   resolution = new T.Vector2()

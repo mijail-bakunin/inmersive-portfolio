@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic'
 import { Component, type ReactNode } from 'react'
 import { motion, set, useStudio } from './state'
 import { useJourney } from './useJourney'
-import { progressFromPosition, room } from './transition'
+import { progressFromPosition, room, stops } from './transition'
 import Interface from '@/ui/Interface'
 import { SiteFooter } from '@/ui/SiteChrome'
 const World = dynamic(() => import('./World'), { ssr: false })
@@ -27,13 +27,16 @@ class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
 }
 export default function Experience() {
   useJourney()
-  const { status, scene, hover, still, debug, reduced } = useStudio()
+  const { status, scene, hover, still, debug, reduced, exploring, labNear } = useStudio()
   return (
     <main
       id="journey"
       data-state={status}
       data-reduced={reduced}
       data-scene={scene}
+      data-layout={scene === room.labyrinth ? 6 : scene >= room.entrance ? scene - 1 : 0}
+      data-exploring={exploring}
+      data-lab-near={labNear}
       className={still ? 'still' : ''}
     >
       <div
@@ -56,15 +59,15 @@ export default function Experience() {
             <World />
           </Guard>
         ) : (
-          <div className={scene === room.city ? 'poster city-poster' : 'poster p' + (scene - 1)} />
+          <div className={scene === room.city ? 'poster city-poster' : scene === room.labyrinth ? 'poster lab-poster' + (labNear ? ' lab-altar-poster' : '') : 'poster p' + (scene - 2)} />
         )}
       </div>
       <div className="scene-anchors" aria-hidden="true">
-        {Array.from({ length: 6 }, (_, index) => (
+        {stops.map((index) => (
           <span
             key={index}
             id={'scene-' + index}
-            style={{ top: progressFromPosition(index) * 660 + 'svh' }}
+            style={{ top: progressFromPosition(index) * 760 + 'svh' }}
           />
         ))}
       </div>
