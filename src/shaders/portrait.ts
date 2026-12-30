@@ -144,7 +144,8 @@ void main(){
   float tissue=tissueProgress(amount);
   vec2 face=vec2(imageUv.x,1.-imageUv.y);
   float edge=tissueEdge(imageUv);
-  float age=clamp((max(tissue,marble)-edge)*2.,0.,1.);
+  // Restart the particle clock when the second layer breaks away.
+  float age=clamp(((amount<.46?marble:tissue)-edge)*2.,0.,1.);
   float marbleRelease=smoothstep(edge-.08,edge+.05,marble)*(1.-smoothstep(edge+.06,edge+.30,marble))
     *(1.-smoothstep(.34,.43,amount));
   float tissueRelease=smoothstep(edge-.08,edge+.05,tissue)*(1.-smoothstep(edge+.10,edge+.46,tissue));

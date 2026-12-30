@@ -239,6 +239,8 @@ h1 em {
 }
 .rail button {
   pointer-events: auto;
+  touch-action: manipulation;
+  user-select: none;
   gap: 6px;
   justify-content: flex-end;
   height: clamp(35px, 5.2vh, 60px);
@@ -1503,7 +1505,7 @@ dialog.scene-menu nav [aria-current] {
 .s0 h1 { text-shadow: 0 2px 24px #080e1b; }
 [data-theme='light'] .s0 h1 { text-shadow: 0 2px 20px #f3f0e9; }
 @media (max-width: 760px) {
-  [data-layout='0'] .rail { top: 43%; }
+  .ui .rail { top: 43%; }
 }
 .s0 { top: 67%; }
 .s0 h1 { font-size: min(4.2vw, 7.5vh); }
@@ -2152,8 +2154,14 @@ dialog.scene-menu nav [aria-current] {
 
 .site-header button.brand, .header-home { color: inherit; background: none; border: 0; cursor: pointer; }
 .header-home { padding: .5rem; }
-#journey[data-scene='1'][data-state='ready'][data-reduced='false'] .stage,
-#journey[data-scene='1'][data-state='ready'][data-reduced='false'] .stage * {
+#journey[data-scene='3'][data-state='ready'] .stage,
+#journey[data-scene='3'][data-state='ready'] .stage * {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#journey[data-scene='1'][data-state='ready'] .stage,
+#journey[data-scene='1'][data-state='ready'] .stage * {
   touch-action: none;
   user-select: none;
   -webkit-touch-callout: none;
