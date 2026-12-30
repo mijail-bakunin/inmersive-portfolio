@@ -7,10 +7,18 @@ import type { Metadata } from 'next'
 import { catalog, initialLocale, site } from '@/config/site'
 
 const siteBase = /^https?:\/\/[^/]+/.test(site.url) ? new URL(site.url) : undefined
-const socialImage = siteBase ? new URL('/stills/wide-city.webp', siteBase).href : '/stills/wide-city.webp'
+const deploymentHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL
+const metadataBase =
+  siteBase ??
+  new URL(
+    deploymentHost ? 'https://' + deploymentHost : 'http://localhost:' + (process.env.PORT || 3000),
+  )
+const socialImage = siteBase
+  ? new URL('/stills/wide-city.webp', siteBase).href
+  : '/stills/wide-city.webp'
 
 export const metadata: Metadata = {
-  metadataBase: siteBase,
+  metadataBase,
   title: {
     default: site.name + '™ — ' + catalog.en.title,
     template: '%s — ' + site.name + '™',
@@ -35,9 +43,7 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang={initialLocale}>
-      <body>
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   )
 }

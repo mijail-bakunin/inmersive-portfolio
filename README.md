@@ -1,14 +1,14 @@
 # Strata™ · Portfolio 3D
 
-Un recorrido en siete escenas desarrollado con Next.js, React Three Fiber y Three.js. La marca es provisional y las tres obras son conceptos ficticios. No requiere una cuenta, servidor de datos ni claves de API.
+Un recorrido en siete escenas desarrollado con Next.js, React y Three.js. La marca es provisional y las tres obras son conceptos ficticios. No requiere una cuenta, servidor de datos ni claves de API.
 
 ## El Laberinto
 
 El laberinto funciona como pasaje de cámara entre la ciudad y The Entrance. El scroll permite recorrerlo en ambos sentidos. La geometría compartida se construye en `src/scenes/LabApproach.ts` y el recorrido en `src/experience/labPath.ts`. Las vistas fijas se regeneran con `LAB_ONLY=1 npm run posters` y `APP_URL` apuntando a la compilación local.
 
-En el laberinto, mantené pulsadas las flechas abajo o derecha para avanzar y arriba o izquierda para retroceder. W y S también permiten caminar; A y D giran para explorar las bifurcaciones. En pantalla táctil, deslizá verticalmente para caminar y horizontalmente para girar. El desplazamiento y las transiciones se pueden invertir en cualquier punto.
+En el laberinto, ↑/W y ↓/S avanzan y retroceden. ←/A y →/D dan pasos laterales. Arrastrá con el botón izquierdo del mouse para mirar en cualquier dirección. Con el teclado, Q/E giran la vista y R/F la suben o bajan. En táctil, mantené y desplazá un dedo en la mitad izquierda para caminar y arrastrá otro en la derecha para mirar. Los dos gestos pueden combinarse.
 
-La sala del altar reúne columnas estriadas, dos relieves de toro y un aro atravesado por luz. La lluvia forma ondas sobre el suelo y el agua. Al llegar, la mano toca el borde, aparece el reflejo y la cámara desciende bajo la superficie hasta The Entrance. El icono de cámara ofrece video en vivo con permiso explícito. El video se procesa en el dispositivo, se usa un retrato generado cuando no se detecta un rostro y la cámara se detiene al salir del laberinto.
+La sala del altar reúne columnas estriadas, dos relieves de toro y un aro atravesado por luz. La lluvia forma ondas sobre el suelo y el agua. Al acercarte de frente al monolito, la mano se apoya sobre el borde de bronce. Soltá el avance para mirar el reflejo. Seguí avanzando para sumergirte y emerger en The Entrance o retrocedé para volver a la sala. El icono de cámara ofrece video en vivo con permiso explícito. El video se procesa en el dispositivo, se usa un retrato generado cuando no se detecta un rostro y la cámara se detiene al salir del laberinto.
 
 ## Ejecución local
 
@@ -30,7 +30,7 @@ La instalación inicial obtiene los paquetes de npm. Las fuentes de interfaz se 
 
 ## Intro cinematográfica · Geometría imposible
 
-La apertura reproduce un recorrido 3D de 20 segundos. La cámara recorre el horizonte, atraviesa una proyección de tránsito, desciende entre las torres y frena frente al laberinto. Al terminar, continúa hacia La entrada.
+La apertura reproduce un recorrido 3D de 20 segundos. La cámara recorre el horizonte, atraviesa una proyección de tránsito, desciende entre las torres y frena frente al laberinto. Al terminar, continúa hacia el laberinto.
 
 - Las flechas izquierda y derecha retroceden y adelantan la intro. Mantenelas pulsadas para recorrerla.
 - También podés arrastrar horizontalmente. La rueda con Shift o las teclas + y − ajustan el acercamiento.
@@ -55,7 +55,7 @@ Todos los textos editables del sitio están en `src/config/site.ts`, incluidos t
 ## Recorrido
 
 - La intro se reproduce automáticamente. Las flechas izquierda/derecha permiten retroceder y adelantarla. Para recorrer las escenas, usá la rueda, el gesto vertical, las flechas, Page Up/Down, Inicio y Fin. Los saltos de teclado duran 480 ms.
-- En The Human Element, el puntero arrastra partículas en un campo fluido, con un parche pequeño de wireframe y glitches localizados. Un clic da un impulso breve. El rostro gira con el cursor. Mantené presionado el botón «+» para dispersar la imagen completa; al soltar, se recompone.
+- En The Human Element, el puntero arrastra partículas en un campo fluido, con un parche pequeño de wireframe y glitches localizados. Un clic da un impulso breve. El rostro gira con el cursor. Mantené presionado el rostro, el botón «+» o la tecla +. Al desprenderse el mármol aparecen los músculos y tendones, luego el cráneo y finalmente el polvo. Al soltar, el rostro se recompone.
 - En Selected Works elegí un panel. La ficha abre a pantalla completa. Usá sus flechas, las teclas izquierda/derecha o un deslizamiento para cambiar de proyecto; el icono «×» o Escape cierra y devuelve el foco.
 - En The Machine recorré la cinta entre dos filas de 16 brazos articulados hasta el reactor original. En escritorio, pasar por las áreas modifica la fase de los brazos y del núcleo.
 - En The Exit, el formulario valida nombre, email, tipo de proyecto y mensaje. Al configurar el correo en `src/config/site.ts`, prepara el mensaje en la aplicación de correo del visitante. El sitio no tiene un servicio de envío propio.
@@ -87,9 +87,9 @@ Reemplazá los campos `REPLACE_WITH_` por un correo y enlaces HTTPS. Los seis ic
 
 ## Arquitectura
 
-- La página del App Router monta la interfaz HTML y difiere la carga del módulo 3D hasta el cliente. La navegación mantiene un único Canvas de Fiber. La comprobación inicial de WebGL2 usa un contexto temporal que se libera antes de mostrar el recorrido.
+- La página del App Router monta la interfaz HTML y difiere la carga del módulo 3D hasta el cliente. La navegación mantiene un único Canvas persistente de Three.js. THREE.Timer mide el tiempo entre fotogramas y se sincroniza con la visibilidad de la pestaña. La comprobación inicial de WebGL2 usa un contexto temporal que se libera antes de mostrar el recorrido.
 - Lenis recibe el reloj de GSAP. ScrollTrigger mide el documento y entrega el progreso. Zustand comparte estados discretos. Las posiciones de alta frecuencia circulan por referencias sin provocar renderizados React por cada frame.
-- Renderer actualiza una cámara principal y reutiliza los dos destinos de renderizado de Drei. Fuera del cruce solo se dibuja una escena. Durante el cruce se dibujan los dos espacios vecinos. Un shader transforma las coordenadas de pantalla para curvar ambos planos, refractar el borde y procesar la luminancia. El mismo cálculo admite ambos sentidos del scroll. En movimiento reducido se salta al encuadre estable.
+- Renderer actualiza una cámara principal y reutiliza dos destinos WebGLRenderTarget de Three.js. Fuera del cruce solo se dibuja una escena. Durante el cruce se dibujan los dos espacios vecinos. Un shader transforma las coordenadas de pantalla para curvar ambos planos, refractar el borde y procesar la luminancia. El mismo cálculo admite ambos sentidos del scroll. En movimiento reducido se salta al encuadre estable.
 - Las escenas se construyen bajo demanda. La siguiente geometría se prepara por adelantado en calidades media y alta. Las visitadas permanecen en caché, sin animarse ni dibujarse fuera de plano. El cierre libera buffers, shaders, texturas y listeners. Se comparte una textura de ruido sembrado y se reutilizan materiales y primitivas dentro de cada Kit.
 - The Human Element renderiza el retrato local como textura en una malla subdividida con profundidad derivada de luminancia. La retícula y los glitches se aplican en GLSL; la nube de partículas se muestrea de la silueta de la propia imagen y se desplaza en GPU. El retorno no depende de integrar una simulación física.
 - Las reflexiones se obtienen al invertir la cámara respecto del piso, ocultar el piso y dibujar a menor resolución. Los materiales emplean iluminación calculada en GLSL. Las sombras de contacto y la niebla son aproximaciones artísticas.

@@ -13,7 +13,16 @@ import { labyrinth } from '@/scenes/Labyrinth'
 import { entrance } from '@/scenes/Entrance'
 import { quadVertex, postFragment } from '@/shaders/post'
 import { levels, options } from '@/config/quality'
-import { compose, transition, clamp, smooth, room, lastStop, cinemaRoll, cinemaSpan } from './transition'
+import {
+  compose,
+  transition,
+  clamp,
+  smooth,
+  room,
+  lastStop,
+  cinemaRoll,
+  cinemaSpan,
+} from './transition'
 import { get, motion, set } from './state'
 
 const lamps: V[] = [
@@ -34,7 +43,7 @@ export class Renderer {
   sparkAnchor = new T.Vector3()
   world = new T.Scene()
   sky = new T.Color()
-  cityFog = new T.FogExp2(0x090f18, .0085)
+  cityFog = new T.FogExp2(0x090f18, 0.0085)
   cityFrame = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType })
   cityBloom?: UnrealBloomPass
   cityBloomWidth = 0
@@ -108,6 +117,7 @@ export class Renderer {
     if (!this.kits[i]) {
       const shaderRoom = i === room.city ? -1 : i - 2
       const k = new Kit(shaderRoom, this.texture, this.reflection.texture, lamps[i])
+      k.quality = get().quality
       k.maxAnisotropy = this.maxAnisotropy
       stages[i](k)
       this.kits[i] = k
@@ -132,7 +142,7 @@ export class Renderer {
     const isolate = active === room.gallery && state.project !== null
     const rawBlend = isolate ? Number(index === room.human) : info.blend
     // Avoid rendering a nearly invisible room at the ends of a transition.
-    const blend = rawBlend < .001 ? 0 : rawBlend > .999 ? 1 : rawBlend
+    const blend = rawBlend < 0.001 ? 0 : rawBlend > 0.999 ? 1 : rawBlend
     const energy = isolate ? 0 : info.energy
     const staticFrame = state.reduced || state.still
     this.width = gl.domElement.width
@@ -153,8 +163,8 @@ export class Renderer {
     // Start the destination's own camera take after the travelling shot lands.
     if (motion.travelTarget === active) this.arrival = now
     if (motion.arrivalScene === active) {
-      this.arrival=now
-      motion.arrivalScene=-1
+      this.arrival = now
+      motion.arrivalScene = -1
     }
     if (state.project !== null) motion.expanded = state.project
     this.expanding = staticFrame
@@ -175,7 +185,7 @@ export class Renderer {
       const frame = i === room.city ? this.cityFrame : this.frames[j]
       if (j === 0) this.uniforms.first.value = frame.texture
       else this.uniforms.second.value = frame.texture
-      const offset = state.reduced ? 0 : motion.scroll - i
+      const offset = state.reduced && i !== room.labyrinth ? 0 : motion.scroll - i
       k.take = compose(
         this.pose,
         i,
@@ -196,46 +206,57 @@ export class Renderer {
       frame.setSize(w, h)
       const parallax = options.parallax * (1 - motion.focus)
       const pose = this.pose
-      const parallaxJoin = i === room.city || i === room.labyrinth ? 0 :
-        i === room.entrance ? smooth((offset + .285) / .285) : 1
-      const walkPose = i === room.labyrinth ? motion.walkPose : null
-      if (walkPose && walkPose.weight>0) {
-        const w = walkPose, f=w.weight
+      const parallaxJoin =
+        i === room.city || i === room.labyrinth
+          ? 0
+          : i === room.entrance
+            ? smooth((offset + 0.285) / 0.285)
+            : 1
+      const walkPose = i === room.labyrinth || i === room.city ? motion.walkPose : null
+      if (walkPose && walkPose.weight > 0) {
+        const w = walkPose,
+          f = w.weight * smooth((motion.scroll - cinemaSpan) / 0.12)
         // Arcing around the basin keeps the viewpoint outside the stone even
         // if the visitor approached from the far side of the hall.
-        if (f < 1) {
-          const angle=Math.atan2(w.x,w.z-15)*f
-          const radius=(pose[2]-15)*(1-f)+Math.hypot(w.x,w.z-15)*f
-          pose[0]=Math.sin(angle)*radius
-          pose[2]=15+Math.cos(angle)*radius
+        if (motion.scroll < 0.9) {
+          pose[0] += w.x * f
+        } else if (f < 1) {
+          const angle = Math.atan2(w.x, w.z - 15) * f
+          const radius = (pose[2] - 15) * (1 - f) + Math.hypot(w.x, w.z - 15) * f
+          pose[0] = Math.sin(angle) * radius
+          pose[2] = 15 + Math.cos(angle) * radius
         } else {
-          pose[0]=w.x
-          pose[2]=w.z
+          pose[0] = w.x - (i === room.city ? 22 : 0)
+          pose[2] = w.z - (i === room.city ? 59.2 : 0)
         }
-        pose[1]+=w.bob*f
-        pose[3]+=(w.pitch-pose[3])*f
-        pose[4]=w.yaw*f
+        pose[1] += w.bob * f
+        const headPitch = w.reach || motion.scroll < 0.91 ? w.pitch : w.pitch + pose[3] + 0.09
+        pose[3] += (headPitch - pose[3]) * f
+        pose[4] = w.yaw * f
       }
-      const x = pose[0] + this.pointer.x * .155 * parallax * parallaxJoin
-      const y = pose[1] + this.pointer.y * .105 * parallax * parallaxJoin
+      const x = pose[0] + this.pointer.x * 0.155 * parallax * parallaxJoin
+      const y = pose[1] + this.pointer.y * 0.105 * parallax * parallaxJoin
       const z = pose[2]
       const pitch = pose[3]
       camera.position.set(x, y, z)
       camera.aspect = aspect
-      camera.fov = (pose[5] + (i === room.labyrinth ? 0 : energy * 3.4)) / (i === room.city ? motion.cinemaZoom : 1)
+      camera.fov =
+        (pose[5] + (i === room.labyrinth ? 0 : energy * 3.4)) /
+        (i === room.city ? motion.cinemaZoom : 1)
       const roll = i === room.city ? cinemaRoll(offset / cinemaSpan) : 0
-      camera.rotation.set(pitch, pose[4] - this.pointer.x * 0.011 * parallax * parallaxJoin, roll, 'YXZ')
+      camera.rotation.set(
+        pitch,
+        pose[4] - this.pointer.x * 0.011 * parallax * parallaxJoin,
+        roll,
+        'YXZ',
+      )
       camera.updateProjectionMatrix()
       camera.updateMatrixWorld()
       if (i === room.machine) {
         assemblyLayout.sparkStations.forEach((station, emitter) => {
           const side = emitter % 2 ? -1 : 1
           this.sparkAnchor
-            .set(
-              assemblyLayout.center + side * 0.72,
-              1.12,
-              5 + station * assemblyLayout.pitch,
-            )
+            .set(assemblyLayout.center + side * 0.72, 1.12, 5 + station * assemblyLayout.pitch)
             .project(camera)
           const visible =
             Number(this.sparkAnchor.z > -1 && this.sparkAnchor.z < 1) *
@@ -272,16 +293,13 @@ export class Renderer {
           if (id === 0 && !state.reduced) motion.facePulse = 1
           motion.faceClick = false
         }
-        if (i === room.human && motion.facePress) {
-          motion.hold = id === 0
-          motion.facePress = false
-        }
         if (click) {
           motion.pick = null
           if (id !== null) set({ project: id })
         }
         motion.over = id !== null
-        if (i === room.gallery && state.hover !== (motion.label ?? id)) set({ hover: motion.label ?? id })
+        if (i === room.gallery && state.hover !== (motion.label ?? id))
+          set({ hover: motion.label ?? id })
       }
       const over =
         k.active &&
@@ -317,11 +335,13 @@ export class Renderer {
       gl.setRenderTarget(frame)
       gl.render(this.world, camera)
       if (i === room.city && this.cityHdr && state.quality > 0) {
-        if (!this.cityBloom) this.cityBloom = new UnrealBloomPass(new T.Vector2(1, 1), .45, .55, .92)
-        const bw = Math.max(1, Math.round(w * .45)), bh = Math.max(1, Math.round(h * .45))
+        if (!this.cityBloom) this.cityBloom = new UnrealBloomPass(new T.Vector2(1, 1), 0.45, 0.55, 0.92)
+        const bw = Math.max(1, Math.round(w * 0.45)),
+          bh = Math.max(1, Math.round(h * 0.45))
         if (bw !== this.cityBloomWidth || bh !== this.cityBloomHeight) {
           this.cityBloom.setSize(bw, bh)
-          this.cityBloomWidth = bw; this.cityBloomHeight = bh
+          this.cityBloomWidth = bw
+          this.cityBloomHeight = bh
         }
         this.cityBloom.render(gl, frame, frame, delta, false)
       }
@@ -331,13 +351,25 @@ export class Renderer {
     u.px.value.set(1 / w, 1 / h)
     u.time.value = motion.time
     u.daylight.value = Number(state.light)
-    u.human.value = Number(active === room.human && motion.inside && motion.over && !state.reduced && !isolate)
-    u.tissue.value = active === room.human && !isolate
-      ? T.MathUtils.smoothstep(this.kits[room.human]?.dispersed ?? 0, .025, .32) : 0
-    u.machine.value = isolate ? 0 : index === room.machine ? 1 - blend : index === room.gallery ? blend : 0
+    u.human.value = Number(
+      active === room.human && motion.inside && motion.over && !state.reduced && !isolate,
+    )
+    u.tissue.value =
+      active === room.human && !isolate
+        ? T.MathUtils.smoothstep(this.kits[room.human]?.dispersed ?? 0, 0.025, 0.32)
+        : 0
+    u.machine.value = isolate
+      ? 0
+      : index === room.machine
+        ? 1 - blend
+        : index === room.gallery
+          ? blend
+          : 0
     u.progress.value = blend
     u.continuous.value = Number((index === room.city || index === room.labyrinth) && blend > 0)
-    u.water.value = state.reduced ? 0 : smooth((motion.scroll-1.844)/.018)*(1-smooth((motion.scroll-1.92)/.075))
+    u.water.value = state.reduced
+      ? 0
+      : smooth((motion.scroll - 1.844) / 0.018) * (1 - smooth((motion.scroll - 1.92) / 0.075))
     u.energy.value = energy
     u.grain.value = options.grain
     const inLab = motion.scroll >= cinemaSpan && motion.scroll < room.entrance
@@ -346,13 +378,26 @@ export class Renderer {
     u.bloom.value = q.bloom
     u.city.value = index === room.city ? 1 - blend : 0
     const ct = clamp(motion.scroll / cinemaSpan)
-    const pass = index === room.city && !state.reduced ? smooth((ct - .38) / .05) * (1 - smooth((ct - .47) / .055)) : 0
-    const fall = index === room.city && !state.reduced ? smooth((ct - .55) / .09) * (1 - smooth((ct - .81) / .08)) : 0
-    const flare = index === room.city ? smooth((ct - .34) / .06) * (1 - smooth((ct - .47) / .07)) : 0
+    const pass =
+      index === room.city && !state.reduced
+        ? smooth((ct - 0.38) / 0.05) * (1 - smooth((ct - 0.47) / 0.055))
+        : 0
+    const fall =
+      index === room.city && !state.reduced
+        ? smooth((ct - 0.55) / 0.09) * (1 - smooth((ct - 0.81) / 0.08))
+        : 0
+    const flare =
+      index === room.city ? smooth((ct - 0.34) / 0.06) * (1 - smooth((ct - 0.47) / 0.07)) : 0
     u.cityOptics.value.set(pass, fall, flare, ct)
     u.cut.value = index === room.labyrinth ? 0 : index - 2
-    u.drive.value = inLab || state.reduced || isolate || index === room.city ? 0 : smooth(Math.abs(motion.scroll - active) / 0.38)
-    u.crt.value = inLab || state.reduced || index === room.city ? 0 : 0.3 + 0.62 * (index === room.human ? 1 - blend : index === room.entrance ? blend : 0)
+    u.drive.value =
+      inLab || state.reduced || isolate || index === room.city
+        ? 0
+        : smooth(Math.abs(motion.scroll - active) / 0.38)
+    u.crt.value =
+      inLab || state.reduced || index === room.city
+        ? 0
+        : 0.3 + 0.62 * (index === room.human ? 1 - blend : index === room.entrance ? blend : 0)
     gl.setRenderTarget(null)
     gl.render(this.quad, this.quadCamera)
     if (this.measureResources) {
@@ -364,7 +409,14 @@ export class Renderer {
       data.dispersion = String(this.kits[room.human]?.dispersed ?? 0)
       data.blend = blend.toFixed(3)
       data.pose = this.pose.join(',')
-      data.camera = [camera.position.x, camera.position.y, camera.position.z, camera.rotation.x, camera.rotation.y, camera.fov].join(',')
+      data.camera = [
+        camera.position.x,
+        camera.position.y,
+        camera.position.z,
+        camera.rotation.x,
+        camera.rotation.y,
+        camera.fov,
+      ].join(',')
       data.curve = String(u.curve.value)
       data.zoom = motion.cinemaZoom.toFixed(3)
       gl.domElement.dataset.resources = gl.info.memory.geometries + '/' + gl.info.memory.textures

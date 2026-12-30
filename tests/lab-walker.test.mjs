@@ -120,9 +120,9 @@ test('long steps cannot tunnel through walls and diagonal input slides along the
   walk(w, 0, 15)
   assert.ok(w.x > 0.98 && w.x < cellSize / 2)
   const x = w.x
-  const gait = w.gait
+  const travelled = w.travelled
   near(walk(w, 0, 15), 0)
-  near(w.gait, gait)
+  near(w.travelled, travelled)
   walk(w, 2, 5)
   near(w.z, 47)
   assert.ok(Math.abs(w.x - x) < 0.07 && canStand(w.x, w.z))

@@ -1,4 +1,5 @@
 export default {
+  outputFileTracingRoot: import.meta.dirname,
   agentRules: false,
   devIndicators: false,
   poweredByHeader: false,

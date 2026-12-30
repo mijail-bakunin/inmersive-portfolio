@@ -72,6 +72,9 @@ const wetStone =
     vec3 stone=mix(vec3(.23,.247,.269),vec3(.125,.142,.158),hall);
     if(daylight>.5) stone=vec3(.64,.62,.58);
     vec3 col=stone*albedo*light;
+    float slit=abs(mod(p.x*.88+p.z-36.-6.8+3.9,7.8)-3.9);
+    float spill=(1.-smoothstep(.26,.96,slit))*.18+.065*exp(-slit);
+    col+=vec3(.84,.92,1.)*albedo*spill*(1.-hall);
 
     // A few short steps along the reflected ray distinguish the open sky from
     // the adjacent wall. The fine grain only disturbs highlights, never edges.

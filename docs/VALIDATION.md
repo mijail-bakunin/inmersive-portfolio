@@ -1,3 +1,19 @@
+# Laberinto, recorrido entre escenas y rostro · revisión 17
+
+La ruta guiada mide 74,82 m. La posición del visitante en exploración libre se calcula en el plano del laberinto, con colisiones y giro independientes de la rueda. Las pruebas unitarias recorren la ruta en ambos sentidos y comprueban los pasillos laterales, las columnas, el borde y el retroceso desde el agua.
+
+- `npm run verify` completó ESLint, TypeScript, las 23 pruebas unitarias y la compilación de producción. Next generó las nueve páginas estáticas. El sitio usa un Canvas persistente de Three.js con Timer y define metadataBase a partir del dominio configurado, el entorno de despliegue o la dirección local.
+- La primera ejecución de `npm run test:e2e` aprobó 31 de 32 pruebas. El rango de luminosidad del pasillo en la posición 1,00 fue de 64 frente al mínimo de 80. Tras ajustar la luz sobre las superficies y el suelo, pasó la comprobación original en la nueva compilación. Se mantuvo el umbral.
+- En la compilación final se repitieron las nueve pruebas de contraste y transiciones reversibles, rostro, laberinto y navegación lateral. Pasaron las nueve en Chromium con SwiftShader. El recorrido desde la ciudad hacia el laberinto, el cambio de destino a mitad de transición, la tecla + y el regreso hacia la ciudad se probaron en una misma sesión. En esa sesión no aparecieron los avisos de metadataBase ni de THREE.Clock.
+- Se agregó y ejecutó una décima prueba de navegador sobre la compilación final. En `tests/labyrinth.spec.ts`, el caso `keyboard alone` llegó desde el arco hasta el reflejo recorriendo los ocho giros con pulsaciones de flechas y WASD. La prueba observó las coordenadas de la cámara sin escribirlas y sin ajustar la posición de la página.
+- La pasada completa también comprobó diez idas y vueltas seguidas. El conteo al final de cada una se mantuvo en 107 geometrías y 53 texturas. Es una comprobación de estabilidad de recursos, sin medición de FPS en hardware físico.
+- Se comprobaron las pulsaciones sostenidas sobre el rostro y sobre «+», las partículas al desprenderse el mármol y el tejido, la aparición del cráneo, la disolución final y la reconstrucción. La pulsación tiene prioridad sobre el efecto local del puntero.
+- El recorrido con dos contactos simultáneos se ejecutó con eventos táctiles de Chromium. Se comprobó el permiso voluntario y el cierre de una cámara simulada. Queda por evaluar el seguimiento de rostros reales con distintas luces y la fluidez en dispositivos físicos. La alternativa sin detector nativo estima la presencia de una cara a partir del color y el contraste.
+- En una pantalla vertical, el encuadre de frente prioriza el círculo y el altar. Para ver los relieves laterales se gira la vista. El relieve, la mano y el retrato alternativo se generan dentro del proyecto.
+- Se regeneraron los 40 respaldos WebP de las siete escenas y las tres obras en ambos temas y orientaciones. Se verificó la resolución de cada archivo, 1680 × 1000 para escritorio y 660 × 1320 para móvil. La revisión visual dejó 20 capturas y no registró errores de navegador.
+
+En [las capturas de la revisión 17](captures/v17) se pueden comparar el [pasillo](captures/v17/lab-1.000.jpg), la [sala](captures/v17/lab-1.710.jpg), el [apoyo de la mano](captures/v17/lab-1.810.jpg), la [vista vertical](captures/v17/phone-1.810.jpg) y la transformación del [mármol](captures/v17/portrait.jpg) en [tejido](captures/v17/anatomy.jpg), [hueso](captures/v17/skull.jpg) y [polvo](captures/v17/dust.jpg).
+
 # Validación del recorrido libre y el altar
 
 - `npm run verify` completó ESLint, TypeScript, 18 pruebas unitarias y la compilación de producción.

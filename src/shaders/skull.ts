@@ -98,14 +98,14 @@ void main(){
   float threshold=boneThreshold(p);
   float life=smoothstep(threshold-.11,threshold+.09,decay);
   float emerging=step(tissueEdge(skullPortraitUv(p)),reveal);
-  opacity=emerging*life*(1.-smoothstep(.86,1.,decay));
+  opacity=emerging*life*(1.-smoothstep(.94,1.,amount));
   shade=seed.z;
   p+=normal*life*(.04+decay*.42);
   p+=life*decay*vec3((seed.x-.46)*3.2,(seed.y-.56)*2.3,(seed.z-.5)*1.6);
   p.x+=life*decay*.16*sin(time*1.1+seed.y*31.);
   vec4 mv=modelViewMatrix*vec4(p,1.);
   gl_Position=projectionMatrix*mv;
-  gl_PointSize=clamp((.008+seed.x*.017)*resolution.y/max(1.,-mv.z),1.,4.);
+  gl_PointSize=clamp((.013+seed.x*.020)*resolution.y/max(1.,-mv.z),1.2,4.);
 }`
 export const skullDustFragment = `
 varying float opacity,shade;
