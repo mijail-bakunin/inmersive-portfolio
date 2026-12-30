@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Private Security Vulnerability Report
+    url: https://github.com/mijail-bakunin/inmersive-portfolio/security/advisories/new
+    about: Report security vulnerabilities privately.
+
+  - name: Contribution Guidelines
+    url: https://github.com/mijail-bakunin/inmersive-portfolio/blob/master/CONTRIBUTING.md
+    about: Review the development and contribution guidelines.
+
+  - name: Project Documentation
+    url: https://github.com/mijail-bakunin/inmersive-portfolio/tree/master/docs
+    about: Review the technical documentation before opening an issue.
