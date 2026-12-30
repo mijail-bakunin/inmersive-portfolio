@@ -1,7 +1,7 @@
 'use client'
 import dynamic from 'next/dynamic'
 import { Component, type ReactNode } from 'react'
-import { motion, set, useStudio } from './state'
+import { holdPortrait, releasePortrait, motion, set, useStudio } from './state'
 import { useJourney } from './useJourney'
 import { progressFromPosition, room, stops, journeyVh } from './transition'
 import Interface from '@/ui/Interface'
@@ -45,9 +45,14 @@ export default function Experience() {
           motion.label = null
         }}
         onPointerDown={(event) => {
-          if (scene === room.human && event.button === 0) motion.facePress = true
+          if (scene !== room.human || event.button !== 0 || !event.isPrimary) return
+          event.currentTarget.setPointerCapture(event.pointerId)
+          holdPortrait(event.pointerId)
         }}
-        onContextMenu={(event) => { if (scene === room.human) event.preventDefault() }}
+        onLostPointerCapture={(event) => releasePortrait(event.pointerId)}
+        onContextMenu={(event) => {
+          if (scene === room.human) event.preventDefault()
+        }}
         onClick={(e) => {
           if (scene === room.gallery && status === 'ready')
             motion.pick = [(e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2]
@@ -59,7 +64,15 @@ export default function Experience() {
             <World />
           </Guard>
         ) : (
-          <div className={scene === room.city ? 'poster city-poster' : scene === room.labyrinth ? 'poster lab-poster' : 'poster p' + (scene - 2)} />
+          <div
+            className={
+              scene === room.city
+                ? 'poster city-poster'
+                : scene === room.labyrinth
+                  ? 'poster lab-poster'
+                  : 'poster p' + (scene - 2)
+            }
+          />
         )}
       </div>
       <div className="scene-anchors" aria-hidden="true">

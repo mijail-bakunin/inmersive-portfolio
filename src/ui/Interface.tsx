@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { room } from '@/experience/transition'
 import Contact from './Contact'
 import Projects from './Projects'
-import { motion, useStudio, useText } from '@/experience/state'
+import { holdPortrait, releasePortrait, motion, useStudio, useText } from '@/experience/state'
 import { number, sceneNumber, site } from '@/config/site'
 import { SiteHeader } from './SiteChrome'
 import FlipText from './FlipText'
@@ -30,7 +30,8 @@ export default function Interface() {
   const { scene, status } = useStudio()
   const current = scenes[scene]
   const hasTerminalPeriod = scene !== room.exit
-  const boardTitle = scene === room.city || scene === room.human || scene === room.gallery || scene === room.machine
+  const boardTitle =
+    scene === room.city || scene === room.human || scene === room.gallery || scene === room.machine
   const boardCopy = scene === room.city || scene === room.gallery
   const [copyLead, ...copyRest] = current.description.split(' ')
   useEffect(() => {
@@ -44,24 +45,40 @@ export default function Interface() {
     <div className="ui">
       <div className="shade" />
       <SiteHeader home />
-      <article key={scene} className={'copy ' + (scene === room.labyrinth ? 'lab-copy' : 's' + (scene >= room.entrance ? scene - 1 : 0))}>
-        {scene === 0 ? <h1>
-          {current.lines.map((l, i) => (
-            <span key={l}>
-              {boardTitle ? <FlipText text={l} /> : l}
-              {i === current.lines.length - 1 && hasTerminalPeriod && <em>.</em>}
-            </span>
-          ))}
-        </h1> : <h2 className="display-title">
-          {current.lines.map((l, i) => (
-            <span key={l}>
-              {boardTitle ? <FlipText text={l} /> : l}
-              {i === current.lines.length - 1 && hasTerminalPeriod && <em>.</em>}
-            </span>
-          ))}
-        </h2>}
+      <article
+        key={scene}
+        className={
+          'copy ' +
+          (scene === room.labyrinth ? 'lab-copy' : 's' + (scene >= room.entrance ? scene - 1 : 0))
+        }
+      >
+        {scene === 0 ? (
+          <h1>
+            {current.lines.map((l, i) => (
+              <span key={l}>
+                {boardTitle ? <FlipText text={l} /> : l}
+                {i === current.lines.length - 1 && hasTerminalPeriod && <em>.</em>}
+              </span>
+            ))}
+          </h1>
+        ) : (
+          <h2 className="display-title">
+            {current.lines.map((l, i) => (
+              <span key={l}>
+                {boardTitle ? <FlipText text={l} /> : l}
+                {i === current.lines.length - 1 && hasTerminalPeriod && <em>.</em>}
+              </span>
+            ))}
+          </h2>
+        )}
         <p className="scene-description">
-          {boardCopy ? <><FlipText text={copyLead} /> {copyRest.join(' ')}</> : current.description}
+          {boardCopy ? (
+            <>
+              <FlipText text={copyLead} /> {copyRest.join(' ')}
+            </>
+          ) : (
+            current.description
+          )}
         </p>
         {scene === room.machine && (
           <ol className="sectors micro">
@@ -82,16 +99,25 @@ export default function Interface() {
             type="button"
             className="interact"
             aria-label={t.disperse}
-            onPointerDown={() => (motion.hold = true)}
-            onPointerCancel={() => (motion.hold = false)}
+            onPointerDown={(event) => {
+              if (event.button !== 0 || !event.isPrimary) return
+              event.currentTarget.setPointerCapture(event.pointerId)
+              holdPortrait(event.pointerId)
+            }}
+            onLostPointerCapture={(event) => releasePortrait(event.pointerId)}
             onContextMenu={(event) => event.preventDefault()}
             onKeyDown={(e) => {
-              if (e.key === ' ' || e.key === 'Enter') motion.hold = true
+              if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault()
+                holdPortrait(null, e.code)
+              }
             }}
-            onKeyUp={() => (motion.hold = false)}
-            onBlur={() => (motion.hold = false)}
+            onKeyUp={(e) => releasePortrait(undefined, e.code)}
+            onBlur={() => releasePortrait(undefined, motion.faceKey)}
           >
-            <span className="circle" aria-hidden>+</span>
+            <span className="circle" aria-hidden>
+              +
+            </span>
           </button>
         )}
         <Contact showButton={scene === room.exit} />
@@ -108,7 +134,8 @@ export default function Interface() {
             aria-current={scene === i ? 'step' : undefined}
             onClick={() => motion.go(i)}
           >
-            <span>{sceneNumber(i)}</span><i aria-hidden />
+            <span>{sceneNumber(i)}</span>
+            <i aria-hidden />
           </button>
         ))}
       </nav>
@@ -116,7 +143,8 @@ export default function Interface() {
       <div className="pointer" />
       {status === 'loading' && (
         <div className="loading micro" role="status">
-          {t.loading}<i />
+          {t.loading}
+          <i />
         </div>
       )}
     </div>

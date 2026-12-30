@@ -1,4 +1,6 @@
 import { create } from 'zustand'
+import { room } from './transition'
+import type { Walker } from './labWalker'
 import { catalog, site, type Locale, initialLocale } from '@/config/site'
 export type Status = 'loading' | 'ready' | 'static'
 type State = {
@@ -49,7 +51,8 @@ export const motion = {
   x: 0,
   y: 0,
   hold: false,
-  facePress: false,
+  facePointer: null as number | null,
+  faceKey: '',
   faceClick: false,
   facePulse: 0,
   over: false,
@@ -65,10 +68,14 @@ export const motion = {
   travelTarget: -1,
   arrivalScene: -1,
   cinemaZoom: 1,
-  walkPose: null as { x: number; z: number; yaw: number; pitch: number; weight: number; bob: number } | null,
-  seekCinema: (progress: number) => { void progress },
+  walkPose: null as Walker | null,
+  seekCinema: (progress: number) => {
+    void progress
+  },
   playCinema: () => {},
-  zoomCinema: (amount: number) => { void amount },
+  zoomCinema: (amount: number) => {
+    void amount
+  },
   go: (index: number, fast = false) => {
     void fast
     void index
@@ -79,6 +86,25 @@ export const motion = {
   dpr: 1,
   textures: 0,
   geometries: 0,
+}
+
+// A press belongs to its pointer, independent of the moving portrait's hit area.
+export function holdPortrait(pointer: number | null, key = '') {
+  if (get().scene !== room.human || get().status !== 'ready' || get().menu || get().brief) return
+  if (pointer !== null) motion.facePointer = pointer
+  if (key) motion.faceKey = key
+  if (!motion.hold && !get().reduced) motion.facePulse = 1
+  motion.hold = true
+}
+export function releasePortrait(pointer?: number, key?: string) {
+  if (pointer === undefined && key === undefined) {
+    motion.facePointer = null
+    motion.faceKey = ''
+  } else {
+    if (pointer === motion.facePointer) motion.facePointer = null
+    if (key === motion.faceKey) motion.faceKey = ''
+  }
+  motion.hold = motion.facePointer !== null || !!motion.faceKey
 }
 
 export function useText() {

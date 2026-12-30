@@ -137,7 +137,11 @@ export function human(k: Kit) {
   image.renderOrder = 1
   head.add(image)
 
-  const dust = k.shader(portraitDustFragment, { ...params, portrait: { value: portrait } }, portraitDustVertex)
+  const dust = k.shader(
+    portraitDustFragment,
+    { ...params, portrait: { value: portrait } },
+    portraitDustVertex,
+  )
   dust.transparent = true
   dust.depthWrite = false
   dust.blending = T.AdditiveBlending
@@ -189,8 +193,12 @@ export function human(k: Kit) {
     if (holding) {
       const now = performance.now()
       const elapsed = lastHoldTime ? Math.min(1, (now - lastHoldTime) / 1000) : 0
-      const next = get().reduced ? .77 : Math.min(1, params.amount.value + elapsed / 12)
-      params.amount.value = skull.ready ? next : Math.min(.46, next)
+      // Fracture the marble immediately, then give each layer time to read.
+      const duration = params.amount.value >= 0.82 ? 13 : 7.8
+      const next = get().reduced
+        ? 0.77
+        : Math.min(1, Math.max(0.115, params.amount.value) + elapsed / duration)
+      params.amount.value = skull.ready ? next : Math.min(0.46, next)
       lastHoldTime = now
     } else {
       lastHoldTime = 0
@@ -238,8 +246,7 @@ export function human(k: Kit) {
     head.scale.setScalar(1.36 - 0.355 * narrow)
     head.position.y = 3.71 + 0.435 * narrow
     head.rotation.y =
-      (yaw ? Number(yaw) : -0.48 + 0.255 * narrow + offset * 2.24 - k.take * 0.68) +
-      inspection.yaw
+      (yaw ? Number(yaw) : -0.48 + 0.255 * narrow + offset * 2.24 - k.take * 0.68) + inspection.yaw
     head.rotation.z = -0.065 + 0.05 * offset + inspection.roll
     head.rotation.x = 0.059 + 0.056 * Math.sin(offset * 6) - k.take * 0.091 + inspection.pitch
     void time
