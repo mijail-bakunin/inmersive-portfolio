@@ -1,0 +1,92 @@
+# Default text normalization
+* text=auto eol=lf
+
+# JavaScript and TypeScript
+*.js text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+
+# Configuration
+*.json text eol=lf
+*.jsonc text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+
+# Documentation
+*.md text eol=lf
+*.mdx text eol=lf
+*.txt text eol=lf
+*.csv text eol=lf
+LICENSE text eol=lf
+
+# Styles and markup
+*.css text eol=lf
+*.scss text eol=lf
+*.html text eol=lf
+*.svg text eol=lf
+*.xml text eol=lf
+
+# Shaders
+*.glsl text eol=lf
+*.vert text eol=lf
+*.frag text eol=lf
+*.wgsl text eol=lf
+
+# Scripts
+*.sh text eol=lf
+*.ps1 text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Raster images and textures
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.gif binary
+*.ico binary
+*.hdr binary
+*.exr binary
+*.ktx binary
+*.ktx2 binary
+
+# 3D resources
+*.bin binary
+*.glb binary
+*.gltf text eol=lf
+*.obj text eol=lf
+*.fbx binary
+*.stl -text
+*.ply -text
+*.drc binary
+*.wasm binary
+
+# Audio and video
+*.mp3 binary
+*.wav binary
+*.ogg binary
+*.flac binary
+*.mp4 binary
+*.webm binary
+
+# Fonts
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+
+# Archives and documents
+*.zip binary
+*.gz binary
+*.7z binary
+*.pdf binary
+
+# Generated dependency inventory
+/docs/licenses/dependency-inventory.csv linguist-generated=true
+/docs/licenses/dependency-inventory.json linguist-generated=true
+/docs/licenses/DEPENDENCY_LICENSES.md linguist-generated=true
