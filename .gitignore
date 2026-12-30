@@ -6,3 +6,12 @@ test-results/
 playwright-report/
 .env*
 public/immersive-portfolio.zip
+
+# Generated repository snapshots
+repomix-output.xml
+
+# Generated repository snapshots
+repomix-output.xml
+
+# Generated repository snapshots
+repomix-output.xml
