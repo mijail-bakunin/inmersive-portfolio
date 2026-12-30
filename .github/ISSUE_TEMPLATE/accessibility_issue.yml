@@ -1,0 +1,97 @@
+name: Accessibility Issue
+description: Report barriers affecting access or interaction.
+title: '[Accessibility]: '
+labels:
+  - accessibility
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Accessibility barrier
+      description: Describe what prevents or complicates interaction.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Accessibility category
+      multiple: true
+      options:
+        - Keyboard navigation
+        - Focus management
+        - Screen reader compatibility
+        - Accessible names and labels
+        - Color contrast
+        - Reduced motion
+        - Visual readability
+        - Touch interaction
+        - Zoom and scaling
+        - Semantic HTML
+        - Audio accessibility
+        - WebGL fallback
+        - Camera permissions
+        - Language and internationalization
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: component
+    attributes:
+      label: Affected page, scene or component
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected accessible behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: User impact
+      description: Describe which interactions are affected.
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, operating system and device
+
+  - type: input
+    id: assistive
+    attributes:
+      label: Assistive technology
+      description: Screen reader, keyboard, magnifier or other technology.
+
+  - type: input
+    id: wcag
+    attributes:
+      label: Related WCAG criterion
+      description: Optional. Include the criterion if known.
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Supporting evidence
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Suggested improvement
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Confirmation
+      options:
+        - label: This report does not include private personal information.
+          required: true

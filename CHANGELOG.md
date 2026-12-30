@@ -1,0 +1,60 @@
+# Changelog
+
+All notable changes to Strata will be documented
+in this file.
+
+The format is based on Keep a Changelog:
+
+https://keepachangelog.com/en/1.1.0/
+
+The project intends to follow Semantic Versioning:
+
+https://semver.org/
+
+## [Unreleased]
+
+### Added
+
+- Continuous integration workflows.
+- Automated end-to-end testing workflow.
+- CodeQL security analysis configuration.
+- Dependency review configuration.
+- Automated security audit configuration.
+- Dependabot configuration.
+- Software and artistic asset licensing policies.
+- AI-generated asset disclosure.
+- Third-party dependency license inventory.
+- Artistic asset provenance documentation.
+- Selected third-party license notices.
+- Security policy.
+- Contribution guidelines.
+- Code of conduct.
+- Code ownership configuration.
+- Editor configuration.
+- Git attributes configuration.
+
+### Changed
+
+- Established separate licensing scopes for
+  software and artistic resources.
+- Improved repository documentation and governance.
+
+### Security
+
+- Updated vulnerable dependency versions.
+- Introduced automated security validation
+  configuration.
+
+### Removed
+
+- Removed the unused nodaemon dependency.
+
+## Versioning
+
+The current package version is 0.1.0.
+
+A package version does not necessarily represent
+a published GitHub release.
+
+Formal release entries will be added when
+corresponding releases are published.
