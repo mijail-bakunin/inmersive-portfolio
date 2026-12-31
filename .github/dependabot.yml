@@ -1,42 +1,138 @@
-
 version: 2
 
 updates:
+  # Application and development dependencies.
   - package-ecosystem: npm
-    directory: "/"
+    directory: '/'
 
     schedule:
       interval: weekly
       day: monday
-      time: "09:00"
+      time: '09:00'
       timezone: America/Argentina/Buenos_Aires
 
     open-pull-requests-limit: 5
 
     commit-message:
-      prefix: "chore(deps)"
-      prefix-development: "chore(dev-deps)"
+      prefix: 'chore(deps)'
+      prefix-development: 'chore(dev-deps)'
+
+    labels:
+      - dependencies
+
+    # Breaking upgrades require a dedicated compatibility review.
+    ignore:
+      - dependency-name: '*'
+        update-types:
+          - 'version-update:semver-major'
+
+      # Three.js uses 0.x versioning. Minor releases may
+      # introduce incompatible rendering or API changes.
+      - dependency-name: 'three'
+        update-types:
+          - 'version-update:semver-minor'
+
+      - dependency-name: '@types/three'
+        update-types:
+          - 'version-update:semver-minor'
 
     groups:
-      production-minor-patch:
+      rendering-stack:
+        patterns:
+          - 'three'
+          - '@types/three'
+          - '@react-three/*'
+          - 'postprocessing'
+          - 'maath'
+        update-types:
+          - minor
+          - patch
+
+      react-stack:
+        patterns:
+          - 'react'
+          - 'react-dom'
+          - '@types/react'
+          - '@types/react-dom'
+        update-types:
+          - minor
+          - patch
+
+      nextjs-stack:
+        patterns:
+          - 'next'
+          - '@next/*'
+        update-types:
+          - minor
+          - patch
+
+      typescript-toolchain:
+        patterns:
+          - 'typescript'
+          - 'typescript-eslint'
+          - '@typescript-eslint/*'
+          - '@types/node'
+          - 'eslint'
+          - 'eslint-plugin-*'
+        update-types:
+          - minor
+          - patch
+
+      animation-stack:
+        patterns:
+          - 'gsap'
+          - 'lenis'
+        update-types:
+          - minor
+          - patch
+
+      typography:
+        patterns:
+          - '@fontsource/*'
+          - '@fontsource-variable/*'
+        update-types:
+          - minor
+          - patch
+
+      testing:
+        patterns:
+          - '@playwright/*'
+          - '@axe-core/*'
+        update-types:
+          - minor
+          - patch
+
+      remaining-production:
         dependency-type: production
+        patterns:
+          - '*'
         update-types:
           - minor
           - patch
 
-      development-minor-patch:
+      remaining-development:
         dependency-type: development
+        patterns:
+          - '*'
         update-types:
           - minor
           - patch
 
+  # GitHub Actions infrastructure.
   - package-ecosystem: github-actions
-    directory: "/"
+    directory: '/'
 
     schedule:
       interval: weekly
+      day: monday
+      time: '10:00'
+      timezone: America/Argentina/Buenos_Aires
 
     open-pull-requests-limit: 3
 
     commit-message:
-      prefix: "chore(ci)"
+      prefix: 'chore(ci)'
+
+    labels:
+      - dependencies
+      - ci/cd
