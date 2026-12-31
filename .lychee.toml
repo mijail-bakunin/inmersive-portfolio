@@ -13,4 +13,4 @@ exclude_path = [
 
 exclude_loopback = true
 exclude_private = true
-exclude_mail = true
+include_mail = false
