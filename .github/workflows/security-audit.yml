@@ -1,14 +1,15 @@
-
 name: Security Audit
 
 on:
   push:
     branches:
       - master
+      - dev
 
   pull_request:
     branches:
       - master
+      - dev
 
   schedule:
     - cron: '0 12 * * 1'
@@ -30,7 +31,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
