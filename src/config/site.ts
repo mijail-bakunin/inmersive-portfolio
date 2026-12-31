@@ -14,6 +14,10 @@ export const site = {
   ],
   exchangeRateUrl: 'https://www.bna.com.ar/Cotizador/HistoricoPrincipales?id=billetes',
   portrait: '/images/luminous-echoe-medium-shot.webp',
+  faceLayers: {
+    muscles: '/images/face/muscles.webp',
+    bone: '/images/face/bone.webp',
+  },
   volume: 0.32,
   year: 2026,
 }

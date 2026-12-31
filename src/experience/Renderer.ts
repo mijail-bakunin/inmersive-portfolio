@@ -356,7 +356,7 @@ export class Renderer {
     )
     u.tissue.value =
       active === room.human && !isolate
-        ? T.MathUtils.smoothstep(this.kits[room.human]?.dispersed ?? 0, 0.025, 0.32)
+        ? T.MathUtils.smoothstep(this.kits[room.human]?.dispersed ?? 0, 0.025, 0.16)
         : 0
     u.machine.value = isolate
       ? 0

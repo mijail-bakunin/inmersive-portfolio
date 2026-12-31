@@ -410,8 +410,13 @@ export function useJourney() {
         !!e.target.closest('dialog.details') &&
         !e.target.closest('button,.story')
       document.documentElement.dataset.cursor = e.pointerType === 'mouse' ? 'mouse' : 'native'
-      motion.x = (e.clientX / innerWidth) * 2 - 1
-      motion.y = 1 - (e.clientY / innerHeight) * 2
+      // A touch on the portrait control should leave the current framing alone.
+      const onHoldControl =
+        e.pointerType === 'touch' && e.target instanceof Element && e.target.closest('.interact')
+      if (!onHoldControl) {
+        motion.x = (e.clientX / innerWidth) * 2 - 1
+        motion.y = 1 - (e.clientY / innerHeight) * 2
+      }
       if (e.type === 'pointerdown') {
         motion.faceClick =
           get().scene === room.human && motion.inside && !get().reduced && e.button === 0

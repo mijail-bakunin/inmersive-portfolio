@@ -1,3 +1,21 @@
+# The Human Element · revisión 18
+
+- La compilación final completó `npm run verify` y `npm run format:check`. Pasaron 27 pruebas unitarias, incluidas las de pausa entre capas, reanudación, movimiento reducido y tiempo de pulsación.
+- Pasaron las 34 pruebas de `npm run test:e2e`. Después del ajuste de opacidad se volvieron a ejecutar sobre la compilación final las tres pruebas del rostro y la de transiciones reversibles. Pasaron las cuatro. Se verificaron las peticiones de las tres texturas locales y la ausencia de peticiones de las mallas antiguas.
+- Se regeneraron las 40 vistas con `npm run posters` y se comprobaron las dimensiones de cada archivo. Solo cambiaron las cuatro del rostro, a 1680 × 1000 y 660 × 1320 en ambos temas.
+
+Las comparativas reúnen fotogramas del lienzo capturados durante una pulsación sostenida. Cada columna usa el mismo recorte. La cámara terminó de entrar en la escena antes de empezar la prueba.
+
+- [Escritorio oscuro a 1400 × 850, con la tecla +](captures/v18/desktop.jpg).
+- [Móvil claro a 390 × 844, con tacto simulado en +](captures/v18/touch.jpg).
+- Fotogramas completos de [mármol](captures/v18/marble.jpg), [piel](captures/v18/skin.jpg), [músculos y tendones](captures/v18/muscles.jpg), [cráneo](captures/v18/skull.jpg) y [polvo](captures/v18/dust.jpg).
+
+Se compararon la posición de los ojos y las órbitas, la base de la nariz, la boca y la mandíbula. Los contornos del pelo, la bóveda craneal y el cuello cambian con el material. Los tres derivados del retrato son interpretaciones artísticas. La proyección 2.5D conserva la vista de referencia durante el giro limitado de la escena.
+
+La duración nominal hasta el cráneo es de 2 s y hasta la desaparición completa es de 3,5 s. Cuando un fotograma tarda demasiado, la secuencia reserva una imagen de cada etapa antes de alcanzar la siguiente. El tiempo visible puede aumentar en equipos lentos. La emulación de tacto y el renderizado por software no miden el rendimiento en teléfonos físicos.
+
+Se usó el Chrome instalado en Windows con SwiftShader y el parámetro `CHROMIUM_PATH`. En la primera comprobación vertical, el toque en «+» movía la cámara y el fondo claro atravesaba las sombras del mármol. Se corrigió el desplazamiento al tocar el control y se verificó que la posición de cámara se mantuviera durante el gesto. Se repitieron las capturas con el interior de la imagen opaco hasta la fractura, en ambos temas. La serie de diez recorridos registró 108 geometrías y 55 texturas al terminar cada vuelta.
+
 # Laberinto, recorrido entre escenas y rostro · revisión 17
 
 La ruta guiada mide 74,82 m. La posición del visitante en exploración libre se calcula en el plano del laberinto, con colisiones y giro independientes de la rueda. Las pruebas unitarias recorren la ruta en ambos sentidos y comprueban los pasillos laterales, las columnas, el borde y el retroceso desde el agua.
