@@ -15,6 +15,12 @@ https://semver.org/
 
 ### Added
 
+- Production-only Vercel Web Analytics integration.
+- Production-only Vercel Speed Insights integration.
+- External HTTPS availability monitoring through UptimeRobot.
+- Observability configuration and maintenance documentation.
+- Updated dependency license inventory and selected license notices.
+
 - Continuous integration workflows.
 - Automated end-to-end testing workflow.
 - CodeQL security analysis configuration.
