@@ -4,13 +4,9 @@
     "title": "Initialize repository and development environment",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "architecture"
-    ],
+    "labels": ["architecture"],
     "priority": "P2",
-    "commits": [
-      "f71be37"
-    ],
+    "commits": ["f71be37"],
     "acceptance": "Initial application and package configuration are committed."
   },
   {
@@ -18,14 +14,9 @@
     "title": "Configure continuous integration",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "ci/cd"
-    ],
+    "labels": ["ci/cd"],
     "priority": "P1",
-    "commits": [
-      "77d2b50",
-      "6f4d750"
-    ],
+    "commits": ["77d2b50", "6f4d750"],
     "acceptance": "Quality and production build checks pass on PR #10."
   },
   {
@@ -33,14 +24,9 @@
     "title": "Configure Playwright CI",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "testing"
-    ],
+    "labels": ["testing"],
     "priority": "P1",
-    "commits": [
-      "77d2b50",
-      "6f4d750"
-    ],
+    "commits": ["77d2b50", "6f4d750"],
     "acceptance": "Playwright check passes on PR #10."
   },
   {
@@ -48,13 +34,9 @@
     "title": "Configure Dependabot",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "dependencies"
-    ],
+    "labels": ["dependencies"],
     "priority": "P2",
-    "commits": [
-      "77d2b50"
-    ],
+    "commits": ["77d2b50"],
     "acceptance": "Dependency update configuration is merged."
   },
   {
@@ -62,14 +44,9 @@
     "title": "Remediate minimatch vulnerability",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "security"
-    ],
+    "labels": ["security"],
     "priority": "P1",
-    "commits": [
-      "12b6773",
-      "6f4d750"
-    ],
+    "commits": ["12b6773", "6f4d750"],
     "acceptance": "Installed minimatch is 11.0.31 and npm audit reports zero vulnerabilities."
   },
   {
@@ -77,13 +54,9 @@
     "title": "Configure automated security audit",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "security"
-    ],
+    "labels": ["security"],
     "priority": "P1",
-    "commits": [
-      "c2ad57c"
-    ],
+    "commits": ["c2ad57c"],
     "acceptance": "Security audit workflow passes on PR #10."
   },
   {
@@ -91,13 +64,9 @@
     "title": "Configure CodeQL and dependency review",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "security"
-    ],
+    "labels": ["security"],
     "priority": "P1",
-    "commits": [
-      "f779453"
-    ],
+    "commits": ["f779453"],
     "acceptance": "Both security checks pass on PR #10."
   },
   {
@@ -105,13 +74,9 @@
     "title": "Diagnose hosted runner availability",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "ci/cd"
-    ],
+    "labels": ["ci/cd"],
     "priority": "P1",
-    "commits": [
-      "f9a5a98"
-    ],
+    "commits": ["f9a5a98"],
     "acceptance": "Ubuntu and Windows diagnostic checks pass."
   },
   {
@@ -119,13 +84,9 @@
     "title": "Remove generated repository snapshots",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "architecture"
-    ],
+    "labels": ["architecture"],
     "priority": "P2",
-    "commits": [
-      "66fdb05"
-    ],
+    "commits": ["66fdb05"],
     "acceptance": "Generated snapshot is removed and ignored."
   },
   {
@@ -133,13 +94,9 @@
     "title": "Document software and artistic asset licensing",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "licensing"
-    ],
+    "labels": ["licensing"],
     "priority": "P2",
-    "commits": [
-      "0022410"
-    ],
+    "commits": ["0022410"],
     "acceptance": "LICENSE and ASSET_LICENSE.md are merged."
   },
   {
@@ -147,13 +104,9 @@
     "title": "Document AI asset provenance",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "licensing"
-    ],
+    "labels": ["licensing"],
     "priority": "P2",
-    "commits": [
-      "0022410"
-    ],
+    "commits": ["0022410"],
     "acceptance": "AI_DISCLOSURE.md and asset inventory are merged."
   },
   {
@@ -161,13 +114,9 @@
     "title": "Generate dependency license inventory",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "licensing"
-    ],
+    "labels": ["licensing"],
     "priority": "P2",
-    "commits": [
-      "0022410"
-    ],
+    "commits": ["0022410"],
     "acceptance": "Inventory CSV, JSON and Markdown are merged."
   },
   {
@@ -175,13 +124,9 @@
     "title": "Collect third-party notices",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "licensing"
-    ],
+    "labels": ["licensing"],
     "priority": "P2",
-    "commits": [
-      "0022410"
-    ],
+    "commits": ["0022410"],
     "acceptance": "Third-party notices and collected license files are merged."
   },
   {
@@ -189,13 +134,9 @@
     "title": "Establish repository governance",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "documentation"
-    ],
+    "labels": ["documentation"],
     "priority": "P2",
-    "commits": [
-      "7bba0d3"
-    ],
+    "commits": ["7bba0d3"],
     "acceptance": "Security, contribution and conduct policies are merged."
   },
   {
@@ -203,13 +144,9 @@
     "title": "Configure CODEOWNERS and editor standards",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "architecture"
-    ],
+    "labels": ["architecture"],
     "priority": "P2",
-    "commits": [
-      "7bba0d3"
-    ],
+    "commits": ["7bba0d3"],
     "acceptance": "CODEOWNERS, EditorConfig and Git attributes are merged."
   },
   {
@@ -217,13 +154,9 @@
     "title": "Create changelog",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "documentation"
-    ],
+    "labels": ["documentation"],
     "priority": "P2",
-    "commits": [
-      "7bba0d3"
-    ],
+    "commits": ["7bba0d3"],
     "acceptance": "CHANGELOG.md is merged."
   },
   {
@@ -231,13 +164,9 @@
     "title": "Create structured issue forms",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "documentation"
-    ],
+    "labels": ["documentation"],
     "priority": "P2",
-    "commits": [
-      "b09369c"
-    ],
+    "commits": ["b09369c"],
     "acceptance": "Four issue forms and configuration are merged."
   },
   {
@@ -245,13 +174,9 @@
     "title": "Create pull request template",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "documentation"
-    ],
+    "labels": ["documentation"],
     "priority": "P2",
-    "commits": [
-      "b09369c"
-    ],
+    "commits": ["b09369c"],
     "acceptance": "Pull request template is merged."
   },
   {
@@ -259,13 +184,9 @@
     "title": "Merge repository infrastructure",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "ci/cd"
-    ],
+    "labels": ["ci/cd"],
     "priority": "P1",
-    "commits": [
-      "6f4d750"
-    ],
+    "commits": ["6f4d750"],
     "acceptance": "PR #10 is merged with 13 successful checks."
   },
   {
@@ -273,9 +194,7 @@
     "title": "Configure repository labels and milestones",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "documentation"
-    ],
+    "labels": ["documentation"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Existing labels and eight milestones are recorded in the repository inventory."
@@ -285,9 +204,7 @@
     "title": "Create GitHub Project and fields",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "architecture"
-    ],
+    "labels": ["architecture"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Project #2 and its fields exist in the repository inventory."
@@ -297,13 +214,9 @@
     "title": "Resolve redundant Dependabot pull request",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "dependencies"
-    ],
+    "labels": ["dependencies"],
     "priority": "P2",
-    "commits": [
-      "12b6773"
-    ],
+    "commits": ["12b6773"],
     "acceptance": "PR #11 is closed and the requested version is already installed."
   },
   {
@@ -311,9 +224,7 @@
     "title": "Synchronize development branch",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "ci/cd"
-    ],
+    "labels": ["ci/cd"],
     "priority": "P1",
     "commits": [
       "4be94822d7df45eb3c7c4226ff5230ac04bee5a6",
@@ -327,9 +238,7 @@
     "title": "Import historical engineering backlog",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "architecture"
-    ],
+    "labels": ["architecture"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Issues are imported with stable identifiers and verified project membership."
@@ -339,9 +248,7 @@
     "title": "Configure project views and automation",
     "milestone": 1,
     "status": "In progress",
-    "labels": [
-      "architecture"
-    ],
+    "labels": ["architecture"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Native workflows and useful views are configured and tested."
@@ -351,9 +258,7 @@
     "title": "Confirm copyright ownership and license scope",
     "milestone": 1,
     "status": "Backlog",
-    "labels": [
-      "licensing"
-    ],
+    "labels": ["licensing"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Maintainer confirms copyright holder and software license scope."
@@ -363,9 +268,7 @@
     "title": "Review AI generation tool terms",
     "milestone": 1,
     "status": "Backlog",
-    "labels": [
-      "licensing"
-    ],
+    "labels": ["licensing"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Record tools and applicable usage terms."
@@ -375,9 +278,7 @@
     "title": "Review third-party redistribution requirements",
     "milestone": 1,
     "status": "Backlog",
-    "labels": [
-      "licensing"
-    ],
+    "labels": ["licensing"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Review GSAP, fonts and native dependency notices for distribution."
@@ -387,14 +288,9 @@
     "title": "Harden branch protection and required checks",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "security",
-      "ci/cd"
-    ],
+    "labels": ["security", "ci/cd"],
     "priority": "P0",
-    "commits": [
-      "de61910d70ce0e0b6c8433e2560d69f39fa332eb"
-    ],
+    "commits": ["de61910d70ce0e0b6c8433e2560d69f39fa332eb"],
     "acceptance": "Both protected branches enforce required status checks and pull request integration without bypass permissions."
   },
   {
@@ -402,10 +298,7 @@
     "title": "Validate controlled dependency upgrades",
     "milestone": 1,
     "status": "Done",
-    "labels": [
-      "dependencies",
-      "testing"
-    ],
+    "labels": ["dependencies", "testing"],
     "priority": "P1",
     "commits": [
       "4a4b183051fb646238dcef165c04a60e2d85c86e",
@@ -422,13 +315,9 @@
     "title": "Establish lint and TypeScript validation",
     "milestone": 2,
     "status": "Done",
-    "labels": [
-      "testing"
-    ],
+    "labels": ["testing"],
     "priority": "P1",
-    "commits": [
-      "f71be37"
-    ],
+    "commits": ["f71be37"],
     "acceptance": "Lint and typecheck scripts exist and CI passes."
   },
   {
@@ -436,13 +325,9 @@
     "title": "Establish unit and end-to-end testing",
     "milestone": 2,
     "status": "Done",
-    "labels": [
-      "testing"
-    ],
+    "labels": ["testing"],
     "priority": "P1",
-    "commits": [
-      "f71be37"
-    ],
+    "commits": ["f71be37"],
     "acceptance": "Test infrastructure exists and PR #10 checks pass."
   },
   {
@@ -450,14 +335,9 @@
     "title": "Add labyrinth and anatomy regression tests",
     "milestone": 2,
     "status": "Done",
-    "labels": [
-      "testing"
-    ],
+    "labels": ["testing"],
     "priority": "P1",
-    "commits": [
-      "a955415",
-      "07501c7"
-    ],
+    "commits": ["a955415", "07501c7"],
     "acceptance": "Relevant test files are committed."
   },
   {
@@ -465,9 +345,7 @@
     "title": "Investigate duplicate page metadata",
     "milestone": 2,
     "status": "Ready",
-    "labels": [
-      "bug"
-    ],
+    "labels": ["bug"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Verify exactly one description meta tag per editorial page."
@@ -477,9 +355,7 @@
     "title": "Confirm mobile navigation regression resolution",
     "milestone": 2,
     "status": "Done",
-    "labels": [
-      "testing"
-    ],
+    "labels": ["testing"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Repeat mobile navigation tests against a clean production build."
@@ -489,9 +365,7 @@
     "title": "Configure Prettier CI checks",
     "milestone": 2,
     "status": "Backlog",
-    "labels": [
-      "testing"
-    ],
+    "labels": ["testing"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Formatting checks run without modifying files."
@@ -501,9 +375,7 @@
     "title": "Configure code coverage and reporting",
     "milestone": 2,
     "status": "Backlog",
-    "labels": [
-      "testing"
-    ],
+    "labels": ["testing"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Coverage report is generated and published with documented thresholds."
@@ -513,9 +385,7 @@
     "title": "Automate license inventory validation",
     "milestone": 2,
     "status": "Backlog",
-    "labels": [
-      "licensing"
-    ],
+    "labels": ["licensing"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Dependency changes trigger a reproducible license review."
@@ -525,9 +395,7 @@
     "title": "Implement visual regression testing",
     "milestone": 2,
     "status": "Backlog",
-    "labels": [
-      "testing"
-    ],
+    "labels": ["testing"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Stable scene baselines and regression checks are documented."
@@ -537,14 +405,9 @@
     "title": "Resolve viewport synchronization in E2E tests",
     "milestone": 2,
     "status": "Done",
-    "labels": [
-      "testing",
-      "bug"
-    ],
+    "labels": ["testing", "bug"],
     "priority": "P1",
-    "commits": [
-      "c4a4c1742834bdd03c901c1f91ccb27c0d4a71fa"
-    ],
+    "commits": ["c4a4c1742834bdd03c901c1f91ccb27c0d4a71fa"],
     "acceptance": "Viewport resizing is synchronized before scene navigation, and repeated regression tests and the full E2E suite pass."
   },
   {
@@ -552,13 +415,9 @@
     "title": "Implement rendering architecture and scene orchestration",
     "milestone": 3,
     "status": "Done",
-    "labels": [
-      "rendering"
-    ],
+    "labels": ["rendering"],
     "priority": "P2",
-    "commits": [
-      "f71be37"
-    ],
+    "commits": ["f71be37"],
     "acceptance": "Initial rendering engine and scene architecture are committed."
   },
   {
@@ -566,13 +425,9 @@
     "title": "Implement custom shader and transition infrastructure",
     "milestone": 3,
     "status": "Done",
-    "labels": [
-      "shaders"
-    ],
+    "labels": ["shaders"],
     "priority": "P2",
-    "commits": [
-      "f71be37"
-    ],
+    "commits": ["f71be37"],
     "acceptance": "Shader and transition implementation is committed."
   },
   {
@@ -580,15 +435,9 @@
     "title": "Implement urban rendering and materials",
     "milestone": 3,
     "status": "Done",
-    "labels": [
-      "rendering"
-    ],
+    "labels": ["rendering"],
     "priority": "P2",
-    "commits": [
-      "f801fbf",
-      "a30f5ad",
-      "b3d5c1c"
-    ],
+    "commits": ["f801fbf", "a30f5ad", "b3d5c1c"],
     "acceptance": "City rendering iterations are committed."
   },
   {
@@ -596,13 +445,9 @@
     "title": "Implement skull geometry pipeline",
     "milestone": 3,
     "status": "Done",
-    "labels": [
-      "rendering"
-    ],
+    "labels": ["rendering"],
     "priority": "P2",
-    "commits": [
-      "07501c7"
-    ],
+    "commits": ["07501c7"],
     "acceptance": "Skull generation and related assets are committed."
   },
   {
@@ -610,9 +455,7 @@
     "title": "Validate GPU resource disposal",
     "milestone": 3,
     "status": "Ready",
-    "labels": [
-      "memory"
-    ],
+    "labels": ["memory"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Repeat scene traversal and record GPU resource counts."
@@ -622,9 +465,7 @@
     "title": "Configure Lighthouse CI",
     "milestone": 3,
     "status": "Backlog",
-    "labels": [
-      "performance"
-    ],
+    "labels": ["performance"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Automated audits produce reproducible reports."
@@ -634,9 +475,7 @@
     "title": "Establish performance budgets",
     "milestone": 3,
     "status": "Backlog",
-    "labels": [
-      "performance"
-    ],
+    "labels": ["performance"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Document measurable loading and runtime targets."
@@ -646,9 +485,7 @@
     "title": "Configure bundle analysis",
     "milestone": 3,
     "status": "Backlog",
-    "labels": [
-      "performance"
-    ],
+    "labels": ["performance"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Identify major client bundle contributors."
@@ -658,9 +495,7 @@
     "title": "Benchmark desktop and mobile rendering",
     "milestone": 3,
     "status": "Backlog",
-    "labels": [
-      "performance"
-    ],
+    "labels": ["performance"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Record FPS and frame time on representative devices."
@@ -670,9 +505,7 @@
     "title": "Validate long-session memory stability",
     "milestone": 3,
     "status": "Backlog",
-    "labels": [
-      "memory"
-    ],
+    "labels": ["memory"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Record memory and resource behavior during extended sessions."
@@ -682,9 +515,7 @@
     "title": "Measure Core Web Vitals",
     "milestone": 3,
     "status": "Backlog",
-    "labels": [
-      "performance"
-    ],
+    "labels": ["performance"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Record LCP, CLS and INP with methodology."
@@ -694,13 +525,9 @@
     "title": "Implement interface preferences and volume controls",
     "milestone": 4,
     "status": "Done",
-    "labels": [
-      "ui"
-    ],
+    "labels": ["ui"],
     "priority": "P2",
-    "commits": [
-      "cd0adcd"
-    ],
+    "commits": ["cd0adcd"],
     "acceptance": "Menu and volume controls are committed."
   },
   {
@@ -708,9 +535,7 @@
     "title": "Validate keyboard navigation and focus",
     "milestone": 4,
     "status": "Ready",
-    "labels": [
-      "accessibility"
-    ],
+    "labels": ["accessibility"],
     "priority": "P1",
     "commits": [],
     "acceptance": "All essential controls are keyboard accessible with visible focus."
@@ -720,9 +545,7 @@
     "title": "Validate reduced motion and static fallback",
     "milestone": 4,
     "status": "Done",
-    "labels": [
-      "accessibility"
-    ],
+    "labels": ["accessibility"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Reduced motion and WebGL fallback are verified."
@@ -732,9 +555,7 @@
     "title": "Validate camera consent and stream cleanup",
     "milestone": 4,
     "status": "Done",
-    "labels": [
-      "privacy"
-    ],
+    "labels": ["privacy"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Permission and stream termination tests pass."
@@ -744,9 +565,7 @@
     "title": "Validate touch navigation",
     "milestone": 4,
     "status": "Ready",
-    "labels": [
-      "mobile"
-    ],
+    "labels": ["mobile"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Touch controls work across representative mobile viewports."
@@ -756,9 +575,7 @@
     "title": "Conduct manual WCAG evaluation",
     "milestone": 4,
     "status": "Backlog",
-    "labels": [
-      "accessibility"
-    ],
+    "labels": ["accessibility"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Document findings and remediation tasks."
@@ -768,9 +585,7 @@
     "title": "Conduct screen reader testing",
     "milestone": 4,
     "status": "Backlog",
-    "labels": [
-      "accessibility"
-    ],
+    "labels": ["accessibility"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Record navigation and control announcements."
@@ -780,9 +595,7 @@
     "title": "Validate color contrast across themes",
     "milestone": 4,
     "status": "Backlog",
-    "labels": [
-      "accessibility"
-    ],
+    "labels": ["accessibility"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Measure contrast for essential interface elements."
@@ -792,9 +605,7 @@
     "title": "Validate English and Spanish localization",
     "milestone": 4,
     "status": "Backlog",
-    "labels": [
-      "i18n"
-    ],
+    "labels": ["i18n"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Review translations and language switching."
@@ -804,13 +615,9 @@
     "title": "Implement initial immersive scenes",
     "milestone": 5,
     "status": "Done",
-    "labels": [
-      "rendering"
-    ],
+    "labels": ["rendering"],
     "priority": "P2",
-    "commits": [
-      "f71be37"
-    ],
+    "commits": ["f71be37"],
     "acceptance": "Initial scene implementation is committed."
   },
   {
@@ -818,14 +625,9 @@
     "title": "Iterate Human Element portrait rendering",
     "milestone": 5,
     "status": "Done",
-    "labels": [
-      "rendering"
-    ],
+    "labels": ["rendering"],
     "priority": "P2",
-    "commits": [
-      "109967d",
-      "8001327"
-    ],
+    "commits": ["109967d", "8001327"],
     "acceptance": "Portrait iterations and 2.5D strategy are committed."
   },
   {
@@ -833,13 +635,9 @@
     "title": "Implement audio volume interface",
     "milestone": 5,
     "status": "Done",
-    "labels": [
-      "audio"
-    ],
+    "labels": ["audio"],
     "priority": "P2",
-    "commits": [
-      "cd0adcd"
-    ],
+    "commits": ["cd0adcd"],
     "acceptance": "Volume controls are committed."
   },
   {
@@ -847,13 +645,9 @@
     "title": "Implement cinematic city introduction",
     "milestone": 5,
     "status": "Done",
-    "labels": [
-      "animation"
-    ],
+    "labels": ["animation"],
     "priority": "P2",
-    "commits": [
-      "f801fbf"
-    ],
+    "commits": ["f801fbf"],
     "acceptance": "City introduction is committed."
   },
   {
@@ -861,14 +655,9 @@
     "title": "Refine procedural city environment",
     "milestone": 5,
     "status": "Done",
-    "labels": [
-      "rendering"
-    ],
+    "labels": ["rendering"],
     "priority": "P2",
-    "commits": [
-      "a30f5ad",
-      "b3d5c1c"
-    ],
+    "commits": ["a30f5ad", "b3d5c1c"],
     "acceptance": "City refinement commits are present."
   },
   {
@@ -876,13 +665,9 @@
     "title": "Implement labyrinth environment",
     "milestone": 5,
     "status": "Done",
-    "labels": [
-      "rendering"
-    ],
+    "labels": ["rendering"],
     "priority": "P2",
-    "commits": [
-      "a955415"
-    ],
+    "commits": ["a955415"],
     "acceptance": "Labyrinth scene is committed."
   },
   {
@@ -890,13 +675,9 @@
     "title": "Implement labyrinth scene transitions",
     "milestone": 5,
     "status": "Done",
-    "labels": [
-      "animation"
-    ],
+    "labels": ["animation"],
     "priority": "P2",
-    "commits": [
-      "678c5f3"
-    ],
+    "commits": ["678c5f3"],
     "acceptance": "Transitions to adjacent scenes are committed."
   },
   {
@@ -904,13 +685,9 @@
     "title": "Refine immersive interface",
     "milestone": 5,
     "status": "Done",
-    "labels": [
-      "ui"
-    ],
+    "labels": ["ui"],
     "priority": "P2",
-    "commits": [
-      "f2f9829"
-    ],
+    "commits": ["f2f9829"],
     "acceptance": "Interface iteration is committed."
   },
   {
@@ -918,13 +695,9 @@
     "title": "Refine labyrinth and anatomical experience",
     "milestone": 5,
     "status": "Done",
-    "labels": [
-      "rendering"
-    ],
+    "labels": ["rendering"],
     "priority": "P2",
-    "commits": [
-      "07501c7"
-    ],
+    "commits": ["07501c7"],
     "acceptance": "Labyrinth iteration is committed."
   },
   {
@@ -932,13 +705,9 @@
     "title": "Implement labyrinth movement fix",
     "milestone": 5,
     "status": "Done",
-    "labels": [
-      "bug"
-    ],
+    "labels": ["bug"],
     "priority": "P1",
-    "commits": [
-      "bf2309c"
-    ],
+    "commits": ["bf2309c"],
     "acceptance": "Movement fix is merged; further regression validation is tracked separately."
   },
   {
@@ -946,9 +715,7 @@
     "title": "Review labyrinth creative direction",
     "milestone": 5,
     "status": "Backlog",
-    "labels": [
-      "ux"
-    ],
+    "labels": ["ux"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Decide whether to retain, replace or remove the labyrinth."
@@ -958,9 +725,7 @@
     "title": "Refine portfolio project content",
     "milestone": 5,
     "status": "Backlog",
-    "labels": [
-      "enhancement"
-    ],
+    "labels": ["enhancement"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Replace placeholder content with approved portfolio material."
@@ -970,9 +735,7 @@
     "title": "Review scene visual consistency",
     "milestone": 5,
     "status": "Backlog",
-    "labels": [
-      "ux"
-    ],
+    "labels": ["ux"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Review visual direction and transitions across scenes."
@@ -982,13 +745,9 @@
     "title": "Validate Lenis scrolling and scene transitions",
     "milestone": 5,
     "status": "Ready",
-    "labels": [
-      "testing"
-    ],
+    "labels": ["testing"],
     "priority": "P1",
-    "commits": [
-      "fb1c6ffe6f1518f8bf90123c365ff258fe0e42e4"
-    ],
+    "commits": ["fb1c6ffe6f1518f8bf90123c365ff258fe0e42e4"],
     "acceptance": "Manually verify scrolling, scene transitions, touch navigation, resizing and reduced-motion behavior after the Lenis upgrade."
   },
   {
@@ -996,13 +755,9 @@
     "title": "Validate production build and preview checks",
     "milestone": 6,
     "status": "Done",
-    "labels": [
-      "ci/cd"
-    ],
+    "labels": ["ci/cd"],
     "priority": "P1",
-    "commits": [
-      "77d2b50"
-    ],
+    "commits": ["77d2b50"],
     "acceptance": "Production build and Vercel preview checks pass on PR #10."
   },
   {
@@ -1010,9 +765,7 @@
     "title": "Review duplicate Vercel projects",
     "milestone": 6,
     "status": "Done",
-    "labels": [
-      "ci/cd"
-    ],
+    "labels": ["ci/cd"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Identify intended deployment and document both configurations."
@@ -1022,9 +775,7 @@
     "title": "Validate production deployment",
     "milestone": 6,
     "status": "Done",
-    "labels": [
-      "ci/cd"
-    ],
+    "labels": ["ci/cd"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Verify intended production URL and deployment behavior."
@@ -1034,9 +785,7 @@
     "title": "Review production environment configuration",
     "milestone": 6,
     "status": "Done",
-    "labels": [
-      "security"
-    ],
+    "labels": ["security"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Verify required configuration without exposing secrets."
@@ -1046,9 +795,7 @@
     "title": "Configure release automation",
     "milestone": 6,
     "status": "Backlog",
-    "labels": [
-      "ci/cd"
-    ],
+    "labels": ["ci/cd"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Release workflow generates reviewed release proposals."
@@ -1058,9 +805,7 @@
     "title": "Establish semantic versioning workflow",
     "milestone": 6,
     "status": "Backlog",
-    "labels": [
-      "documentation"
-    ],
+    "labels": ["documentation"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Document versioning and release conventions."
@@ -1070,15 +815,9 @@
     "title": "Restore compatible production dependencies",
     "milestone": 6,
     "status": "Done",
-    "labels": [
-      "dependencies",
-      "bug",
-      "deployment"
-    ],
+    "labels": ["dependencies", "bug", "deployment"],
     "priority": "P0",
-    "commits": [
-      "c4a4c1742834bdd03c901c1f91ccb27c0d4a71fa"
-    ],
+    "commits": ["c4a4c1742834bdd03c901c1f91ccb27c0d4a71fa"],
     "acceptance": "Restore a compatible dependency tree, complete npm ci without forced peer dependency resolution, pass automated checks and recover production deployment."
   },
   {
@@ -1086,15 +825,9 @@
     "title": "Standardize Node.js 24 across environments",
     "milestone": 6,
     "status": "Done",
-    "labels": [
-      "ci/cd",
-      "deployment"
-    ],
+    "labels": ["ci/cd", "deployment"],
     "priority": "P1",
-    "commits": [
-      "2d3789be29a42c4083d983b276ebf32baabf1bb9",
-      "6b826d28981d21e76c1887d2e1a9917e6035fe87"
-    ],
+    "commits": ["2d3789be29a42c4083d983b276ebf32baabf1bb9", "6b826d28981d21e76c1887d2e1a9917e6035fe87"],
     "acceptance": "Align the supported Node.js runtime across package configuration, continuous integration and Vercel production."
   },
   {
@@ -1102,14 +835,9 @@
     "title": "Add README and CI badges",
     "milestone": 7,
     "status": "Done",
-    "labels": [
-      "documentation"
-    ],
+    "labels": ["documentation"],
     "priority": "P2",
-    "commits": [
-      "07018b7",
-      "d737377"
-    ],
+    "commits": ["07018b7", "d737377"],
     "acceptance": "README and badge commits are present."
   },
   {
@@ -1117,9 +845,7 @@
     "title": "Integrate final English README",
     "milestone": 7,
     "status": "Done",
-    "labels": [
-      "documentation"
-    ],
+    "labels": ["documentation"],
     "priority": "P2",
     "commits": [
       "19a8f7758bfaf2a57a337528d84a6a2ed00d7585",
@@ -1133,9 +859,7 @@
     "title": "Verify dynamic README badges",
     "milestone": 7,
     "status": "Backlog",
-    "labels": [
-      "documentation"
-    ],
+    "labels": ["documentation"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Every badge resolves to an existing and relevant resource."
@@ -1145,9 +869,7 @@
     "title": "Review repository topics and social preview",
     "milestone": 7,
     "status": "Backlog",
-    "labels": [
-      "documentation"
-    ],
+    "labels": ["documentation"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Publish accurate topics and preview artwork."
@@ -1157,9 +879,7 @@
     "title": "Create architecture diagrams",
     "milestone": 7,
     "status": "Backlog",
-    "labels": [
-      "documentation"
-    ],
+    "labels": ["documentation"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Document rendering and application architecture."
@@ -1169,9 +889,7 @@
     "title": "Document project management toolkit",
     "milestone": 7,
     "status": "In progress",
-    "labels": [
-      "documentation"
-    ],
+    "labels": ["documentation"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Document import, recovery and ongoing tracking."
@@ -1181,9 +899,7 @@
     "title": "Complete final regression testing",
     "milestone": 8,
     "status": "Backlog",
-    "labels": [
-      "testing"
-    ],
+    "labels": ["testing"],
     "priority": "P1",
     "commits": [],
     "acceptance": "All release-blocking regression tests pass."
@@ -1193,9 +909,7 @@
     "title": "Complete cross-browser validation",
     "milestone": 8,
     "status": "Backlog",
-    "labels": [
-      "testing"
-    ],
+    "labels": ["testing"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Supported browsers are tested and limitations documented."
@@ -1205,9 +919,7 @@
     "title": "Complete production performance review",
     "milestone": 8,
     "status": "Backlog",
-    "labels": [
-      "performance"
-    ],
+    "labels": ["performance"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Release performance targets are measured."
@@ -1217,9 +929,7 @@
     "title": "Complete accessibility review",
     "milestone": 8,
     "status": "Backlog",
-    "labels": [
-      "accessibility"
-    ],
+    "labels": ["accessibility"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Release-blocking accessibility findings are resolved."
@@ -1229,9 +939,7 @@
     "title": "Complete security review",
     "milestone": 8,
     "status": "Backlog",
-    "labels": [
-      "security"
-    ],
+    "labels": ["security"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Security findings are reviewed and release blockers resolved."
@@ -1241,9 +949,7 @@
     "title": "Complete licensing review",
     "milestone": 8,
     "status": "Backlog",
-    "labels": [
-      "licensing"
-    ],
+    "labels": ["licensing"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Distribution obligations and asset terms are reviewed."
@@ -1253,9 +959,7 @@
     "title": "Prepare release notes",
     "milestone": 8,
     "status": "Backlog",
-    "labels": [
-      "documentation"
-    ],
+    "labels": ["documentation"],
     "priority": "P2",
     "commits": [],
     "acceptance": "Release notes reflect actual changes."
@@ -1265,9 +969,7 @@
     "title": "Publish first stable release",
     "milestone": 8,
     "status": "Backlog",
-    "labels": [
-      "ci/cd"
-    ],
+    "labels": ["ci/cd"],
     "priority": "P1",
     "commits": [],
     "acceptance": "Publish v1.0.0 only after release criteria are met."

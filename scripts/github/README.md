@@ -62,16 +62,16 @@ baseline.
 
 Each task defines:
 
-| Field | Description |
-| --- | --- |
-| id | Stable engineering task identifier |
-| title | Human-readable task title |
-| milestone | Repository milestone number |
-| status | Initial project status |
-| labels | Repository labels |
-| priority | Engineering priority |
-| commits | Historical commit references |
-| acceptance | Task acceptance criteria |
+| Field      | Description                        |
+| ---------- | ---------------------------------- |
+| id         | Stable engineering task identifier |
+| title      | Human-readable task title          |
+| milestone  | Repository milestone number        |
+| status     | Initial project status             |
+| labels     | Repository labels                  |
+| priority   | Engineering priority               |
+| commits    | Historical commit references       |
+| acceptance | Task acceptance criteria           |
 
 Task identifiers must remain unique and stable.
 

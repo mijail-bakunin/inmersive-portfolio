@@ -7,7 +7,9 @@ export default function Preferences() {
   return (
     <div className="preferences">
       <label className="language micro" data-locale={locale}>
-        <span className="language-code" aria-hidden>{locale.toUpperCase()}</span>
+        <span className="language-code" aria-hidden>
+          {locale.toUpperCase()}
+        </span>
         <svg aria-hidden width="10" height="6" viewBox="0 0 10 6">
           <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" />
         </svg>

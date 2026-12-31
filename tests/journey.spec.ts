@@ -38,7 +38,9 @@ test('real WebGL and input on six stops', async ({ page }, info) => {
   await hold.hover()
   await page.mouse.down()
   await expect
-    .poll(async () => Number(await page.locator('canvas').getAttribute('data-dispersion')), { timeout: 20_000 })
+    .poll(async () => Number(await page.locator('canvas').getAttribute('data-dispersion')), {
+      timeout: 20_000,
+    })
     .toBeGreaterThan(0.86)
   await page.screenshot({ path: info.outputPath('dissolve.jpg') })
   await page.mouse.up()
@@ -76,7 +78,9 @@ test('real WebGL and input on six stops', async ({ page }, info) => {
   await page.getByLabel('Project type').selectOption('Digital design')
   await page.getByLabel('Message').fill('We need an interactive launch page for our next project.')
   await page.getByRole('button', { name: 'Prepare email' }).click()
-  await expect(page.getByRole('status').last()).toHaveText('Your email app opened a draft. Send it to complete your message.')
+  await expect(page.getByRole('status').last()).toHaveText(
+    'Your email app opened a draft. Send it to complete your message.',
+  )
   await page.keyboard.press('Escape')
   await page.keyboard.press('Home')
   await scene(page, 0)

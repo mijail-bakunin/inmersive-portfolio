@@ -40,11 +40,7 @@ export async function generateMetadata({
   }
 }
 
-export default async function ContentPage({
-  params,
-}: {
-  params: Promise<{ page: string }>
-}) {
+export default async function ContentPage({ params }: { params: Promise<{ page: string }> }) {
   const { page } = await params
   if (!routePages.some((item) => item.slug === page)) notFound()
   return <PlaceholderPage slug={page} />

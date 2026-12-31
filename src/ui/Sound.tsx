@@ -25,20 +25,20 @@ export default function Sound() {
   }
   return (
     <div className="audio">
-    <button
-      type="button"
-      className="sound"
-      onClick={toggle}
-      aria-label={unavailable ? t.unavailable : t.ambience}
-      aria-pressed={audio}
-      disabled={unavailable}
-    >
-      <span className="bars" aria-hidden>
-        {[6, 12, 17, 10, 14, 6].map((h, i) => (
-          <i key={i} style={{ height: h }} />
-        ))}
-      </span>
-    </button>
+      <button
+        type="button"
+        className="sound"
+        onClick={toggle}
+        aria-label={unavailable ? t.unavailable : t.ambience}
+        aria-pressed={audio}
+        disabled={unavailable}
+      >
+        <span className="bars" aria-hidden>
+          {[6, 12, 17, 10, 14, 6].map((h, i) => (
+            <i key={i} style={{ height: h }} />
+          ))}
+        </span>
+      </button>
       {audio && (
         <input
           type="range"

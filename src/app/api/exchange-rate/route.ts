@@ -32,14 +32,19 @@ export async function GET() {
     if (!response.ok) return Response.json({ error: 'Banco Nación rate unavailable' }, { status: 502 })
 
     const data: unknown = await response.json()
-    if (!isRecord(data)) return Response.json({ error: 'Unexpected Banco Nación response' }, { status: 502 })
+    if (!isRecord(data))
+      return Response.json({ error: 'Unexpected Banco Nación response' }, { status: 502 })
     const notes = property(data, 'Billetes')
-    if (!Array.isArray(notes)) return Response.json({ error: 'Banco Nación quote not found' }, { status: 502 })
+    if (!Array.isArray(notes))
+      return Response.json({ error: 'Banco Nación quote not found' }, { status: 502 })
 
-    const dollar = notes.find((item) =>
-      isRecord(item) && /d[oó]lar\s+u\.?\s*s\.?\s*a/i.test(String(property(item, 'descripcion') ?? '')),
+    const dollar = notes.find(
+      (item) =>
+        isRecord(item) &&
+        /d[oó]lar\s+u\.?\s*s\.?\s*a/i.test(String(property(item, 'descripcion') ?? '')),
     )
-    if (!isRecord(dollar)) return Response.json({ error: 'Banco Nación USD quote not found' }, { status: 502 })
+    if (!isRecord(dollar))
+      return Response.json({ error: 'Banco Nación USD quote not found' }, { status: 502 })
 
     const rate = parseRate(property(dollar, 'venta'))
     if (!rate) return Response.json({ error: 'Banco Nación USD quote is invalid' }, { status: 502 })

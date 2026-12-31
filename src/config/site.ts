@@ -17,13 +17,21 @@ export const site = {
   volume: 0.32,
   year: 2026,
 }
-type SceneContent = { name: string; purpose: string; lines: string[]; description: string; action?: string; target?: number }
+type SceneContent = {
+  name: string
+  purpose: string
+  lines: string[]
+  description: string
+  action?: string
+  target?: number
+}
 const scenes: SceneContent[] = [
   {
     name: 'Impossible Geometry',
     purpose: 'Home',
     lines: ['Impossible', 'Geometry'],
-    description: 'Strata designs and builds custom digital systems, bespoke websites and practical automation for independent professionals and growing businesses.',
+    description:
+      'Strata designs and builds custom digital systems, bespoke websites and practical automation for independent professionals and growing businesses.',
     action: 'Start a project',
     target: room.exit,
   },
@@ -46,7 +54,8 @@ const scenes: SceneContent[] = [
     name: 'The Human Element',
     purpose: 'Team & approach',
     lines: ['We question', 'the default'],
-    description: 'We work closely with the people who will use each product, keeping the interface clear and the underlying logic dependable.',
+    description:
+      'We work closely with the people who will use each product, keeping the interface clear and the underlying logic dependable.',
     action: 'See selected work',
     target: room.gallery,
   },
@@ -54,7 +63,8 @@ const scenes: SceneContent[] = [
     name: 'Selected Works',
     purpose: 'Projects',
     lines: ['Selected works'],
-    description: 'Explore concept projects in generative identity, interactive research and spatial experiences.',
+    description:
+      'Explore concept projects in generative identity, interactive research and spatial experiences.',
     action: 'Explore our process',
     target: room.machine,
   },
@@ -62,7 +72,8 @@ const scenes: SceneContent[] = [
     name: 'The Machine',
     purpose: 'Process & tech',
     lines: ['The', 'machine'],
-    description: 'We connect engineering, interface design and automation to make custom tools useful, legible and maintainable.',
+    description:
+      'We connect engineering, interface design and automation to make custom tools useful, legible and maintainable.',
     action: 'Start a project',
     target: room.exit,
   },
@@ -70,45 +81,153 @@ const scenes: SceneContent[] = [
     name: 'The Exit',
     purpose: 'Contact',
     lines: ['Have', 'an idea?'],
-    description: 'Tell us what needs doing, what is getting in the way and what you would like to change.',
+    description:
+      'Tell us what needs doing, what is getting in the way and what you would like to change.',
     target: room.exit,
   },
 ]
 const pages = [
-  { slug: 'home', href: '/', name: 'Home', title: 'Impossible Geometry', description: 'Custom systems, bespoke websites and practical automation for independent professionals and growing businesses.', body: 'Clear digital tools for the way work actually happens: tailored systems, considered websites and automation with a practical purpose.', image: '/stills/wide-city.webp', imageAlt: 'A procedural city at night', sections: [] },
   {
-    slug: 'about', href: '/about', name: 'About', title: 'About the studio', description: 'Custom digital systems, bespoke websites and practical automation for independent professionals and growing businesses.', body: 'We start with the work itself: what needs to be clearer, faster or easier to use. Strategy, design and implementation stay connected from the first brief to launch.',
-    image: '/stills/wide1.webp', imageAlt: 'A silver portrait in the Human Element scene', sections: [
-      { eyebrow: 'Systems & automation', title: 'Make the work flow', body: 'Custom systems and practical automation shaped around the way a business actually operates. We map the process, connect the right tools and build only what has a clear purpose.', image: '/stills/wide2.webp', imageAlt: 'Three floating project panels in the Selected Works scene' },
-      { eyebrow: 'Bespoke websites', title: 'A website with direction', body: 'A responsive site with a distinct visual language, clear information and a direct path to the action that matters. Designed and implemented as one considered piece.', image: '/stills/wide3.webp', imageAlt: 'An articulated industrial mechanism in the Machine scene' },
+    slug: 'home',
+    href: '/',
+    name: 'Home',
+    title: 'Impossible Geometry',
+    description:
+      'Custom systems, bespoke websites and practical automation for independent professionals and growing businesses.',
+    body: 'Clear digital tools for the way work actually happens: tailored systems, considered websites and automation with a practical purpose.',
+    image: '/stills/wide-city.webp',
+    imageAlt: 'A procedural city at night',
+    sections: [],
+  },
+  {
+    slug: 'about',
+    href: '/about',
+    name: 'About',
+    title: 'About the studio',
+    description:
+      'Custom digital systems, bespoke websites and practical automation for independent professionals and growing businesses.',
+    body: 'We start with the work itself: what needs to be clearer, faster or easier to use. Strategy, design and implementation stay connected from the first brief to launch.',
+    image: '/stills/wide1.webp',
+    imageAlt: 'A silver portrait in the Human Element scene',
+    sections: [
+      {
+        eyebrow: 'Systems & automation',
+        title: 'Make the work flow',
+        body: 'Custom systems and practical automation shaped around the way a business actually operates. We map the process, connect the right tools and build only what has a clear purpose.',
+        image: '/stills/wide2.webp',
+        imageAlt: 'Three floating project panels in the Selected Works scene',
+      },
+      {
+        eyebrow: 'Bespoke websites',
+        title: 'A website with direction',
+        body: 'A responsive site with a distinct visual language, clear information and a direct path to the action that matters. Designed and implemented as one considered piece.',
+        image: '/stills/wide3.webp',
+        imageAlt: 'An articulated industrial mechanism in the Machine scene',
+      },
     ],
   },
   {
-    slug: 'contact', href: '/contact', name: 'Contact', title: 'Start a conversation', description: 'Share an early idea or a project brief with Strata.', body: 'Share the project goal, useful context and the best way to continue the conversation.',
-    image: '/stills/wide4.webp', imageAlt: 'A dark corridor opening into a bright portal', sections: [
-      { eyebrow: 'The brief', title: 'Start with the real problem', body: 'A useful first message explains what you want to change, who the work is for and what is getting in the way.', image: '/stills/wide0.webp', imageAlt: 'Brutalist entrance architecture under a dark sky' },
-      { eyebrow: 'Next steps', title: 'Find the right next move', body: 'We review the context, clarify what is still open and outline a practical next step for the project.', image: '/stills/wide3.webp', imageAlt: 'An articulated industrial mechanism in the Machine scene' },
+    slug: 'contact',
+    href: '/contact',
+    name: 'Contact',
+    title: 'Start a conversation',
+    description: 'Share an early idea or a project brief with Strata.',
+    body: 'Share the project goal, useful context and the best way to continue the conversation.',
+    image: '/stills/wide4.webp',
+    imageAlt: 'A dark corridor opening into a bright portal',
+    sections: [
+      {
+        eyebrow: 'The brief',
+        title: 'Start with the real problem',
+        body: 'A useful first message explains what you want to change, who the work is for and what is getting in the way.',
+        image: '/stills/wide0.webp',
+        imageAlt: 'Brutalist entrance architecture under a dark sky',
+      },
+      {
+        eyebrow: 'Next steps',
+        title: 'Find the right next move',
+        body: 'We review the context, clarify what is still open and outline a practical next step for the project.',
+        image: '/stills/wide3.webp',
+        imageAlt: 'An articulated industrial mechanism in the Machine scene',
+      },
     ],
   },
   {
-    slug: 'articles', href: '/articles', name: 'Articles', title: 'Articles and notes', description: 'Writing, observations and experiments from the Strata studio.', body: 'A place for field notes, useful questions and experiments from the studio.',
-    image: '/stills/wide-art0.webp', imageAlt: 'A generative identity formed from nested geometric contours', sections: [
-      { eyebrow: 'Field notes', title: 'Ideas worth keeping', body: 'Short observations on digital design, product decisions and the details that make a tool easier to use.', image: '/stills/wide-art1.webp', imageAlt: 'A topographic digital landscape crossed by a beam of light' },
-      { eyebrow: 'Research log', title: 'Questions in the open', body: 'A record of what we are testing, what a prototype reveals and what is useful to try next.', image: '/stills/wide-art2.webp', imageAlt: 'A curtain of fine light strands in a dark room' },
+    slug: 'articles',
+    href: '/articles',
+    name: 'Articles',
+    title: 'Articles and notes',
+    description: 'Writing, observations and experiments from the Strata studio.',
+    body: 'A place for field notes, useful questions and experiments from the studio.',
+    image: '/stills/wide-art0.webp',
+    imageAlt: 'A generative identity formed from nested geometric contours',
+    sections: [
+      {
+        eyebrow: 'Field notes',
+        title: 'Ideas worth keeping',
+        body: 'Short observations on digital design, product decisions and the details that make a tool easier to use.',
+        image: '/stills/wide-art1.webp',
+        imageAlt: 'A topographic digital landscape crossed by a beam of light',
+      },
+      {
+        eyebrow: 'Research log',
+        title: 'Questions in the open',
+        body: 'A record of what we are testing, what a prototype reveals and what is useful to try next.',
+        image: '/stills/wide-art2.webp',
+        imageAlt: 'A curtain of fine light strands in a dark room',
+      },
     ],
   },
   {
-    slug: 'tools', href: '/tools', name: 'Tools', title: 'Tools and resources', description: 'Selected tools and resources for digital design and interactive development.', body: 'A growing collection of methods and small tools used in the studio.',
-    image: '/stills/wide3.webp', imageAlt: 'The Machine scene, with an articulated industrial mechanism', sections: [
-      { eyebrow: 'Prototypes', title: 'Small tools, clear uses', body: 'Focused utilities with a specific job, a simple setup and notes on where they fit in a real workflow.', image: '/stills/wide-art1.webp', imageAlt: 'A topographic digital landscape crossed by a beam of light' },
-      { eyebrow: 'Resources', title: 'Useful beyond the project', body: 'Reusable references, working files and practical notes that make the next build easier to approach.', image: '/stills/wide-art2.webp', imageAlt: 'A curtain of fine light strands in a dark room' },
+    slug: 'tools',
+    href: '/tools',
+    name: 'Tools',
+    title: 'Tools and resources',
+    description: 'Selected tools and resources for digital design and interactive development.',
+    body: 'A growing collection of methods and small tools used in the studio.',
+    image: '/stills/wide3.webp',
+    imageAlt: 'The Machine scene, with an articulated industrial mechanism',
+    sections: [
+      {
+        eyebrow: 'Prototypes',
+        title: 'Small tools, clear uses',
+        body: 'Focused utilities with a specific job, a simple setup and notes on where they fit in a real workflow.',
+        image: '/stills/wide-art1.webp',
+        imageAlt: 'A topographic digital landscape crossed by a beam of light',
+      },
+      {
+        eyebrow: 'Resources',
+        title: 'Useful beyond the project',
+        body: 'Reusable references, working files and practical notes that make the next build easier to approach.',
+        image: '/stills/wide-art2.webp',
+        imageAlt: 'A curtain of fine light strands in a dark room',
+      },
     ],
   },
   {
-    slug: 'credits', href: '/credits', name: 'Credits', title: 'Credits', description: 'Credits and acknowledgements for the Strata experience.', body: 'A record of the collaborators, tools and source material behind this experience.',
-    image: '/stills/wide-city.webp', imageAlt: 'A procedural city at night', sections: [
-      { eyebrow: 'People', title: 'The people behind the work', body: 'Project collaborators and their roles will be credited here when each case study is published.', image: '/stills/wide1.webp', imageAlt: 'A silver portrait in the Human Element scene' },
-      { eyebrow: 'Sources', title: 'Tools and acknowledgements', body: 'A clear record of the software, type licences and source material used in this experience.', image: '/stills/wide4.webp', imageAlt: 'A dark corridor opening into a bright portal' },
+    slug: 'credits',
+    href: '/credits',
+    name: 'Credits',
+    title: 'Credits',
+    description: 'Credits and acknowledgements for the Strata experience.',
+    body: 'A record of the collaborators, tools and source material behind this experience.',
+    image: '/stills/wide-city.webp',
+    imageAlt: 'A procedural city at night',
+    sections: [
+      {
+        eyebrow: 'People',
+        title: 'The people behind the work',
+        body: 'Project collaborators and their roles will be credited here when each case study is published.',
+        image: '/stills/wide1.webp',
+        imageAlt: 'A silver portrait in the Human Element scene',
+      },
+      {
+        eyebrow: 'Sources',
+        title: 'Tools and acknowledgements',
+        body: 'A clear record of the software, type licences and source material used in this experience.',
+        image: '/stills/wide4.webp',
+        imageAlt: 'A dark corridor opening into a bright portal',
+      },
     ],
   },
 ]
@@ -157,33 +276,65 @@ const en = {
   },
   language: 'English',
   title: 'Creative Studio',
-  description: 'Custom systems, bespoke websites and useful automation, designed and built by Strata for independent professionals and businesses.',
+  description:
+    'Custom systems, bespoke websites and useful automation, designed and built by Strata for independent professionals and businesses.',
   scenes,
   pages,
   aboutServicesLabel: 'Services',
   aboutServicesTitle: 'Digital work with a clear purpose.',
   aboutProcessLabel: 'Approach',
   aboutProcessTitle: 'A clear route from brief to launch',
-  aboutProcessDescription: 'The details change with the project. The sequence keeps decisions close to the problem.',
+  aboutProcessDescription:
+    'The details change with the project. The sequence keeps decisions close to the problem.',
   aboutProcess: [
-    { title: 'Understand', description: 'We learn what needs to change, who the work is for and what currently gets in the way.' },
-    { title: 'Set the scope', description: 'We define the essentials, map the experience and agree what a useful result looks like.' },
-    { title: 'Design & build', description: 'We shape the interface and the underlying system together, sharing working versions as the idea takes form.' },
-    { title: 'Test & hand over', description: 'We check the details across devices, document the setup and prepare the work for day-to-day use.' },
+    {
+      title: 'Understand',
+      description:
+        'We learn what needs to change, who the work is for and what currently gets in the way.',
+    },
+    {
+      title: 'Set the scope',
+      description:
+        'We define the essentials, map the experience and agree what a useful result looks like.',
+    },
+    {
+      title: 'Design & build',
+      description:
+        'We shape the interface and the underlying system together, sharing working versions as the idea takes form.',
+    },
+    {
+      title: 'Test & hand over',
+      description:
+        'We check the details across devices, document the setup and prepare the work for day-to-day use.',
+    },
   ],
   aboutPeopleTitle: 'Independent by design.',
   aboutPeopleLabel: 'Studio',
-  aboutPeopleDescription: 'Strata is currently founder-led. These entries are editable placeholders for the founder profile and future project collaborators.',
+  aboutPeopleDescription:
+    'Strata is currently founder-led. These entries are editable placeholders for the founder profile and future project collaborators.',
   aboutPeople: [
-    { name: 'Founder name', role: 'Digital systems & web development', description: 'Replace with your name, role and a short note on your experience.' },
-    { name: 'Collaborator 01', role: 'Design & art direction', description: 'Placeholder role; replace with a confirmed collaborator and contribution.' },
-    { name: 'Collaborator 02', role: 'Automation & engineering', description: 'Placeholder role; replace with a confirmed collaborator and contribution.' },
+    {
+      name: 'Founder name',
+      role: 'Digital systems & web development',
+      description: 'Replace with your name, role and a short note on your experience.',
+    },
+    {
+      name: 'Collaborator 01',
+      role: 'Design & art direction',
+      description: 'Placeholder role; replace with a confirmed collaborator and contribution.',
+    },
+    {
+      name: 'Collaborator 02',
+      role: 'Automation & engineering',
+      description: 'Placeholder role; replace with a confirmed collaborator and contribution.',
+    },
   ],
   budgetLabel: 'Indicative project budget',
   budgetPlaceholder: 'Choose a range',
   budgetSourceLabel: 'Banco Nación',
   budgetRateLoading: 'Checking the latest Banco Nación selling rate…',
-  budgetRateUnavailable: 'The rate is unavailable right now. You can still choose a USD range; the ARS equivalent can be confirmed in the proposal.',
+  budgetRateUnavailable:
+    'The rate is unavailable right now. You can still choose a USD range; the ARS equivalent can be confirmed in the proposal.',
   budgetRateLabel: 'Banco Nación selling rate',
   budgetDisclaimer: 'Indicative range only. The final proposal follows the project scope.',
   budgetEmailReference: 'Conversion reference at the time of inquiry',
@@ -196,13 +347,17 @@ const en = {
     { value: 'scope-first', label: 'Let’s scope it first', lower: 0, upper: 0 },
   ],
   sceneHeading: 'Scenes',
-  lab: {
-  },
+  lab: {},
   pagesHeading: 'Pages',
   contactShort: 'Contact',
   startProject: 'Start a project',
   socialLabels: {
-    linkedin: 'LinkedIn', x: 'X', instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', github: 'GitHub',
+    linkedin: 'LinkedIn',
+    x: 'X',
+    instagram: 'Instagram',
+    facebook: 'Facebook',
+    youtube: 'YouTube',
+    github: 'GitHub',
   },
   socialsLabel: 'Social links',
   unconfigured: 'link not configured',
@@ -280,51 +435,199 @@ const es: typeof en = {
   },
   language: 'Español',
   title: 'Estudio creativo',
-  description: 'Sistemas a medida, sitios web personalizados y automatización útil, diseñados e implementados por Strata para profesionales y empresas.',
+  description:
+    'Sistemas a medida, sitios web personalizados y automatización útil, diseñados e implementados por Strata para profesionales y empresas.',
   scenes: [
-    { ...scenes[0], name: 'Geometría imposible', purpose: 'Inicio', lines: ['Geometría', 'imposible'], description: 'Strata diseña e implementa sistemas a medida, sitios web personalizados y automatizaciones prácticas para profesionales y empresas.', action: 'Iniciar un proyecto' },
-    { ...scenes[1], name: 'El Laberinto', purpose: 'Recorrido espacial', lines: ['El', 'laberinto'], description: 'El recorrido de hormigón continúa hacia la entrada.' },
-    { ...scenes[2], name: 'La entrada', purpose: 'Propuesta', lines: ['Creamos', 'mundos', 'digitales'], description: 'Convertimos necesidades concretas del trabajo en herramientas digitales claras y bien construidas.', action: 'Conocé el estudio' },
-    { ...scenes[3], name: 'El factor humano', purpose: 'Equipo y enfoque', lines: ['Cuestionamos', 'lo establecido'], description: 'Trabajamos cerca de quienes usarán cada producto: una interfaz clara y una lógica confiable desde la base.', action: 'Ver proyectos' },
-    { ...scenes[4], name: 'Obras elegidas', purpose: 'Proyectos', lines: ['Obras elegidas'], description: 'Explorá conceptos de identidad generativa, investigación interactiva y experiencias espaciales.', action: 'Conocé el proceso' },
-    { ...scenes[5], name: 'La máquina', purpose: 'Proceso y tecnología', lines: ['La', 'máquina'], description: 'Unimos desarrollo, diseño de interfaces y automatización para crear herramientas a medida, útiles y fáciles de mantener.', action: 'Iniciar un proyecto' },
-    { ...scenes[6], name: 'La salida', purpose: 'Contacto', lines: ['¿Tenés', 'una idea?'], description: 'Contanos qué necesitás resolver, qué está trabando el trabajo y qué te gustaría cambiar.' },
+    {
+      ...scenes[0],
+      name: 'Geometría imposible',
+      purpose: 'Inicio',
+      lines: ['Geometría', 'imposible'],
+      description:
+        'Strata diseña e implementa sistemas a medida, sitios web personalizados y automatizaciones prácticas para profesionales y empresas.',
+      action: 'Iniciar un proyecto',
+    },
+    {
+      ...scenes[1],
+      name: 'El Laberinto',
+      purpose: 'Recorrido espacial',
+      lines: ['El', 'laberinto'],
+      description: 'El recorrido de hormigón continúa hacia la entrada.',
+    },
+    {
+      ...scenes[2],
+      name: 'La entrada',
+      purpose: 'Propuesta',
+      lines: ['Creamos', 'mundos', 'digitales'],
+      description:
+        'Convertimos necesidades concretas del trabajo en herramientas digitales claras y bien construidas.',
+      action: 'Conocé el estudio',
+    },
+    {
+      ...scenes[3],
+      name: 'El factor humano',
+      purpose: 'Equipo y enfoque',
+      lines: ['Cuestionamos', 'lo establecido'],
+      description:
+        'Trabajamos cerca de quienes usarán cada producto: una interfaz clara y una lógica confiable desde la base.',
+      action: 'Ver proyectos',
+    },
+    {
+      ...scenes[4],
+      name: 'Obras elegidas',
+      purpose: 'Proyectos',
+      lines: ['Obras elegidas'],
+      description:
+        'Explorá conceptos de identidad generativa, investigación interactiva y experiencias espaciales.',
+      action: 'Conocé el proceso',
+    },
+    {
+      ...scenes[5],
+      name: 'La máquina',
+      purpose: 'Proceso y tecnología',
+      lines: ['La', 'máquina'],
+      description:
+        'Unimos desarrollo, diseño de interfaces y automatización para crear herramientas a medida, útiles y fáciles de mantener.',
+      action: 'Iniciar un proyecto',
+    },
+    {
+      ...scenes[6],
+      name: 'La salida',
+      purpose: 'Contacto',
+      lines: ['¿Tenés', 'una idea?'],
+      description:
+        'Contanos qué necesitás resolver, qué está trabando el trabajo y qué te gustaría cambiar.',
+    },
   ],
   pages: [
-    { ...pages[0], name: 'Inicio', title: 'Geometría imposible', description: 'Sistemas a medida, sitios web personalizados y automatización práctica para profesionales y empresas.', body: 'Herramientas digitales claras para el trabajo real: sistemas a medida, sitios cuidados y automatizaciones con un propósito concreto.', imageAlt: 'Una ciudad procedural de noche' },
     {
-      ...pages[1], name: 'Nosotros', title: 'Sobre el estudio', description: 'Sistemas digitales a medida, sitios web personalizados y automatización práctica para profesionales y empresas.', body: 'Empezamos por el trabajo concreto: qué necesita más claridad, velocidad o facilidad de uso. Estrategia, diseño e implementación avanzan conectados, desde el primer brief hasta la entrega.', imageAlt: 'Un retrato plateado en la escena El factor humano',
+      ...pages[0],
+      name: 'Inicio',
+      title: 'Geometría imposible',
+      description:
+        'Sistemas a medida, sitios web personalizados y automatización práctica para profesionales y empresas.',
+      body: 'Herramientas digitales claras para el trabajo real: sistemas a medida, sitios cuidados y automatizaciones con un propósito concreto.',
+      imageAlt: 'Una ciudad procedural de noche',
+    },
+    {
+      ...pages[1],
+      name: 'Nosotros',
+      title: 'Sobre el estudio',
+      description:
+        'Sistemas digitales a medida, sitios web personalizados y automatización práctica para profesionales y empresas.',
+      body: 'Empezamos por el trabajo concreto: qué necesita más claridad, velocidad o facilidad de uso. Estrategia, diseño e implementación avanzan conectados, desde el primer brief hasta la entrega.',
+      imageAlt: 'Un retrato plateado en la escena El factor humano',
       sections: [
-        { eyebrow: 'Sistemas y automatización', title: 'Hacer que el trabajo fluya', body: 'Diseñamos sistemas a medida y automatizaciones útiles para la operación real de cada negocio. Mapeamos el proceso, conectamos las herramientas necesarias y construimos con un propósito claro.', image: '/stills/wide2.webp', imageAlt: 'Tres paneles de proyectos flotan en la escena Obras elegidas' },
-        { eyebrow: 'Sitios personalizados', title: 'Una web con dirección', body: 'Un sitio adaptable, con lenguaje visual propio, información clara y un recorrido directo hacia la acción que importa. Diseño e implementación como una sola pieza.', image: '/stills/wide3.webp', imageAlt: 'Un mecanismo industrial articulado en la escena La máquina' },
+        {
+          eyebrow: 'Sistemas y automatización',
+          title: 'Hacer que el trabajo fluya',
+          body: 'Diseñamos sistemas a medida y automatizaciones útiles para la operación real de cada negocio. Mapeamos el proceso, conectamos las herramientas necesarias y construimos con un propósito claro.',
+          image: '/stills/wide2.webp',
+          imageAlt: 'Tres paneles de proyectos flotan en la escena Obras elegidas',
+        },
+        {
+          eyebrow: 'Sitios personalizados',
+          title: 'Una web con dirección',
+          body: 'Un sitio adaptable, con lenguaje visual propio, información clara y un recorrido directo hacia la acción que importa. Diseño e implementación como una sola pieza.',
+          image: '/stills/wide3.webp',
+          imageAlt: 'Un mecanismo industrial articulado en la escena La máquina',
+        },
       ],
     },
     {
-      ...pages[2], name: 'Contacto', title: 'Iniciemos una conversación', description: 'Compartí una idea o el resumen de tu proyecto con Strata.', body: 'Contanos el objetivo, el contexto que ayude y la mejor forma de seguir la conversación.', imageAlt: 'Un corredor oscuro se abre a un portal luminoso',
+      ...pages[2],
+      name: 'Contacto',
+      title: 'Iniciemos una conversación',
+      description: 'Compartí una idea o el resumen de tu proyecto con Strata.',
+      body: 'Contanos el objetivo, el contexto que ayude y la mejor forma de seguir la conversación.',
+      imageAlt: 'Un corredor oscuro se abre a un portal luminoso',
       sections: [
-        { eyebrow: 'El brief', title: 'Empezar por el problema real', body: 'Un primer mensaje útil cuenta qué querés cambiar, para quién es el trabajo y qué está trabando el proceso hoy.', image: '/stills/wide0.webp', imageAlt: 'Arquitectura brutalista de acceso bajo un cielo oscuro' },
-        { eyebrow: 'Próximos pasos', title: 'Encontrar el siguiente movimiento', body: 'Revisamos el contexto, aclaramos lo que todavía está abierto y proponemos un próximo paso práctico.', image: '/stills/wide3.webp', imageAlt: 'Un mecanismo industrial articulado en la escena La máquina' },
+        {
+          eyebrow: 'El brief',
+          title: 'Empezar por el problema real',
+          body: 'Un primer mensaje útil cuenta qué querés cambiar, para quién es el trabajo y qué está trabando el proceso hoy.',
+          image: '/stills/wide0.webp',
+          imageAlt: 'Arquitectura brutalista de acceso bajo un cielo oscuro',
+        },
+        {
+          eyebrow: 'Próximos pasos',
+          title: 'Encontrar el siguiente movimiento',
+          body: 'Revisamos el contexto, aclaramos lo que todavía está abierto y proponemos un próximo paso práctico.',
+          image: '/stills/wide3.webp',
+          imageAlt: 'Un mecanismo industrial articulado en la escena La máquina',
+        },
       ],
     },
     {
-      ...pages[3], name: 'Artículos', title: 'Artículos y notas', description: 'Textos, observaciones y experimentos del estudio Strata.', body: 'Un espacio para notas de campo, preguntas útiles y experimentos del estudio.', imageAlt: 'Una identidad generativa formada por contornos geométricos',
+      ...pages[3],
+      name: 'Artículos',
+      title: 'Artículos y notas',
+      description: 'Textos, observaciones y experimentos del estudio Strata.',
+      body: 'Un espacio para notas de campo, preguntas útiles y experimentos del estudio.',
+      imageAlt: 'Una identidad generativa formada por contornos geométricos',
       sections: [
-        { eyebrow: 'Notas de campo', title: 'Ideas que vale guardar', body: 'Observaciones breves sobre diseño digital, decisiones de producto y detalles que vuelven más simple el uso de una herramienta.', image: '/stills/wide-art1.webp', imageAlt: 'Un paisaje digital topográfico atravesado por un haz de luz' },
-        { eyebrow: 'Bitácora de investigación', title: 'Preguntas abiertas', body: 'Un registro de lo que estamos probando, lo que revela un prototipo y qué conviene explorar después.', image: '/stills/wide-art2.webp', imageAlt: 'Una cortina de hilos de luz en una sala oscura' },
+        {
+          eyebrow: 'Notas de campo',
+          title: 'Ideas que vale guardar',
+          body: 'Observaciones breves sobre diseño digital, decisiones de producto y detalles que vuelven más simple el uso de una herramienta.',
+          image: '/stills/wide-art1.webp',
+          imageAlt: 'Un paisaje digital topográfico atravesado por un haz de luz',
+        },
+        {
+          eyebrow: 'Bitácora de investigación',
+          title: 'Preguntas abiertas',
+          body: 'Un registro de lo que estamos probando, lo que revela un prototipo y qué conviene explorar después.',
+          image: '/stills/wide-art2.webp',
+          imageAlt: 'Una cortina de hilos de luz en una sala oscura',
+        },
       ],
     },
     {
-      ...pages[4], name: 'Herramientas', title: 'Herramientas y recursos', description: 'Herramientas seleccionadas para diseño digital y desarrollo interactivo.', body: 'Una colección en crecimiento de métodos y herramientas que usamos en el estudio.', imageAlt: 'La escena La máquina con un mecanismo industrial articulado',
+      ...pages[4],
+      name: 'Herramientas',
+      title: 'Herramientas y recursos',
+      description: 'Herramientas seleccionadas para diseño digital y desarrollo interactivo.',
+      body: 'Una colección en crecimiento de métodos y herramientas que usamos en el estudio.',
+      imageAlt: 'La escena La máquina con un mecanismo industrial articulado',
       sections: [
-        { eyebrow: 'Prototipos', title: 'Herramientas pequeñas, usos claros', body: 'Utilidades enfocadas en una tarea, con una puesta en marcha sencilla y notas sobre cómo se integran a un flujo real.', image: '/stills/wide-art1.webp', imageAlt: 'Un paisaje digital topográfico atravesado por un haz de luz' },
-        { eyebrow: 'Recursos', title: 'Útiles más allá del proyecto', body: 'Referencias reutilizables, archivos de trabajo y notas prácticas para que el próximo desarrollo empiece con más claridad.', image: '/stills/wide-art2.webp', imageAlt: 'Una cortina de hilos de luz en una sala oscura' },
+        {
+          eyebrow: 'Prototipos',
+          title: 'Herramientas pequeñas, usos claros',
+          body: 'Utilidades enfocadas en una tarea, con una puesta en marcha sencilla y notas sobre cómo se integran a un flujo real.',
+          image: '/stills/wide-art1.webp',
+          imageAlt: 'Un paisaje digital topográfico atravesado por un haz de luz',
+        },
+        {
+          eyebrow: 'Recursos',
+          title: 'Útiles más allá del proyecto',
+          body: 'Referencias reutilizables, archivos de trabajo y notas prácticas para que el próximo desarrollo empiece con más claridad.',
+          image: '/stills/wide-art2.webp',
+          imageAlt: 'Una cortina de hilos de luz en una sala oscura',
+        },
       ],
     },
     {
-      ...pages[5], name: 'Créditos', title: 'Créditos', description: 'Créditos y agradecimientos de la experiencia Strata.', body: 'Un registro de las personas, herramientas y fuentes detrás de esta experiencia.', imageAlt: 'Una ciudad procedural de noche',
+      ...pages[5],
+      name: 'Créditos',
+      title: 'Créditos',
+      description: 'Créditos y agradecimientos de la experiencia Strata.',
+      body: 'Un registro de las personas, herramientas y fuentes detrás de esta experiencia.',
+      imageAlt: 'Una ciudad procedural de noche',
       sections: [
-        { eyebrow: 'Personas', title: 'Quiénes hacen el trabajo', body: 'Los colaboradores y sus roles se acreditarán cuando publiquemos cada caso de estudio.', image: '/stills/wide1.webp', imageAlt: 'Un retrato plateado en la escena El factor humano' },
-        { eyebrow: 'Fuentes', title: 'Herramientas y reconocimientos', body: 'Un registro claro del software, las licencias tipográficas y el material de origen de esta experiencia.', image: '/stills/wide4.webp', imageAlt: 'Un corredor oscuro se abre a un portal luminoso' },
+        {
+          eyebrow: 'Personas',
+          title: 'Quiénes hacen el trabajo',
+          body: 'Los colaboradores y sus roles se acreditarán cuando publiquemos cada caso de estudio.',
+          image: '/stills/wide1.webp',
+          imageAlt: 'Un retrato plateado en la escena El factor humano',
+        },
+        {
+          eyebrow: 'Fuentes',
+          title: 'Herramientas y reconocimientos',
+          body: 'Un registro claro del software, las licencias tipográficas y el material de origen de esta experiencia.',
+          image: '/stills/wide4.webp',
+          imageAlt: 'Un corredor oscuro se abre a un portal luminoso',
+        },
       ],
     },
   ],
@@ -332,26 +635,57 @@ const es: typeof en = {
   aboutServicesTitle: 'Diseño digital con un propósito claro.',
   aboutProcessLabel: 'Método',
   aboutProcessTitle: 'Del brief a la entrega, con dirección',
-  aboutProcessDescription: 'Cada proyecto tiene sus detalles. Esta secuencia mantiene las decisiones cerca del problema.',
+  aboutProcessDescription:
+    'Cada proyecto tiene sus detalles. Esta secuencia mantiene las decisiones cerca del problema.',
   aboutProcess: [
-    { title: 'Entender', description: 'Conocemos qué necesita cambiar, para quién es el trabajo y qué está trabando el proceso hoy.' },
-    { title: 'Definir el alcance', description: 'Acordamos lo esencial, trazamos el recorrido y definimos cómo reconocer un buen resultado.' },
-    { title: 'Diseñar y construir', description: 'Desarrollamos la interfaz y el sistema en conjunto, compartiendo versiones funcionales mientras la idea toma forma.' },
-    { title: 'Probar y entregar', description: 'Revisamos el trabajo en distintos dispositivos, documentamos la configuración y preparamos la entrega para el uso diario.' },
+    {
+      title: 'Entender',
+      description:
+        'Conocemos qué necesita cambiar, para quién es el trabajo y qué está trabando el proceso hoy.',
+    },
+    {
+      title: 'Definir el alcance',
+      description:
+        'Acordamos lo esencial, trazamos el recorrido y definimos cómo reconocer un buen resultado.',
+    },
+    {
+      title: 'Diseñar y construir',
+      description:
+        'Desarrollamos la interfaz y el sistema en conjunto, compartiendo versiones funcionales mientras la idea toma forma.',
+    },
+    {
+      title: 'Probar y entregar',
+      description:
+        'Revisamos el trabajo en distintos dispositivos, documentamos la configuración y preparamos la entrega para el uso diario.',
+    },
   ],
   aboutPeopleTitle: 'Independiente por diseño.',
   aboutPeopleLabel: 'Estudio',
-  aboutPeopleDescription: 'Hoy Strata funciona con dirección de una sola persona. Estos campos son placeholders para completar el perfil del fundador y futuras colaboraciones.',
+  aboutPeopleDescription:
+    'Hoy Strata funciona con dirección de una sola persona. Estos campos son placeholders para completar el perfil del fundador y futuras colaboraciones.',
   aboutPeople: [
-    { name: 'Nombre del fundador', role: 'Sistemas digitales y desarrollo web', description: 'Reemplazar por nombre, rol y una breve presentación profesional.' },
-    { name: 'Colaborador/a 01', role: 'Diseño y dirección de arte', description: 'Rol de ejemplo; completar cuando haya una colaboración confirmada.' },
-    { name: 'Colaborador/a 02', role: 'Automatización e ingeniería', description: 'Rol de ejemplo; completar cuando haya una colaboración confirmada.' },
+    {
+      name: 'Nombre del fundador',
+      role: 'Sistemas digitales y desarrollo web',
+      description: 'Reemplazar por nombre, rol y una breve presentación profesional.',
+    },
+    {
+      name: 'Colaborador/a 01',
+      role: 'Diseño y dirección de arte',
+      description: 'Rol de ejemplo; completar cuando haya una colaboración confirmada.',
+    },
+    {
+      name: 'Colaborador/a 02',
+      role: 'Automatización e ingeniería',
+      description: 'Rol de ejemplo; completar cuando haya una colaboración confirmada.',
+    },
   ],
   budgetLabel: 'Presupuesto orientativo',
   budgetPlaceholder: 'Elegí un rango',
   budgetSourceLabel: 'Banco Nación',
   budgetRateLoading: 'Consultando la última cotización vendedora del Banco Nación…',
-  budgetRateUnavailable: 'La cotización no está disponible ahora. Podés elegir un rango en USD y confirmar el equivalente en ARS al preparar la propuesta.',
+  budgetRateUnavailable:
+    'La cotización no está disponible ahora. Podés elegir un rango en USD y confirmar el equivalente en ARS al preparar la propuesta.',
   budgetRateLabel: 'Cotización vendedora del Banco Nación',
   budgetDisclaimer: 'Rango orientativo. La propuesta final depende del alcance del proyecto.',
   budgetEmailReference: 'Referencia de conversión al momento de la consulta',
@@ -364,13 +698,17 @@ const es: typeof en = {
     { value: 'scope-first', label: 'Prefiero conversar el alcance', lower: 0, upper: 0 },
   ],
   sceneHeading: 'Escenas',
-  lab: {
-  },
+  lab: {},
   pagesHeading: 'Páginas',
   contactShort: 'Contacto',
   startProject: 'Iniciar un proyecto',
   socialLabels: {
-    linkedin: 'LinkedIn', x: 'X', instagram: 'Instagram', facebook: 'Facebook', youtube: 'YouTube', github: 'GitHub',
+    linkedin: 'LinkedIn',
+    x: 'X',
+    instagram: 'Instagram',
+    facebook: 'Facebook',
+    youtube: 'YouTube',
+    github: 'GitHub',
   },
   socialsLabel: 'Redes sociales',
   unconfigured: 'enlace sin configurar',
@@ -382,7 +720,8 @@ const es: typeof en = {
   messageLabel: 'Mensaje',
   sendBrief: 'Preparar correo',
   emailNotConfigured: 'Todavía no se configuró el correo de contacto del estudio.',
-  emailDraftOpened: 'Se abrió un borrador en tu aplicación de correo. Enviá el mensaje para completar el contacto.',
+  emailDraftOpened:
+    'Se abrió un borrador en tu aplicación de correo. Enviá el mensaje para completar el contacto.',
   menuLabel: 'Navegación del sitio',
   backHome: 'Volver al estudio',
   areas: ['Ingeniería', 'Experiencia', 'Inteligencia', 'Automatización', 'Investigación'],
@@ -409,7 +748,8 @@ const es: typeof en = {
   cinema: 'Intro cinematográfica',
   mirrorTitle: 'El reflejo',
   mirrorQuestion: '¿Qué ves cuando la superficie te devuelve la mirada?',
-    mirrorPrivacy: 'Tu imagen en vivo queda en este dispositivo y aparece en el agua durante el recorrido.',
+  mirrorPrivacy:
+    'Tu imagen en vivo queda en este dispositivo y aparece en el agua durante el recorrido.',
   mirrorEnable: 'Activar cámara',
   mirrorCapture: 'Capturar reflejo',
   mirrorSkip: 'Continuar sin cámara',
