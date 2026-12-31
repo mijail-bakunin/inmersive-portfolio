@@ -8,7 +8,7 @@
 
 **Art direction meets graphics programming. A portfolio experienced as a world, not a collection of pages.**
 
-[Explore the live experience](https://strata-tau-nine.vercel.app) · [Architecture](#-architecture) · [Getting started](#-local-development) · [Engineering](#-engineering--delivery)
+[Explore the live experience](https://strata-tau-nine.vercel.app) · [Architecture](#section-architecture) · [Getting started](#section-local-development) · [Engineering](#section-engineering-delivery)
 
 <a href="https://strata-tau-nine.vercel.app"><img src="https://raw.githubusercontent.com/mijail-bakunin/inmersive-portfolio/master/public/stills/wide-city.webp" alt="Impossible Geometry — Strata cityscape" width="100%"></a>
 
@@ -91,7 +91,9 @@ The brand is provisional and the three featured works are fictional concepts. No
 
 ## 🧭 Contents
 
-[Experience](#-the-experience) · [Local development](#-local-development) · [Controls](#-navigation-and-interaction) · [Customization](#-customization) · [Architecture](#-architecture) · [Testing](#-testing-and-diagnostics) · [Engineering](#-engineering--delivery) · [Technology index](#-technology--capability-index) · [Roadmap](#-roadmap) · [Licensing](#-contributing-security--licensing)
+[Experience](#section-experience) · [Local development](#section-local-development) · [Controls](#section-navigation-and-interaction) · [Customization](#section-customization) · [Architecture](#section-architecture) · [Testing](#section-testing-and-diagnostics) · [Engineering](#section-engineering-delivery) · [Technology index](#section-technology-capability-index) · [Roadmap](#section-roadmap) · [Licensing](#section-contributing-security-licensing)
+
+<a name="section-experience"></a>
 
 ## 🗺️ The experience
 
@@ -131,9 +133,15 @@ In the labyrinth, Up/W and Down/S move forward and backward. Left/A and Right/D 
 
 The altar chamber features fluted columns, two bull reliefs and a ring pierced by light. Rain creates ripples across the floor and water. When approaching the monolith head-on, the hand rests on its bronze edge. Release forward movement to observe the reflection. Continue forward to submerge and emerge in The Entrance, or move backward to return to the chamber. The camera icon enables live video with explicit permission. Video is processed on-device, a generated portrait is used when no face is detected, and the camera stops when leaving the labyrinth.
 
+<a name="section-local-development"></a>
+
 ## 🚀 Local development
 
-Use Node.js 24 and npm 11. The original master documentation records Node.js 24.22.3 and npm 11.19.1 as a tested environment. The production and CI runtime is standardized on Node.js 24.x. Run the following commands from the repository root:
+Use Node.js 24.x and npm 11.x. The Node.js runtime is standardized across local development, continuous integration and production deployment.
+
+Local validation has been performed using Node.js 24.11.1 and npm 11.6.4. Install dependencies from the committed lockfile to ensure reproducible builds.
+
+Run the following commands from the repository root:
 
 ```sh
 npm ci
@@ -173,6 +181,8 @@ New visits start in English and dark mode. Language and theme preferences are st
 
 All editable site copy lives in `src/config/site.ts`, including titles, projects, contact messages, controls and accessible names. To add a language, duplicate the `es` block, retain the `typeof en` type, translate the strings and register the new language code in `catalog`. The selector updates from its keys. See [CONTENT_AND_CONFIG.md](docs/CONTENT_AND_CONFIG.md) for an example and consistency tests.
 
+<a name="section-navigation-and-interaction"></a>
+
 ## 🎮 Navigation and interaction
 
 - The intro plays automatically. Left/right arrow keys rewind and advance it. Navigate scenes using the mouse wheel, vertical gestures, arrow keys, Page Up/Down, Home and End. Keyboard jumps last 480 ms.
@@ -182,6 +192,8 @@ All editable site copy lives in `src/config/site.ts`, including titles, projects
 - In The Exit, the form validates name, email, project type and message. Once the email address is configured in `src/config/site.ts`, it prepares a message in the visitor's email application. The site has no dedicated mail delivery service.
 - The bars icon plays or pauses music. Enabling it reveals a volume control; audio fades when the tab loses visibility.
 - The header menu opens site pages. Quality adapts automatically, and the system respects `prefers-reduced-motion`.
+
+<a name="section-customization"></a>
 
 ## 🛠️ Customization
 
@@ -206,6 +218,8 @@ The staging is designed for three works. To add a fourth panel, extend the shade
 
 Replace the `REPLACE_WITH_` fields with an email address and HTTPS links. The six footer icons remain dimmed until their URLs are configured. Set `NEXT_PUBLIC_SITE_URL` to the published domain to enable canonical URLs and absolute metadata addresses. The Open Graph image uses the local city view. Copy and branding are configurable; the symbol is drawn in `SiteChrome.tsx` and the app favicon.
 
+<a name="section-architecture"></a>
+
 ## 🏗️ Architecture
 
 - The App Router page mounts the HTML interface and defers loading the 3D module until the client. Navigation maintains a single persistent Three.js canvas. `THREE.Timer` measures frame intervals and synchronizes with tab visibility. The initial WebGL2 check uses a temporary context that is released before the experience begins.
@@ -215,6 +229,8 @@ Replace the `REPLACE_WITH_` fields with an email address and HTTPS links. The si
 - The Human Element renders the local portrait as a texture on a subdivided mesh with luminance-derived depth. The grid and glitches are applied in GLSL; the particle cloud is sampled from the image silhouette and displaced on the GPU. Reconstruction does not depend on integrating a physics simulation.
 - Reflections are produced by mirroring the camera relative to the floor, hiding the floor and rendering at a lower resolution. Materials use GLSL-based lighting. Contact shadows and fog are artistic approximations.
 - A custom GLSL compositor keeps the two viewpoints together throughout the journey. Post-processing packages remain available for experiments with additional passes outside the current loop. Native Pointer Events handle pressing and dragging. Leva loads only in development.
+
+<a name="section-testing-and-diagnostics"></a>
 
 ## 🧪 Testing and diagnostics
 
@@ -234,6 +250,32 @@ npm run test:e2e
 - `/?measure` exposes the canvas attributes `data-resources`, `data-pose`, `data-offset`, `data-take`, `data-blend`, `data-focus`, `data-expanded`, `data-proximity` and `data-dispersion` for testing.
 - `npm run format` applies Prettier to source code and tests.
 
+### Technology versions
+
+The following versions reflect the committed package manifest.
+
+| Technology | Version |
+| --- | --- |
+| Strata | 0.1.0 |
+| Node.js | 24.x |
+| Next.js | 16.5.3 |
+| React | 19.3.1 |
+| Three.js | 0.187.0 |
+| React Three Fiber | 9.8.2 |
+| React Three Drei | 10.7.9 |
+| TypeScript | 6.0.3 |
+| GSAP | 3.15.1 |
+| Lenis | 1.3.32 |
+| Zustand | 5.1.0 |
+| Postprocessing | 6.39.6 |
+| Playwright | 1.66.1 |
+| ESLint | 10.17.0 |
+| Prettier | 3.10.3 |
+| axe-core Playwright integration | 4.14.1 |
+| Sharp | 0.35.6 |
+
+See [package.json](package.json) and [package-lock.json](package-lock.json) for the complete dependency specification.
+
 ## 📚 Documentation
 
 | Document | Purpose |
@@ -242,12 +284,20 @@ npm run test:e2e
 | [TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md) | Understand camera poses and resource management |
 | [QUALITY_CHECKLIST.md](docs/QUALITY_CHECKLIST.md) | Repeat the test suite |
 | [VALIDATION.md](docs/VALIDATION.md) | Review results and limitations |
+| [ART_DIRECTION.md](docs/ART_DIRECTION.md) | Understand the visual direction |
+| [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Review the implementation plan |
+| [CONTENT_AND_CONFIG.md](docs/CONTENT_AND_CONFIG.md) | Configure content and translations |
+| [ASSET_INVENTORY.md](docs/licenses/ASSET_INVENTORY.md) | Review visual asset provenance |
+| [DEPENDENCY_LICENSES.md](docs/licenses/DEPENDENCY_LICENSES.md) | Review the dependency license inventory |
+| [Historical captures](docs/captures) | Explore visual development iterations |
 
 ## ⚠️ Current scope and limitations
 
 The sculpture is stylized and consists of independent surfaces. The machine is a kinematic choreography. The opening, reflections and panels are generated through code. On devices without WebGL2, visitors can navigate, browse works and compose a contact message using still views. See [VALIDATION.md](docs/VALIDATION.md) for motion, reflection quality and resource consumption on real devices.
 
 The source-code download shown in the private delivery view is enabled only in that build. The normal installation does not expose a source-code archive on the website. Do not upload a ZIP archive to `public` when deploying.
+
+<a name="section-engineering-delivery"></a>
 
 ## ⚙️ Engineering & delivery
 
@@ -286,6 +336,8 @@ The rendering strategy uses a persistent canvas, adaptive quality, cached scenes
 ### Performance measurement strategy
 
 The existing diagnostics expose resource counts and camera state for regression testing. Future benchmarking should distinguish initial loading, frame pacing, GPU resource stability, mobile thermal constraints and accessibility. Proposed targets are not measured results; the validation documentation remains the reference for reproducible observations.
+
+<a name="section-technology-capability-index"></a>
 
 ## 🧰 Technology & capability index
 
@@ -409,16 +461,21 @@ The existing diagnostics expose resource counts and camera state for regression 
 
 </div>
 
+<a name="section-roadmap"></a>
+
 ## 🗓️ Roadmap
 
 - [x] Core CI, browser testing and dependency security workflows
 - [x] Protected production and integration branches
 - [x] Production deployment and canonical site URL
-- [ ] Complete remaining dependency updates and synchronize branches
+- [x] Complete the current Dependabot update cycle
+- [x] Complete post-merge validation of production changes integrated into the development branch
 - [ ] Finalize GitHub Projects automation and engineering backlog
 - [ ] Establish measured performance and coverage baselines
 - [ ] Refine scenes, mobile experience and replace fictional projects with verified work
 - [ ] Establish release automation and public release milestones
+
+<a name="section-contributing-security-licensing"></a>
 
 ## 🤝 Contributing, security & licensing
 
