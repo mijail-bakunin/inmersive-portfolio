@@ -5,12 +5,12 @@ ${registerPortrait}
 uniform sampler2D portrait;
 uniform float time,pressure,pulse;
 uniform vec2 cursor;
-varying vec2 portraitUv, skinUv, muscleUv, boneUv;
+varying vec2 portraitUv, muscleUv, boneUv;
 varying float imageLight;
 float hash(vec2 p){return fract(sin(dot(p,vec2(13.11,73.983)))*43758.5453);}
 void main(){
   portraitUv=uv;
-  registerLayers(uv,skinUv,muscleUv,boneUv);
+  registerLayers(uv,muscleUv,boneUv);
   vec3 p=position;
   imageLight=dot(texture2D(portrait,uv).rgb,vec3(.2126,.7152,.0722));
   float distanceToCursor=length((uv-cursor)*vec2(1.,1.45));
@@ -28,7 +28,7 @@ uniform sampler2D portrait;
 uniform float amount,held,pressure,pulse,phase,time,daylight;
 uniform vec2 cursor;
 uniform vec2 flow;
-varying vec2 portraitUv, skinUv, muscleUv, boneUv;
+varying vec2 portraitUv, muscleUv, boneUv;
 varying float imageLight;
 float hash(vec2 p){return fract(sin(dot(p,vec2(13.11,73.983)))*43758.5453);}
 ${facialStages}
@@ -68,31 +68,26 @@ void main(){
   source.g=texture2D(portrait,uv+liquidOffset+vec2(cyberGlitch*.002,0.)).g;
   source.b=texture2D(portrait,uv+liquidOffset-vec2(shift*1.45+cyberGlitch*.02,0.)).b;
   float lum=mix(dot(source,vec3(.2126,.7152,.0722)),imageLight,.08);
-  float tone=pow(max(lum,0.),.62);
-  vec4 surface=vec4(vec3(.014,.014,.022)+tone*vec3(.52,.5,.58),smoothstep(.008,.035,lum));
+  vec4 surface=vec4(marbleTone(lum),smoothstep(.008,.035,lum));
   float edge=tissueEdge(uv);
-  vec4 progress=layerTravel(amount);
-  vec4 revealLayer=smoothstep(vec4(edge-.046),vec4(edge+.046),progress);
+  vec3 progress=layerTravel(amount);
+  vec3 revealLayer=smoothstep(vec3(edge-.046),vec3(edge+.046),progress);
   vec2 distortion=liquidOffset+vec2(shift*.46,0.);
   if(progress.x>0. && progress.y<1.) {
-    surface=mix(surface,photoLayer(texture2D(skinTex,skinUv+distortion).rgb),revealLayer.x);
+    surface=mix(surface,photoLayer(texture2D(muscleTex,muscleUv+distortion).rgb,muscleExposure),revealLayer.x);
   }
-  if(progress.y>0. && progress.z<1.) {
-    surface=mix(surface,photoLayer(texture2D(muscleTex,muscleUv+distortion).rgb),revealLayer.y);
-  }
-  if(progress.z>0.) {
-    surface=mix(surface,photoLayer(texture2D(boneTex,boneUv+distortion).rgb),revealLayer.z);
+  if(progress.y>0.) {
+    surface=mix(surface,photoLayer(texture2D(boneTex,boneUv+distortion).rgb,boneExposure),revealLayer.y);
   }
   // Only key out the background near the contour. The deep shadows around
   // eyes, nostrils and lips are part of the image, even against ivory.
   float interior=1.-smoothstep(.82,1.,length((uv-vec2(.51,.515))*vec2(2.68,2.97)));
-  float mask=max(surface.a,interior)*(1.-revealLayer.w);
+  float mask=max(surface.a,interior)*(1.-revealLayer.z);
   float dissolve=hoverField*.96*(1.-held);
   if(mask<.012 || dissolve>edge)discard;
   float fracture=1.-smoothstep(.006,.046,abs(dissolve-edge));
-  vec4 distanceToEdge=abs(progress-edge);
-  vec2 nearest=min(distanceToEdge.xy,distanceToEdge.zw);
-  float flake=1.-smoothstep(.005,.055,min(nearest.x,nearest.y));
+  vec3 distanceToEdge=abs(progress-edge);
+  float flake=1.-smoothstep(.005,.055,min(distanceToEdge.x,min(distanceToEdge.y,distanceToEdge.z)));
   vec3 c=surface.rgb+vec3(.15,.115,.085)*flake;
   float fringe=burst*.2+slice*pressure*.06+cyberGlitch*.32;
   c.r+=max(0.,source.r-source.g)*fringe*.14;
@@ -137,24 +132,21 @@ varying float released;
 varying float stageVisibility;
 ${facialStages}
 void main(){
-  vec2 skinUv, muscleUv, boneUv;
-  registerLayers(imageUv,skinUv,muscleUv,boneUv);
-  vec4 progress=layerTravel(amount);
+  vec2 muscleUv, boneUv;
+  registerLayers(imageUv,muscleUv,boneUv);
+  vec3 progress=layerTravel(amount);
   float edge=tissueEdge(imageUv);
   float wave=progress.x;
-  if(amount<.23) {
+  if(amount<.46) {
     float luma=dot(texture2D(portrait,imageUv).rgb,vec3(.2126,.7152,.0722));
     vec3 stone=vec3(.28,.29,.34)+vec3(.09,.035,.19)*smoothstep(.08,.5,luma);
     particleColor=vec4(stone,smoothstep(.008,.035,luma));
-  } else if(amount<.46) {
-    particleColor=photoLayer(texture2D(skinTex,skinUv).rgb);
-    wave=progress.y;
   } else if(amount<.79) {
-    particleColor=photoLayer(texture2D(muscleTex,muscleUv).rgb);
-    wave=progress.z;
+    particleColor=photoLayer(texture2D(muscleTex,muscleUv).rgb,muscleExposure);
+    wave=progress.y;
   } else {
-    particleColor=photoLayer(texture2D(boneTex,boneUv).rgb);
-    wave=progress.w;
+    particleColor=photoLayer(texture2D(boneTex,boneUv).rgb,boneExposure);
+    wave=progress.z;
   }
   float age=max(0.,wave-edge);
   released=smoothstep(edge-.055,edge+.04,wave);

@@ -18,11 +18,11 @@ test('marble waits for a hold, reaches bone at two seconds and clears at 3.5 sec
   assert.equal(face.update(false, 10600, false), 0)
 })
 
-test('a stalled frame cannot skip skin, muscles, bone or dust', () => {
+test('a stalled frame cannot skip muscles, bone or dust', () => {
   const face = new FaceTimeline()
   face.update(true, 100, false)
-  const frames = [5000, 5020, 5040, 5060, 5080].map((now) => face.update(true, now, false))
-  assert.deepEqual(frames, [0.22, 0.44, 0.77, 0.94, 1])
+  const frames = [5000, 5020, 5040, 5060].map((now) => face.update(true, now, false))
+  assert.deepEqual(frames, [0.35, 0.77, 0.94, 1])
 })
 
 test('pressing again during reconstruction resumes from the visible layer', () => {
@@ -46,7 +46,7 @@ test('reduced motion shows only the still layers while held', () => {
     const amount = face.update(true, now, true)
     if (amount !== layers.at(-1)) layers.push(amount)
   }
-  assert.deepEqual(layers, [0.22, 0.44, 0.77, 1])
+  assert.deepEqual(layers, [0.35, 0.77, 1])
   face.update(false, 8700, true)
   assert.equal(face.update(false, 9700, true), 0)
 })

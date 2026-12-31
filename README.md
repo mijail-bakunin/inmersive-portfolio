@@ -186,7 +186,7 @@ All editable site copy lives in `src/config/site.ts`, including titles, projects
 ## 🎮 Navigation and interaction
 
 - The intro plays automatically. Left/right arrow keys rewind and advance it. Navigate scenes using the mouse wheel, vertical gestures, arrow keys, Page Up/Down, Home and End. Keyboard jumps last 480 ms.
-- In The Human Element, the pointer drags particles through a fluid field, with a small wireframe patch and localized glitches. Clicking produces a brief impulse. The face follows the cursor. Hold the face, the + button or the + key to reveal skin, muscles and tendons, then bone. The skull appears around two seconds into the hold and disperses into dust by 3.5 seconds. Release to reconstruct the face.
+- In The Human Element, the pointer drags particles through a fluid field, with a small wireframe patch and localized glitches. Clicking produces a brief impulse. The face follows the cursor. Hold the face, the + button or the + key to reveal muscles and tendons, then bone, in the tones of the opening marble. The skull appears around two seconds into the hold and disperses into dust by 3.5 seconds. Release to reconstruct the face.
 - In Selected Works, select a panel to open its full-screen detail view. Use its arrows, left/right keys or a swipe to switch projects. The × icon or Escape closes the view and restores focus.
 - In The Machine, follow the conveyor between two rows of 16 articulated arms toward the original reactor. On desktop, hovering over areas changes the phase of the arms and core.
 - In The Exit, the form validates name, email, project type and message. Once the email address is configured in `src/config/site.ts`, it prepares a message in the visitor's email application. The site has no dedicated mail delivery service.
@@ -201,7 +201,7 @@ All editable site copy lives in `src/config/site.ts`, including titles, projects
 | --- | --- |
 | `src/config/site.ts` | Name, copy, projects, sample pages, social links and contact |
 | `public/images/luminous-echoe-medium-shot.webp` | Supplied reference portrait; texture for The Human Element |
-| `public/images/face/` | Three AI-assisted edits of the supplied portrait for the skin, muscles and skull |
+| `public/images/face/` | Two AI-assisted edits of the supplied portrait for the muscles and skull |
 | `src/config/quality.ts` | DPR limits, dust and dispersion densities, reflection resolution, curve, exposure and grain |
 | `src/app/globals.css` | Interface CSS variables, typography, sizes and responsive layout |
 | `src/experience/transition.ts` | Key points, camera path and transition segments |

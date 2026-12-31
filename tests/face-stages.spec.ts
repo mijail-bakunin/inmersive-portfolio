@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises'
 import { room } from '../src/experience/transition'
 import { visitScene } from './visitScene'
 
-test('holding reveals skin, muscles, the skull and dust, then rebuilds', async ({ page }, info) => {
+test('holding reveals muscles, the skull and dust, then rebuilds', async ({ page }, info) => {
   test.setTimeout(150_000)
   await page.setViewportSize({ width: 800, height: 600 })
   const errors: string[] = []
@@ -26,8 +26,7 @@ test('holding reveals skin, muscles, the skull and dust, then rebuilds', async (
   // A round trip to Playwright may take longer than a layer stays visible.
   const stages = [
     ['portrait', 0, 0],
-    ['skin', 0.19, 0.24],
-    ['muscles', 0.4, 0.48],
+    ['muscles', 0.32, 0.48],
     ['skull', 0.74, 0.81],
     ['dust', 0.9, 0.98],
   ] as const
@@ -60,7 +59,8 @@ test('holding reveals skin, muscles, the skull and dust, then rebuilds', async (
   }
   expect(Object.keys(frames)).toEqual(stages.map(([name]) => name))
   expect(new Set(Object.values(frames)).size).toBe(stages.length)
-  for (const layer of ['skin', 'muscles', 'bone']) {
+  expect(requests).not.toContain('/images/face/skin.webp')
+  for (const layer of ['muscles', 'bone']) {
     expect(requests).toContain('/images/face/' + layer + '.webp')
   }
   expect([...requests].filter((path) => /^\/generated\/skull.*\.bin$/.test(path))).toEqual([])

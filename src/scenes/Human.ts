@@ -86,7 +86,6 @@ export function human(k: Kit) {
     pulse: { value: 0 },
     amount: { value: 0 },
     held: { value: 0 },
-    skinTex: loadLayer(site.faceLayers.skin),
     muscleTex: loadLayer(site.faceLayers.muscles),
     boneTex: loadLayer(site.faceLayers.bone),
   }

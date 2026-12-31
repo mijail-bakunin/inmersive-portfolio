@@ -2,9 +2,9 @@
 
 ## The Human Element — etapas de disolución
 
-Al mantener pulsado el rostro, el control «+» o la tecla «+», el mármol se fragmenta y aparece la piel. Le siguen los músculos y los tendones. El cráneo queda a la vista hacia los dos segundos y termina de deshacerse en polvo a los 3,5 segundos. Al soltar, se recorre el camino inverso. El movimiento reducido conserva las etapas como imágenes fijas.
+Al mantener pulsado el rostro, el control «+» o la tecla «+», el mármol se fragmenta y revela los músculos y los tendones con la paleta del mármol original. El cráneo queda a la vista hacia los dos segundos y termina de deshacerse en polvo a los 3,5 segundos. Al soltar, se recorre el camino inverso. El movimiento reducido conserva las etapas como imágenes fijas.
 
-Las tres capas son ediciones del retrato de mármol aportado por el usuario. Comparten el encuadre, la dirección de la mirada, la luz y el relieve. Las órbitas, la base de la nariz, la boca y el mentón sirven de referencia para ajustar su ubicación. El contorno cambia al perderse el pelo y los tejidos. La anatomía es una interpretación artística.
+Las dos capas anatómicas son ediciones del retrato de mármol aportado por el usuario. Comparten el encuadre, la dirección de la mirada, la luz y el relieve. Las órbitas, la base de la nariz, la boca y el mentón sirven de referencia para ajustar su ubicación. El contorno cambia al perderse el pelo y los tejidos. La anatomía es una interpretación artística.
 
 Los números del margen derecho recorren las escenas intermedias y sus transiciones. Al llegar al destino se completa su movimiento de cámara propio.
 

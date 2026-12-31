@@ -3,7 +3,8 @@ const bone = 0.77
 const revealMs = 2000
 const dustMs = 1500
 const returnMs = 850
-const stops = [0.22, 0.44, bone, 0.94]
+const muscle = 0.35
+const stops = [muscle, bone, 0.94]
 
 function progressAt(ms: number) {
   return ms <= revealMs
@@ -34,7 +35,7 @@ export class FaceTimeline {
       this.amount = reduced ? 0 : Math.max(0, this.releasedAt - elapsed / returnMs)
     } else {
       let target = progressAt(elapsed)
-      if (reduced) target = target < 0.34 ? 0.22 : target < 0.64 ? 0.44 : target < 0.94 ? bone : 1
+      if (reduced) target = target < 0.64 ? muscle : target < 0.94 ? bone : 1
       // Keep one complete frame of each material even if a slow frame spans its entire hold.
       for (const stop of stops) {
         if (this.amount < stop && target >= stop && !(reduced && stop === 0.94)) {

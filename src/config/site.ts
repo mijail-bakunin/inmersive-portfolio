@@ -15,7 +15,6 @@ export const site = {
   exchangeRateUrl: 'https://www.bna.com.ar/Cotizador/HistoricoPrincipales?id=billetes',
   portrait: '/images/luminous-echoe-medium-shot.webp',
   faceLayers: {
-    skin: '/images/face/skin.webp',
     muscles: '/images/face/muscles.webp',
     bone: '/images/face/bone.webp',
   },
