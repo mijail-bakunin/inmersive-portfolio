@@ -5,8 +5,7 @@ import { site } from '@/config/site'
 import { levels } from '@/config/quality'
 import { rng } from '@/lib/math'
 import { common } from '@/shaders/environment'
-import { facialAnatomyTexture } from './FacialAnatomy'
-import { attachSkull } from './Skull'
+import { FaceTimeline } from '@/experience/faceTimeline'
 import {
   portraitDustFragment,
   portraitDustVertex,
@@ -65,6 +64,21 @@ export function human(k: Kit) {
   const head = k.group([2.57, 3.82, 1])
   k.portraitHead = head
   k.portraitSize.set(portraitWidth * 1.08, portraitHeight * 1.08)
+  const timeline = new FaceTimeline()
+  const loader = new T.TextureLoader()
+  let pendingLayers = Object.keys(site.faceLayers).length
+  function loadLayer(path: string) {
+    const texture = loader.load(
+      path,
+      () => {
+        pendingLayers--
+      },
+      undefined,
+      (error) => console.error('Could not prepare portrait layer', path, error),
+    )
+    texture.colorSpace = T.SRGBColorSpace
+    return { value: k.trackTexture(texture) }
+  }
   const params = {
     cursor: { value: new T.Vector2(0.5, 0.5) },
     flow: { value: new T.Vector2() },
@@ -72,9 +86,9 @@ export function human(k: Kit) {
     pulse: { value: 0 },
     amount: { value: 0 },
     held: { value: 0 },
-    anatomy: { value: k.trackTexture(facialAnatomyTexture()) },
+    muscleTex: loadLayer(site.faceLayers.muscles),
+    boneTex: loadLayer(site.faceLayers.bone),
   }
-  const skull = attachSkull(k, head, params.amount)
   const portraitGeometry = k.geometry(
     'portrait-image',
     () => new T.PlaneGeometry(portraitWidth, portraitHeight, 144, 216),
@@ -89,7 +103,7 @@ export function human(k: Kit) {
   let portraitMaterial: T.ShaderMaterial | null = null
 
   const portrait = k.trackTexture(
-    new T.TextureLoader().load(
+    loader.load(
       site.portrait,
       (texture) => {
         if (!(texture.image instanceof HTMLImageElement)) {
@@ -186,31 +200,18 @@ export function human(k: Kit) {
   let lastCursorX = 0.5
   let lastCursorY = 0.5
   let cursorReady = false
-  let lastHoldTime = 0
   k.ticks.push((time, dt, offset) => {
     const active = k.active && !get().menu
-    const holding = active && motion.hold
-    if (holding) {
-      const now = performance.now()
-      const elapsed = lastHoldTime ? Math.min(1, (now - lastHoldTime) / 1000) : 0
-      // Fracture the marble immediately, then give each layer time to read.
-      const duration = params.amount.value >= 0.82 ? 13 : 7.8
-      const next = get().reduced
-        ? 0.77
-        : Math.min(1, Math.max(0.115, params.amount.value) + elapsed / duration)
-      params.amount.value = skull.ready ? next : Math.min(0.46, next)
-      lastHoldTime = now
-    } else {
-      lastHoldTime = 0
-      params.amount.value = T.MathUtils.damp(params.amount.value, 0, get().reduced ? 18 : 3.7, dt)
-    }
+    const holding = active && motion.hold && particlesReady && pendingLayers === 0
+    params.amount.value = timeline.update(holding, performance.now(), get().reduced)
     k.dispersed = params.amount.value
     params.held.value = Number(holding)
-    skull.update(params.amount.value, k.quality)
-    if (params.amount.value < 0.002) params.amount.value = 0
+    const inspecting = active && motion.over && motion.inside && !get().reduced
+    // Keep the local CRT response subtle once the visitor is examining the anatomy.
+    const localStrength = 1 - 0.84 * T.MathUtils.smoothstep(params.amount.value, 0.04, 0.18)
     params.pressure.value = T.MathUtils.damp(
       params.pressure.value,
-      active && motion.over && motion.inside && !get().reduced ? 1 : 0,
+      inspecting ? localStrength : 0,
       6,
       dt,
     )
@@ -234,7 +235,6 @@ export function human(k: Kit) {
       cursorReady = false
     }
     params.pulse.value = T.MathUtils.damp(params.pulse.value, motion.facePulse, 12, dt)
-    const inspecting = active && motion.over && motion.inside && !get().reduced
     const localX = T.MathUtils.clamp(motion.contactX / (portraitWidth * 0.5), -1, 1)
     const localY = T.MathUtils.clamp(motion.contactY / (portraitHeight * 0.5), -1, 1)
     inspection.yaw = T.MathUtils.damp(inspection.yaw, inspecting ? localX * 0.18 : 0, 3.6, dt)
