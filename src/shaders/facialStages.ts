@@ -1,56 +1,46 @@
-// Shared by the surface and particles so a hole releases its own material.
-export const facialStages = `
-float ellipseDistance(vec2 p,vec2 center,vec2 radius,float tilt){
-  vec2 q=p-center;
-  q.x+=q.y*tilt;
-  return length(q/radius);
-}
-float faceOutline(vec2 p){
-  float y=p.y;
-  float left=mix(.48,.32,smoothstep(.29,.40,y));
-  left=mix(left,.245,smoothstep(.40,.53,y));
-  left=mix(left,.285,smoothstep(.57,.69,y));
-  left=mix(left,.36,smoothstep(.69,.78,y));
-  left=mix(left,.49,smoothstep(.78,.84,y));
-  float right=mix(.63,.77,smoothstep(.29,.40,y));
-  right=mix(right,.90,smoothstep(.40,.53,y));
-  right=mix(right,.88,smoothstep(.57,.69,y));
-  right=mix(right,.76,smoothstep(.69,.78,y));
-  right=mix(right,.61,smoothstep(.78,.84,y));
-  return smoothstep(left-.012,left+.012,p.x)*(1.-smoothstep(right-.012,right+.012,p.x))
-    *smoothstep(.285,.32,y)*(1.-smoothstep(.815,.85,y));
-}
-float cavityDistance(vec2 p){
-  float d=ellipseDistance(p,vec2(.47,.363),vec2(.052,.026),.4);
-  d=min(d,ellipseDistance(p,vec2(.64,.364),vec2(.039,.026),-.5));
-  d=min(d,ellipseDistance(p,vec2(.275,.523),vec2(.025,.032),.3));
-  d=min(d,ellipseDistance(p,vec2(.345,.568),vec2(.049,.040),.5));
-  d=min(d,ellipseDistance(p,vec2(.406,.620),vec2(.026,.036),.7));
-  d=min(d,ellipseDistance(p,vec2(.824,.499),vec2(.028,.030),-.4));
-  d=min(d,ellipseDistance(p,vec2(.751,.551),vec2(.060,.039),-.7));
-  d=min(d,ellipseDistance(p,vec2(.697,.623),vec2(.032,.035),-.6));
-  d=min(d,ellipseDistance(p,vec2(.465,.771),vec2(.037,.025),.3));
-  d=min(d,ellipseDistance(p,vec2(.624,.757),vec2(.047,.027),-.5));
-  return d+.075*sin(p.x*213.+p.y*87.)+.045*sin(p.x*391.-p.y*256.);
-}
-float cavityCut(float distance,float growth){
-  return smoothstep(0.,.08,growth)*(1.-smoothstep(growth-.055,growth+.055,distance));
+// Each edition has the same 2:3 framing. Register the eye line, nose, mouth
+// and chin to the marble once per vertex. The outer silhouette stays uncropped.
+export const registerPortrait = `
+void registerLayers(vec2 uv, out vec2 skin, out vec2 muscle, out vec2 bone) {
+  float y=1.-uv.y;
+  float rightEye=smoothstep(.33,.675,uv.x);
+  float face=smoothstep(.06,.32,uv.x)*(1.-smoothstep(.71,.97,uv.x));
+  float eyeRow=mix(.489,.458,rightEye);
+  float noseRow=mix(.595,.59,rightEye);
+  float eyes=smoothstep(.222,eyeRow,y);
+  float nose=smoothstep(eyeRow,noseRow,y);
+  float lips=smoothstep(noseRow,.687,y);
+  float jaw=smoothstep(.687,.855,y);
+  float falloff=face*(1.-smoothstep(.855,1.,y));
+  vec3 dy=vec3(.028,.031,.034)*eyes;
+  dy=mix(dy,vec3(.012,.005,.024),nose);
+  dy=mix(dy,vec3(.013,.003,.01),lips);
+  dy=mix(dy,vec3(.008,.005,.015),jaw);
+  vec3 dx=mix(vec3(.001,-.003,-.027),vec3(-.009,.003,.02),rightEye)*eyes;
+  dx=mix(dx,vec3(-.005,-.003,0.),nose);
+  dx=mix(dx,vec3(-.001,-.003,.003),lips);
+  dx=mix(dx,vec3(-.004,-.002,-.002),jaw);
+  skin=uv+falloff*vec2(dx.x,dy.x);
+  muscle=uv+falloff*vec2(dx.y,dy.y);
+  bone=uv+falloff*vec2(dx.z,dy.z);
 }
 `
 
-export const facialFibers = `
-float muscleStrands(vec2 p){
-  float side=p.x<.54?-1.:1.;
-  float forehead=p.x+(p.x-.54)*(p.y-.41)*2.8;
-  float cheek=p.x+side*.73*(p.y-.55);
-  float jaw=p.x+side*.27*(p.y-.70);
-  float phase=mix(forehead,cheek,smoothstep(.48,.55,p.y));
-  phase=mix(phase,jaw,smoothstep(.67,.76,p.y));
-  phase+=.0025*sin(p.y*48.+p.x*19.)+.0012*sin(p.y*112.-p.x*31.);
-  float frequency=phase*740.;
-  float aa=1.-smoothstep(1.5,3.5,fwidth(frequency));
-  float thread=sin(frequency+1.1*sin(phase*153.));
-  float fascicle=sin(phase*184.+sin(p.y*35.)*.65);
-  return thread*aa*.65+fascicle*.35;
+// Both passes use the same release front, so grains leave the outgoing
+// material where it fractures. Each interval ends in a clear resting image.
+export const facialStages = `
+uniform sampler2D skinTex, muscleTex, boneTex;
+float tissueEdge(vec2 uv){
+  vec2 cell=floor(uv*vec2(156.,232.));
+  float grain=fract(sin(dot(cell,vec2(13.11,73.983)))*43758.5453);
+  float patches=sin(uv.y*29.+sin(uv.x*20.)*2.)*sin(uv.x*31.+uv.y*11.);
+  return .5+.54*(grain-.5)+.155*patches;
+}
+vec4 layerTravel(float progress) {
+  return smoothstep(vec4(.0,.26,.50,.82),vec4(.17,.395,.73,.96),vec4(progress));
+}
+vec4 photoLayer(vec3 rgb) {
+  float coverage=smoothstep(.00015,.0025,max(rgb.r,max(rgb.g,rgb.b)));
+  return vec4(pow(rgb,vec3(.49))*.82,coverage);
 }
 `

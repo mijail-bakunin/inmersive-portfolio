@@ -15,7 +15,6 @@
     "test:e2e": "playwright test",
     "verify": "npm run lint && npm run typecheck && npm test && npm run build",
     "posters": "node scripts/posters.mjs",
-    "generate:skull": "node --experimental-strip-types scripts/generate-skull.mjs && node --experimental-strip-types scripts/generate-skull.mjs --low",
     "format": "prettier --write src scripts tests *.ts *.mjs",
     "format:check": "prettier --check src scripts tests *.ts *.mjs",
     "test:coverage": "node --experimental-strip-types --experimental-test-coverage --test tests/*.test.mjs",

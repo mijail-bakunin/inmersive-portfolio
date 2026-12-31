@@ -122,7 +122,7 @@ void main(){
   float portraitMask=1.-smoothstep(.92,1.14,max(portraitCoord.x,portraitCoord.y));
   float chroma=smoothstep(.025,.13,rawHigh-rawLow)*human*portraitMask;
   vec3 rawGray=vec3(dot(raw,vec3(.333333)));
-  base+=(raw-rawGray)*chroma*2.15;
+  base+=(raw-rawGray)*chroma*2.15*(1.-tissue);
   base+=(raw-rawGray)*tissue*portraitMask*.78;
   vec3 sparkColor=vec3(0.);
   float sparkEnergy=0.;
