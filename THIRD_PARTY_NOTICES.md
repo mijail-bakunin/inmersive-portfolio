@@ -132,3 +132,22 @@ The original font license texts are preserved in:
 - [Inter](docs/licenses/Inter.txt)
 - [Space Grotesk](docs/licenses/SpaceGrotesk.txt)
 - [IBM Plex Mono](docs/licenses/IBMPlexMono.txt)
+## Engineering and Observability Dependencies
+
+| Package | Version | License |
+| --- | --- | --- |
+| @next/bundle-analyzer | 16.5.3 | MIT |
+| @vercel/analytics | 2.0.1 | MIT |
+| @vercel/speed-insights | 2.1.1 | Apache-2.0 |
+
+Original distributed license texts:
+
+- [Next.js Bundle Analyzer](docs/licenses/notices/next-bundle-analyzer-16.5.3-LICENSE.md)
+- [Vercel Analytics](docs/licenses/notices/vercel-analytics-2.0.1-LICENSE.txt)
+- [Vercel Speed Insights](docs/licenses/notices/vercel-speed-insights-2.1.1-LICENSE.txt)
+
+The licenses of these software packages are separate from
+the terms governing their associated hosted services.
+
+The dependency inventory includes direct, transitive and
+platform-specific optional packages recorded in package-lock.json.

@@ -537,3 +537,17 @@ on relevant pull requests, scheduled runs and manual execution.
 
 See the [Release and Rollback Runbook](docs/operations/RELEASE_AND_ROLLBACK.md)
 for versioning, release and production recovery procedures.
+
+### Production Observability
+
+Strata integrates Vercel Web Analytics and Vercel Speed Insights
+with production-only instrumentation.
+
+External HTTPS availability monitoring is provided by UptimeRobot.
+
+See the [Observability Runbook](docs/operations/OBSERVABILITY.md)
+for configuration, privacy considerations, service eligibility,
+maintenance and production verification procedures.
+
+Dedicated application error monitoring remains deferred until
+a compatible SDK satisfies the project's security requirements.

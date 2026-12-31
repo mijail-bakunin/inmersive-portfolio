@@ -4,6 +4,8 @@ import '@fontsource/ibm-plex-mono/400.css'
 import 'lenis/dist/lenis.css'
 import './globals.css'
 import type { Metadata } from 'next'
+import { Analytics } from '@vercel/analytics/next'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 import { catalog, initialLocale, site } from '@/config/site'
 
 const siteBase = /^https?:\/\/[^/]+/.test(site.url) ? new URL(site.url) : undefined
@@ -41,9 +43,21 @@ export const metadata: Metadata = {
 }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
+  const isProduction = process.env.VERCEL_ENV === 'production'
+
   return (
     <html lang={initialLocale}>
-      <body>{children}</body>
+      <body>
+        {children}
+
+        {/* Collect analytics and performance metrics only in production. */}
+        {isProduction && (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        )}
+      </body>
     </html>
   )
 }

@@ -210,6 +210,16 @@
     "Optional": false
   },
   {
+    "Package": "@discoveryjs/json-ext",
+    "Version": "0.5.7",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
     "Package": "@emnapi/runtime",
     "Version": "1.11.3",
     "DeclaredLicense": "MIT",
@@ -780,8 +790,18 @@
     "Optional": false
   },
   {
+    "Package": "@next/bundle-analyzer",
+    "Version": "16.5.3",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
     "Package": "@next/env",
-    "Version": "16.5.1",
+    "Version": "16.5.3",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -791,7 +811,7 @@
   },
   {
     "Package": "@next/eslint-plugin-next",
-    "Version": "16.5.1",
+    "Version": "16.5.3",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -921,7 +941,7 @@
   },
   {
     "Package": "@next/swc-darwin-arm64",
-    "Version": "16.5.1",
+    "Version": "16.5.3",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -931,7 +951,7 @@
   },
   {
     "Package": "@next/swc-darwin-x64",
-    "Version": "16.5.1",
+    "Version": "16.5.3",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -941,7 +961,7 @@
   },
   {
     "Package": "@next/swc-linux-arm64-gnu",
-    "Version": "16.5.1",
+    "Version": "16.5.3",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -951,7 +971,7 @@
   },
   {
     "Package": "@next/swc-linux-arm64-musl",
-    "Version": "16.5.1",
+    "Version": "16.5.3",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -961,7 +981,7 @@
   },
   {
     "Package": "@next/swc-linux-x64-gnu",
-    "Version": "16.5.1",
+    "Version": "16.5.3",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -971,7 +991,7 @@
   },
   {
     "Package": "@next/swc-linux-x64-musl",
-    "Version": "16.5.1",
+    "Version": "16.5.3",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -981,7 +1001,7 @@
   },
   {
     "Package": "@next/swc-win32-arm64-msvc",
-    "Version": "16.5.1",
+    "Version": "16.5.3",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -991,7 +1011,7 @@
   },
   {
     "Package": "@next/swc-win32-x64-msvc",
-    "Version": "16.5.1",
+    "Version": "16.5.3",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -1031,12 +1051,22 @@
   },
   {
     "Package": "@playwright/test",
-    "Version": "1.66.0",
+    "Version": "1.66.1",
     "DeclaredLicense": "Apache-2.0",
     "IdentifiedLicense": "Apache-2.0",
     "LicenseSource": "package-lock.json",
     "Status": "Declared",
     "DevOnly": false,
+    "Optional": false
+  },
+  {
+    "Package": "@polka/url",
+    "Version": "1.0.0-next.29",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
     "Optional": false
   },
   {
@@ -1321,7 +1351,7 @@
   },
   {
     "Package": "@types/node",
-    "Version": "24.10.1",
+    "Version": "24.19.5",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -1341,7 +1371,7 @@
   },
   {
     "Package": "@types/react",
-    "Version": "19.3.3",
+    "Version": "19.3.4",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -1401,17 +1431,7 @@
   },
   {
     "Package": "@typescript-eslint/eslint-plugin",
-    "Version": "8.75.0",
-    "DeclaredLicense": "MIT",
-    "IdentifiedLicense": "MIT",
-    "LicenseSource": "package-lock.json",
-    "Status": "Declared",
-    "DevOnly": true,
-    "Optional": false
-  },
-  {
-    "Package": "@typescript-eslint/eslint-plugin/node_modules/ignore",
-    "Version": "7.0.17",
+    "Version": "8.77.0",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -1421,7 +1441,7 @@
   },
   {
     "Package": "@typescript-eslint/parser",
-    "Version": "8.75.0",
+    "Version": "8.77.0",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -1431,7 +1451,7 @@
   },
   {
     "Package": "@typescript-eslint/project-service",
-    "Version": "8.75.0",
+    "Version": "8.77.0",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -1441,7 +1461,7 @@
   },
   {
     "Package": "@typescript-eslint/scope-manager",
-    "Version": "8.75.0",
+    "Version": "8.77.0",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -1451,7 +1471,7 @@
   },
   {
     "Package": "@typescript-eslint/tsconfig-utils",
-    "Version": "8.75.0",
+    "Version": "8.77.0",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -1461,7 +1481,7 @@
   },
   {
     "Package": "@typescript-eslint/type-utils",
-    "Version": "8.75.0",
+    "Version": "8.77.0",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -1471,7 +1491,7 @@
   },
   {
     "Package": "@typescript-eslint/types",
-    "Version": "8.75.0",
+    "Version": "8.77.0",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -1481,7 +1501,7 @@
   },
   {
     "Package": "@typescript-eslint/typescript-estree",
-    "Version": "8.75.0",
+    "Version": "8.77.0",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -1490,18 +1510,8 @@
     "Optional": false
   },
   {
-    "Package": "@typescript-eslint/typescript-estree/node_modules/semver",
-    "Version": "7.8.6",
-    "DeclaredLicense": "ISC",
-    "IdentifiedLicense": "ISC",
-    "LicenseSource": "package-lock.json",
-    "Status": "Declared",
-    "DevOnly": true,
-    "Optional": false
-  },
-  {
     "Package": "@typescript-eslint/utils",
-    "Version": "8.75.0",
+    "Version": "8.77.0",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -1511,19 +1521,9 @@
   },
   {
     "Package": "@typescript-eslint/visitor-keys",
-    "Version": "8.75.0",
+    "Version": "8.77.0",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
-    "LicenseSource": "package-lock.json",
-    "Status": "Declared",
-    "DevOnly": true,
-    "Optional": false
-  },
-  {
-    "Package": "@typescript-eslint/visitor-keys/node_modules/eslint-visitor-keys",
-    "Version": "5.0.1",
-    "DeclaredLicense": "Apache-2.0",
-    "IdentifiedLicense": "Apache-2.0",
     "LicenseSource": "package-lock.json",
     "Status": "Declared",
     "DevOnly": true,
@@ -1550,6 +1550,26 @@
     "Optional": false
   },
   {
+    "Package": "@vercel/analytics",
+    "Version": "2.0.1",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": false,
+    "Optional": false
+  },
+  {
+    "Package": "@vercel/speed-insights",
+    "Version": "2.1.1",
+    "DeclaredLicense": "Apache-2.0",
+    "IdentifiedLicense": "Apache-2.0",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": false,
+    "Optional": false
+  },
+  {
     "Package": "acorn",
     "Version": "8.19.2",
     "DeclaredLicense": "MIT",
@@ -1562,6 +1582,16 @@
   {
     "Package": "acorn-jsx",
     "Version": "5.3.2",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
+    "Package": "acorn-walk",
+    "Version": "8.3.5",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -1740,6 +1770,16 @@
     "Optional": false
   },
   {
+    "Package": "commander",
+    "Version": "7.2.0",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
     "Package": "convert-source-map",
     "Version": "2.0.0",
     "DeclaredLicense": "MIT",
@@ -1777,6 +1817,16 @@
     "LicenseSource": "package-lock.json",
     "Status": "Declared",
     "DevOnly": false,
+    "Optional": false
+  },
+  {
+    "Package": "debounce",
+    "Version": "1.2.1",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
     "Optional": false
   },
   {
@@ -1837,6 +1887,16 @@
     "LicenseSource": "package-lock.json",
     "Status": "Declared",
     "DevOnly": false,
+    "Optional": false
+  },
+  {
+    "Package": "duplexer",
+    "Version": "0.1.2",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
     "Optional": false
   },
   {
@@ -1910,7 +1970,7 @@
     "Optional": false
   },
   {
-    "Package": "eslint/node_modules/eslint-visitor-keys",
+    "Package": "eslint-visitor-keys",
     "Version": "5.0.1",
     "DeclaredLicense": "Apache-2.0",
     "IdentifiedLicense": "Apache-2.0",
@@ -1924,16 +1984,6 @@
     "Version": "11.2.0",
     "DeclaredLicense": "BSD-2-Clause",
     "IdentifiedLicense": "BSD-2-Clause",
-    "LicenseSource": "package-lock.json",
-    "Status": "Declared",
-    "DevOnly": true,
-    "Optional": false
-  },
-  {
-    "Package": "espree/node_modules/eslint-visitor-keys",
-    "Version": "5.0.1",
-    "DeclaredLicense": "Apache-2.0",
-    "IdentifiedLicense": "Apache-2.0",
     "LicenseSource": "package-lock.json",
     "Status": "Declared",
     "DevOnly": true,
@@ -1980,8 +2030,8 @@
     "Optional": false
   },
   {
-    "Package": "extend-shallow/node_modules/is-extendable",
-    "Version": "0.1.1",
+    "Package": "extend-shallow",
+    "Version": "3.0.2",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -2004,16 +2054,6 @@
     "Version": "3.3.1",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
-    "LicenseSource": "package-lock.json",
-    "Status": "Declared",
-    "DevOnly": true,
-    "Optional": false
-  },
-  {
-    "Package": "fast-glob/node_modules/glob-parent",
-    "Version": "5.1.2",
-    "DeclaredLicense": "ISC",
-    "IdentifiedLicense": "ISC",
     "LicenseSource": "package-lock.json",
     "Status": "Declared",
     "DevOnly": true,
@@ -2047,6 +2087,26 @@
     "LicenseSource": "package-lock.json",
     "Status": "Declared",
     "DevOnly": true,
+    "Optional": false
+  },
+  {
+    "Package": "fdir",
+    "Version": "6.5.0",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
+    "Package": "fflate",
+    "Version": "0.6.11",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": false,
     "Optional": false
   },
   {
@@ -2151,6 +2211,16 @@
   },
   {
     "Package": "glob-parent",
+    "Version": "5.1.2",
+    "DeclaredLicense": "ISC",
+    "IdentifiedLicense": "ISC",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
+    "Package": "glob-parent",
     "Version": "6.0.2",
     "DeclaredLicense": "ISC",
     "IdentifiedLicense": "ISC",
@@ -2177,6 +2247,16 @@
     "LicenseSource": "package-lock.json",
     "Status": "Declared",
     "DevOnly": false,
+    "Optional": false
+  },
+  {
+    "Package": "gzip-size",
+    "Version": "6.0.0",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
     "Optional": false
   },
   {
@@ -2230,6 +2310,26 @@
     "Optional": false
   },
   {
+    "Package": "hookified",
+    "Version": "2.2.0",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
+    "Package": "html-escaper",
+    "Version": "2.0.2",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
     "Package": "ieee754",
     "Version": "1.2.1",
     "DeclaredLicense": "BSD-3-Clause",
@@ -2250,6 +2350,16 @@
     "Optional": false
   },
   {
+    "Package": "ignore",
+    "Version": "7.0.18",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
     "Package": "immediate",
     "Version": "3.0.6",
     "DeclaredLicense": "MIT",
@@ -2262,6 +2372,16 @@
   {
     "Package": "imurmurhash",
     "Version": "0.1.4",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
+    "Package": "is-extendable",
+    "Version": "0.1.1",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -2312,6 +2432,16 @@
   {
     "Package": "is-plain-object",
     "Version": "2.0.4",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
+    "Package": "is-plain-object",
+    "Version": "5.1.0",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -2421,7 +2551,7 @@
   },
   {
     "Package": "lenis",
-    "Version": "1.3.30",
+    "Version": "1.3.32",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -2432,16 +2562,6 @@
   {
     "Package": "leva",
     "Version": "0.10.1",
-    "DeclaredLicense": "MIT",
-    "IdentifiedLicense": "MIT",
-    "LicenseSource": "package-lock.json",
-    "Status": "Declared",
-    "DevOnly": true,
-    "Optional": false
-  },
-  {
-    "Package": "leva/node_modules/zustand",
-    "Version": "3.7.2",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -2580,6 +2700,16 @@
     "Optional": false
   },
   {
+    "Package": "mrmime",
+    "Version": "2.0.1",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
     "Package": "ms",
     "Version": "2.1.3",
     "DeclaredLicense": "MIT",
@@ -2621,7 +2751,7 @@
   },
   {
     "Package": "next",
-    "Version": "16.5.1",
+    "Version": "16.5.3",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -2644,6 +2774,16 @@
     "Version": "4.1.1",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
+    "Package": "opener",
+    "Version": "1.5.2",
+    "DeclaredLicense": "(WTFPL OR MIT)",
+    "IdentifiedLicense": "(WTFPL OR MIT)",
     "LicenseSource": "package-lock.json",
     "Status": "Declared",
     "DevOnly": true,
@@ -2720,8 +2860,18 @@
     "Optional": false
   },
   {
+    "Package": "picomatch",
+    "Version": "4.0.7",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
     "Package": "playwright",
-    "Version": "1.66.0",
+    "Version": "1.66.1",
     "DeclaredLicense": "Apache-2.0",
     "IdentifiedLicense": "Apache-2.0",
     "LicenseSource": "package-lock.json",
@@ -2731,7 +2881,7 @@
   },
   {
     "Package": "playwright-core",
-    "Version": "1.66.0",
+    "Version": "1.66.1",
     "DeclaredLicense": "Apache-2.0",
     "IdentifiedLicense": "Apache-2.0",
     "LicenseSource": "package-lock.json",
@@ -2822,16 +2972,6 @@
   {
     "Package": "qified",
     "Version": "0.10.1",
-    "DeclaredLicense": "MIT",
-    "IdentifiedLicense": "MIT",
-    "LicenseSource": "package-lock.json",
-    "Status": "Declared",
-    "DevOnly": true,
-    "Optional": false
-  },
-  {
-    "Package": "qified/node_modules/hookified",
-    "Version": "2.2.0",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -2960,18 +3100,28 @@
     "Optional": false
   },
   {
-    "Package": "set-value",
-    "Version": "2.0.1",
-    "DeclaredLicense": "MIT",
-    "IdentifiedLicense": "MIT",
+    "Package": "semver",
+    "Version": "7.8.6",
+    "DeclaredLicense": "ISC",
+    "IdentifiedLicense": "ISC",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": false,
+    "Optional": false
+  },
+  {
+    "Package": "semver",
+    "Version": "7.8.6",
+    "DeclaredLicense": "ISC",
+    "IdentifiedLicense": "ISC",
     "LicenseSource": "package-lock.json",
     "Status": "Declared",
     "DevOnly": true,
     "Optional": false
   },
   {
-    "Package": "set-value/node_modules/is-extendable",
-    "Version": "0.1.1",
+    "Package": "set-value",
+    "Version": "2.0.1",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -2984,16 +3134,6 @@
     "Version": "0.35.6",
     "DeclaredLicense": "Apache-2.0",
     "IdentifiedLicense": "Apache-2.0",
-    "LicenseSource": "package-lock.json",
-    "Status": "Declared",
-    "DevOnly": false,
-    "Optional": false
-  },
-  {
-    "Package": "sharp/node_modules/semver",
-    "Version": "7.8.6",
-    "DeclaredLicense": "ISC",
-    "IdentifiedLicense": "ISC",
     "LicenseSource": "package-lock.json",
     "Status": "Declared",
     "DevOnly": false,
@@ -3020,6 +3160,16 @@
     "Optional": false
   },
   {
+    "Package": "sirv",
+    "Version": "2.0.4",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
     "Package": "source-map-js",
     "Version": "1.3.0",
     "DeclaredLicense": "BSD-3-Clause",
@@ -3040,28 +3190,8 @@
     "Optional": false
   },
   {
-    "Package": "split-string/node_modules/extend-shallow",
-    "Version": "3.0.2",
-    "DeclaredLicense": "MIT",
-    "IdentifiedLicense": "MIT",
-    "LicenseSource": "package-lock.json",
-    "Status": "Declared",
-    "DevOnly": true,
-    "Optional": false
-  },
-  {
     "Package": "stats-gl",
     "Version": "2.4.2",
-    "DeclaredLicense": "MIT",
-    "IdentifiedLicense": "MIT",
-    "LicenseSource": "package-lock.json",
-    "Status": "Declared",
-    "DevOnly": false,
-    "Optional": false
-  },
-  {
-    "Package": "stats-gl/node_modules/three",
-    "Version": "0.170.0",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -3101,6 +3231,16 @@
   },
   {
     "Package": "three",
+    "Version": "0.170.0",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": false,
+    "Optional": false
+  },
+  {
+    "Package": "three",
     "Version": "0.187.0",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
@@ -3130,16 +3270,6 @@
     "Optional": false
   },
   {
-    "Package": "three-stdlib/node_modules/fflate",
-    "Version": "0.6.11",
-    "DeclaredLicense": "MIT",
-    "IdentifiedLicense": "MIT",
-    "LicenseSource": "package-lock.json",
-    "Status": "Declared",
-    "DevOnly": false,
-    "Optional": false
-  },
-  {
     "Package": "tinyglobby",
     "Version": "0.2.17",
     "DeclaredLicense": "MIT",
@@ -3150,28 +3280,18 @@
     "Optional": false
   },
   {
-    "Package": "tinyglobby/node_modules/fdir",
-    "Version": "6.5.0",
-    "DeclaredLicense": "MIT",
-    "IdentifiedLicense": "MIT",
-    "LicenseSource": "package-lock.json",
-    "Status": "Declared",
-    "DevOnly": true,
-    "Optional": false
-  },
-  {
-    "Package": "tinyglobby/node_modules/picomatch",
-    "Version": "4.0.7",
-    "DeclaredLicense": "MIT",
-    "IdentifiedLicense": "MIT",
-    "LicenseSource": "package-lock.json",
-    "Status": "Declared",
-    "DevOnly": true,
-    "Optional": false
-  },
-  {
     "Package": "to-regex-range",
     "Version": "5.0.1",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
+    "Package": "totalist",
+    "Version": "3.0.1",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -3240,16 +3360,6 @@
     "Optional": false
   },
   {
-    "Package": "tunnel-rat/node_modules/zustand",
-    "Version": "4.5.7",
-    "DeclaredLicense": "MIT",
-    "IdentifiedLicense": "MIT",
-    "LicenseSource": "package-lock.json",
-    "Status": "Declared",
-    "DevOnly": false,
-    "Optional": false
-  },
-  {
     "Package": "type-check",
     "Version": "0.4.0",
     "DeclaredLicense": "MIT",
@@ -3271,7 +3381,7 @@
   },
   {
     "Package": "typescript-eslint",
-    "Version": "8.75.0",
+    "Version": "8.77.0",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -3281,7 +3391,7 @@
   },
   {
     "Package": "undici-types",
-    "Version": "7.16.0",
+    "Version": "7.24.6",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -3342,7 +3452,7 @@
   {
     "Package": "webgl-constants",
     "Version": "1.1.1",
-    "DeclaredLicense": null,
+    "DeclaredLicense": "",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "Package LICENSE file",
     "Status": "Manually verified",
@@ -3360,6 +3470,16 @@
     "Optional": false
   },
   {
+    "Package": "webpack-bundle-analyzer",
+    "Version": "4.10.1",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
     "Package": "which",
     "Version": "2.0.2",
     "DeclaredLicense": "ISC",
@@ -3372,6 +3492,16 @@
   {
     "Package": "word-wrap",
     "Version": "1.2.5",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
+    "Package": "ws",
+    "Version": "7.5.16",
     "DeclaredLicense": "MIT",
     "IdentifiedLicense": "MIT",
     "LicenseSource": "package-lock.json",
@@ -3417,6 +3547,26 @@
     "LicenseSource": "package-lock.json",
     "Status": "Declared",
     "DevOnly": true,
+    "Optional": false
+  },
+  {
+    "Package": "zustand",
+    "Version": "3.7.2",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": true,
+    "Optional": false
+  },
+  {
+    "Package": "zustand",
+    "Version": "4.5.7",
+    "DeclaredLicense": "MIT",
+    "IdentifiedLicense": "MIT",
+    "LicenseSource": "package-lock.json",
+    "Status": "Declared",
+    "DevOnly": false,
     "Optional": false
   },
   {
