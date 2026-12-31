@@ -56,7 +56,7 @@ export class Ambience {
     }
     this.reverb.buffer = impulse
     const roomGain = a.createGain()
-    roomGain.gain.value = .22
+    roomGain.gain.value = 0.22
     this.reverb.connect(roomGain).connect(this.output)
     air.buffer = buf
     air.loop = true
@@ -68,33 +68,50 @@ export class Ambience {
     this.interval = window.setInterval(() => this.update(), 70)
   }
   accent(landing: boolean) {
-    const a = this.context, t = a.currentTime
-    const source = a.createBufferSource(), filter = a.createBiquadFilter(), envelope = a.createGain()
+    const a = this.context,
+      t = a.currentTime
+    const source = a.createBufferSource(),
+      filter = a.createBiquadFilter(),
+      envelope = a.createGain()
     source.buffer = this.noise
     filter.type = landing ? 'lowpass' : 'bandpass'
     filter.frequency.setValueAtTime(landing ? 170 : 1800, t)
-    filter.Q.value = landing ? .7 : 2
-    envelope.gain.setValueAtTime(.0001, t)
-    envelope.gain.exponentialRampToValueAtTime(landing ? .32 : .045, t + .008)
-    envelope.gain.exponentialRampToValueAtTime(.0001, t + (landing ? .26 : .085))
+    filter.Q.value = landing ? 0.7 : 2
+    envelope.gain.setValueAtTime(0.0001, t)
+    envelope.gain.exponentialRampToValueAtTime(landing ? 0.32 : 0.045, t + 0.008)
+    envelope.gain.exponentialRampToValueAtTime(0.0001, t + (landing ? 0.26 : 0.085))
     source.connect(filter).connect(envelope)
     envelope.connect(this.output)
     envelope.connect(this.reverb)
-    source.onended = () => { source.disconnect(); filter.disconnect(); envelope.disconnect() }
-    source.start(t, 0, landing ? .3 : .1)
+    source.onended = () => {
+      source.disconnect()
+      filter.disconnect()
+      envelope.disconnect()
+    }
+    source.start(t, 0, landing ? 0.3 : 0.1)
   }
   splash() {
-    const a=this.context, t=a.currentTime
-    const source=a.createBufferSource(), filter=a.createBiquadFilter(), gain=a.createGain()
-    source.buffer=this.noise; filter.type='lowpass'
-    filter.frequency.setValueAtTime(2400,t)
-    filter.frequency.exponentialRampToValueAtTime(160,t+.65)
-    gain.gain.setValueAtTime(.0001,t)
-    gain.gain.exponentialRampToValueAtTime(.23,t+.025)
-    gain.gain.exponentialRampToValueAtTime(.0001,t+.8)
-    source.connect(filter).connect(gain); gain.connect(this.output); gain.connect(this.reverb)
-    source.onended=()=>{source.disconnect();filter.disconnect();gain.disconnect()}
-    source.start(t,0,.85)
+    const a = this.context,
+      t = a.currentTime
+    const source = a.createBufferSource(),
+      filter = a.createBiquadFilter(),
+      gain = a.createGain()
+    source.buffer = this.noise
+    filter.type = 'lowpass'
+    filter.frequency.setValueAtTime(2400, t)
+    filter.frequency.exponentialRampToValueAtTime(160, t + 0.65)
+    gain.gain.setValueAtTime(0.0001, t)
+    gain.gain.exponentialRampToValueAtTime(0.23, t + 0.025)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.8)
+    source.connect(filter).connect(gain)
+    gain.connect(this.output)
+    gain.connect(this.reverb)
+    source.onended = () => {
+      source.disconnect()
+      filter.disconnect()
+      gain.disconnect()
+    }
+    source.start(t, 0, 0.85)
   }
   update() {
     const t = this.context.currentTime,
@@ -102,15 +119,22 @@ export class Ambience {
       i = Math.min(lastStop - 1, Math.floor(p)),
       fraction = smooth(p - i)
     const { audio, volume, project } = get()
-    if(audio && !document.hidden && Math.abs(p-this.lastWater)<.2 && this.lastWater<1.85 && p>=1.85) this.splash()
-    this.lastWater=p
-    const rain=smooth((p-.85)/.14)*(1-smooth((p-1.82)/.14))
-    const submerged=smooth((p-1.841)/.023)*(1-smooth((p-1.92)/.075))
-    const film = p / .78
+    if (
+      audio &&
+      !document.hidden &&
+      Math.abs(p - this.lastWater) < 0.2 &&
+      this.lastWater < 1.85 &&
+      p >= 1.85
+    )
+      this.splash()
+    this.lastWater = p
+    const rain = smooth((p - 0.85) / 0.14) * (1 - smooth((p - 1.82) / 0.14))
+    const submerged = smooth((p - 1.841) / 0.023) * (1 - smooth((p - 1.92) / 0.075))
+    const film = p / 0.78
     if (audio && !document.hidden && film >= 0 && film <= 1) {
-      const forward = this.lastCinema >= 0 && film > this.lastCinema && film - this.lastCinema < .025
-      if (forward && this.lastCinema < .875 && film >= .875) this.accent(true)
-      if (forward && film > .19 && film < .81 && t >= this.nextSpark) {
+      const forward = this.lastCinema >= 0 && film > this.lastCinema && film - this.lastCinema < 0.025
+      if (forward && this.lastCinema < 0.875 && film >= 0.875) this.accent(true)
+      if (forward && film > 0.19 && film < 0.81 && t >= this.nextSpark) {
         this.accent(false)
         this.nextSpark = t + 1.8 + (Math.sin(t * 3) + 1) * 1.2
       }
@@ -119,7 +143,8 @@ export class Ambience {
     this.music.advance(t, Math.max(0, 1 - Math.abs(p - room.machine)), audio && !document.hidden)
     const v = (id: number) => voices[i][id] * (1 - fraction) + voices[i + 1][id] * fraction
     const beat =
-      Math.max(0, 1 - Math.abs(p - room.machine)) * Math.pow(0.5 + 0.5 * Math.sin(motion.time * 4.64), 8)
+      Math.max(0, 1 - Math.abs(p - room.machine)) *
+      Math.pow(0.5 + 0.5 * Math.sin(motion.time * 4.64), 8)
     this.output.gain.setTargetAtTime(audio && !document.hidden ? volume : 0, t, 0.09)
     for (let j = 0; j < 3; j++) {
       this.tones[j].frequency.setTargetAtTime(v(j) + (project !== null ? j * 13 : 0), t, 0.18)
@@ -130,11 +155,19 @@ export class Ambience {
       )
     }
     this.wind.gain.setTargetAtTime(
-      0.56 * v(4) + Math.sin(fraction * Math.PI) * 0.08 + (motion.hold ? 0.16 : 0) + rain*.07 + submerged*.09,
+      0.56 * v(4) +
+        Math.sin(fraction * Math.PI) * 0.08 +
+        (motion.hold ? 0.16 : 0) +
+        rain * 0.07 +
+        submerged * 0.09,
       t,
       0.098,
     )
-    this.air.frequency.setTargetAtTime(v(5) + beat * 1600 + (motion.hold ? 840 : 0) + rain*1250 - submerged*180, t, 0.09)
+    this.air.frequency.setTargetAtTime(
+      v(5) + beat * 1600 + (motion.hold ? 840 : 0) + rain * 1250 - submerged * 180,
+      t,
+      0.09,
+    )
   }
   async toggle() {
     await this.context.resume()

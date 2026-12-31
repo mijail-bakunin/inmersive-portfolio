@@ -19,7 +19,9 @@ export function bindPreferences(fixed: boolean) {
     document.documentElement.lang = locale
     document.documentElement.dataset.theme = light ? 'light' : 'dark'
     document.title = site.name + '™ — ' + catalog[locale].title
-    document.querySelector('meta[name="description"]')?.setAttribute('content', catalog[locale].description)
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', catalog[locale].description)
   }
   reflect()
   return useStudio.subscribe((s, prev) => {

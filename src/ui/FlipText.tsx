@@ -32,7 +32,7 @@ export default function FlipText({ text }: { text: string }) {
           cell.dataset.locked = String(locked)
           cell.dataset.flip = step % 2 === 0 ? 'even' : 'odd'
           if (glyph) {
-            const shown = locked ? character : glyphs[((step * 7) + (index * 11)) % glyphs.length]
+            const shown = locked ? character : glyphs[(step * 7 + index * 11) % glyphs.length]
             glyph.textContent = shown === ' ' ? '\u00a0' : shown
           }
         })
@@ -50,12 +50,15 @@ export default function FlipText({ text }: { text: string }) {
       }
     }
 
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        animate()
-        observer.disconnect()
-      }
-    }, { threshold: 0.25, rootMargin: '0px 0px -5% 0px' })
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          animate()
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.25, rootMargin: '0px 0px -5% 0px' },
+    )
     observer.observe(element)
     return () => {
       observer.disconnect()
@@ -68,7 +71,12 @@ export default function FlipText({ text }: { text: string }) {
       <span className="visually-hidden">{text}</span>
       <span className="flip-board" ref={board} aria-hidden="true">
         {characters.map((character, index) => {
-          if (character === ' ') return <span className="flip-board__space" key={index}>{' '}</span>
+          if (character === ' ')
+            return (
+              <span className="flip-board__space" key={index}>
+                {' '}
+              </span>
+            )
           return (
             <span
               className="flip-board__char"
@@ -77,7 +85,9 @@ export default function FlipText({ text }: { text: string }) {
               data-index={index}
               key={index}
             >
-              <span className="flip-board__target" aria-hidden="true">{character}</span>
+              <span className="flip-board__target" aria-hidden="true">
+                {character}
+              </span>
               <span className="flip-board__glyph">{character}</span>
             </span>
           )

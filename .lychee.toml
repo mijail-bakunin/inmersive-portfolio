@@ -1,0 +1,16 @@
+timeout = 20
+max_retries = 2
+max_concurrency = 8
+
+accept = [200, 204, 206, 429]
+
+exclude_path = [
+  "node_modules",
+  ".next",
+  "test-results",
+  "playwright-report"
+]
+
+exclude_loopback = true
+exclude_private = true
+exclude_mail = true

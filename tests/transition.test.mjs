@@ -1,6 +1,17 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { transition, stops, compose, shots, landing, gate, room, lastStop, positionFromProgress, progressFromPosition } from '../src/experience/transition.ts'
+import {
+  transition,
+  stops,
+  compose,
+  shots,
+  landing,
+  gate,
+  room,
+  lastStop,
+  positionFromProgress,
+  progressFromPosition,
+} from '../src/experience/transition.ts'
 
 test('six stable compositions and reversible seams', () => {
   for (const i of stops) {
@@ -20,9 +31,9 @@ test('six stable compositions and reversible seams', () => {
   }
 })
 test('the maze and city have dedicated scroll space and progress maps both ways', () => {
-  const standard=progressFromPosition(3)-progressFromPosition(2)
-  assert.ok(progressFromPosition(1)>2.5*standard)
-  assert.ok(progressFromPosition(2)-progressFromPosition(1)>10*standard)
+  const standard = progressFromPosition(3) - progressFromPosition(2)
+  assert.ok(progressFromPosition(1) > 2.5 * standard)
+  assert.ok(progressFromPosition(2) - progressFromPosition(1) > 10 * standard)
   for (let p = 0; p <= lastStop; p += 0.025)
     assert.ok(Math.abs(positionFromProgress(progressFromPosition(p)) - p) < 1e-7)
   assert.equal(transition(0.72).energy, 0)
@@ -54,9 +65,11 @@ test('each room has internal motion before a second room is visible', () => {
   }
 })
 test('the opening crosses the skyline, descends and faces the maze', () => {
-  const start = [], middle = [], end = []
+  const start = [],
+    middle = [],
+    end = []
   compose(start, room.city, 0, 0, 100)
-  compose(middle, room.city, 0.78 * .53125, 0, 100)
+  compose(middle, room.city, 0.78 * 0.53125, 0, 100)
   compose(end, room.city, 0.78, 0, 100)
   assert.ok(middle[0] < start[0] - 15 && middle[3] < -1)
   assert.ok(end[1] < middle[1] - 15 && Math.abs(end[3]) < 0.1)
@@ -69,7 +82,7 @@ test('forward and reverse gestures settle at the joins', () => {
     assert.equal(landing(i + 0.68, -1), i)
     assert.equal(landing(i + 0.79, -1), i + 0.79)
   }
-  for (const p of [.79, .9, 1, 1.32, 1.68, 1.99]) {
+  for (const p of [0.79, 0.9, 1, 1.32, 1.68, 1.99]) {
     assert.equal(landing(p, 1), p)
     assert.equal(landing(p, -1), p)
   }
@@ -78,13 +91,28 @@ test('finite, continuous rig positions for wide, tablet and narrow views', () =>
   for (const i of stops)
     for (const phone of [0, 0.5, 1]) {
       if (i === room.city || i === room.labyrinth || i === room.entrance) continue
-      const pose = [], previous = []
+      const pose = [],
+        previous = []
       for (let j = -70; j <= 70; j++) {
         compose(pose, i, j / 100, phone, 1)
         assert.ok(pose.every(Number.isFinite))
         assert.ok(pose[1] > 0 && pose[2] > 3 && pose[5] > 28 && pose[5] < 75)
         if (j > -70)
-          assert.ok(pose.every((x, c) => Math.abs(x - previous[c]) < (i === room.city ? (c === 5 ? 3 : c === 3 || c === 4 ? .3 : 2) : i === room.machine && c === 2 ? 0.71 : 0.33)))
+          assert.ok(
+            pose.every(
+              (x, c) =>
+                Math.abs(x - previous[c]) <
+                (i === room.city
+                  ? c === 5
+                    ? 3
+                    : c === 3 || c === 4
+                      ? 0.3
+                      : 2
+                  : i === room.machine && c === 2
+                    ? 0.71
+                    : 0.33),
+            ),
+          )
         previous.splice(0, 6, ...pose)
       }
     }
