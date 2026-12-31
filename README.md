@@ -498,3 +498,41 @@ Strata™ is in active development. This README describes the experience documen
 [Live experience](https://strata-tau-nine.vercel.app) · [Source](https://github.com/mijail-bakunin/inmersive-portfolio) · [Issues](https://github.com/mijail-bakunin/inmersive-portfolio/issues)
 
 </div>
+
+## Engineering Tooling
+
+| Command | Purpose |
+| --- | --- |
+| `npm run format` | Apply Prettier formatting. |
+| `npm run format:check` | Validate formatting without modifying files. |
+| `npm run test:coverage` | Run unit tests with native Node.js coverage. |
+| `npm run analyze` | Generate Webpack bundle analysis reports. |
+| `npm run verify` | Run linting, type checking, unit tests and production build. |
+
+### Code Coverage
+
+Coverage is collected using the native Node.js test runner.
+
+The report measures lines, branches and functions exercised
+by the unit test suite. It does not represent complete
+application or browser-level coverage.
+
+Coverage reports are available in the continuous integration logs.
+
+### Bundle Analysis
+
+Run `npm run analyze` to generate interactive HTML reports
+under `.next/analyze/`.
+
+Reports are generated on demand and are not committed
+to the repository.
+
+### Documentation Validation
+
+Lychee checks documentation links through GitHub Actions
+on relevant pull requests, scheduled runs and manual execution.
+
+### Release Management
+
+See the [Release and Rollback Runbook](docs/operations/RELEASE_AND_ROLLBACK.md)
+for versioning, release and production recovery procedures.

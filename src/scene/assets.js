@@ -56,7 +56,7 @@ function temporarySurface(data) {
   const normal = !data
   for (let i = 0; i < 32 * 32; i++) {
     const n = ((i * 73 + (i >> 5) * 19) % 23) - 11
-    pixels.data.set(normal ? [128, 128, 255, 255] : [53+n, 62+n, 68+n, 255], i * 4)
+    pixels.data.set(normal ? [128, 128, 255, 255] : [53 + n, 62 + n, 68 + n, 255], i * 4)
   }
   ctx.putImageData(pixels, 0, 0)
   return canvas
@@ -65,7 +65,9 @@ function temporarySurface(data) {
 /** Preload once per city kit. TextureLoader replaces the temporary image on success. */
 export function loadCityAssets(track, maxAnisotropy, onSettled) {
   let remaining = Object.keys(cityAssetManifest).length
-  const settle = () => { if (--remaining === 0) onSettled?.() }
+  const settle = () => {
+    if (--remaining === 0) onSettled?.()
+  }
   const loader = new THREE.TextureLoader()
   const entries = Object.entries(cityAssetManifest).map(([key, [file, color]]) => {
     const url = '/textures/' + file
@@ -82,4 +84,3 @@ export function loadCityAssets(track, maxAnisotropy, onSettled) {
   })
   return Object.fromEntries(entries)
 }
-

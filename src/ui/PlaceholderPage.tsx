@@ -60,8 +60,12 @@ export default function PlaceholderPage({ slug }: { slug: string }) {
           {page.sections.map((section, index) => (
             <article className="page-section" key={section.title}>
               <div className="page-section-copy">
-                <p className="page-eyebrow micro">{String(index + 1).padStart(2, '0')} / {section.eyebrow}</p>
-                <h2 aria-label={section.title}><FlipText text={section.title} /></h2>
+                <p className="page-eyebrow micro">
+                  {String(index + 1).padStart(2, '0')} / {section.eyebrow}
+                </p>
+                <h2 aria-label={section.title}>
+                  <FlipText text={section.title} />
+                </h2>
                 <p>{section.body}</p>
               </div>
               <figure className="page-section-image">
@@ -86,7 +90,9 @@ export default function PlaceholderPage({ slug }: { slug: string }) {
             <ol className="page-process-steps">
               {t.aboutProcess.map((step, index) => (
                 <li className="page-process-step" key={step.title}>
-                  <span className="page-process-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="page-process-number" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
                   <h3>{step.title}</h3>
                   <p>{step.description}</p>
                 </li>
@@ -104,7 +110,9 @@ export default function PlaceholderPage({ slug }: { slug: string }) {
             <ol className="page-people-list">
               {t.aboutPeople.map((person, index) => (
                 <li className="page-person" key={person.name}>
-                  <span className="page-person-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="page-person-number" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
                   <h3>{person.name}</h3>
                   <p className="page-person-role">{person.role}</p>
                   <p className="page-person-description">{person.description}</p>

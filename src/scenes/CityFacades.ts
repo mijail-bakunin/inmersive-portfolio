@@ -9,14 +9,22 @@ export function cityFacadeMaterial(assets: CityAssets, style: number) {
   ][style]!
   for (const map of maps) map.wrapS = map.wrapT = T.MirroredRepeatWrapping
   const mat = new T.MeshStandardMaterial({
-    map: maps[0], normalMap: maps[1], roughnessMap: maps[2],
-    emissiveMap: maps[3], emissive: 0xffffff, emissiveIntensity: .52,
-    normalScale: new T.Vector2(.65, .65), roughness: .91, metalness: .1,
+    map: maps[0],
+    normalMap: maps[1],
+    roughnessMap: maps[2],
+    emissiveMap: maps[3],
+    emissive: 0xffffff,
+    emissiveIntensity: 0.52,
+    normalScale: new T.Vector2(0.65, 0.65),
+    roughness: 0.91,
+    metalness: 0.1,
   })
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = 'varying float cityRoof;\n' + shader.vertexShader
     shader.fragmentShader = 'varying float cityRoof;\n' + shader.fragmentShader
-    shader.vertexShader = shader.vertexShader.replace('#include <uv_vertex>', `
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <uv_vertex>',
+      `
       #include <uv_vertex>
       cityRoof = abs(normal.y);
       vec3 dims = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
@@ -34,16 +42,23 @@ export function cityFacadeMaterial(assets: CityAssets, style: number) {
       #ifdef USE_EMISSIVEMAP
         vEmissiveMapUv = uv * tile + shift;
       #endif
-    `)
-    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+    `,
+    )
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `
       #include <map_fragment>
       if (cityRoof > .5) diffuseColor.rgb = vec3(.105, .119, .13);
-    `)
-    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+    `,
+    )
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `
       #include <emissivemap_fragment>
       totalEmissiveRadiance *= 1. - cityRoof;
       totalEmissiveRadiance += diffuseColor.rgb * vec3(.42,.48,.53) * (1. - cityRoof);
-    `)
+    `,
+    )
   }
   mat.customProgramCacheKey = () => 'city-photo-facade-v1'
   return mat
@@ -51,8 +66,10 @@ export function cityFacadeMaterial(assets: CityAssets, style: number) {
 
 export function cityReliefMaterial(assets: CityAssets) {
   return new T.MeshStandardMaterial({
-    map: assets.relief, normalMap: assets.reliefNormal,
-    normalScale: new T.Vector2(.8,.8), roughness: .74, metalness: .06,
+    map: assets.relief,
+    normalMap: assets.reliefNormal,
+    normalScale: new T.Vector2(0.8, 0.8),
+    roughness: 0.74,
+    metalness: 0.06,
   })
 }
-

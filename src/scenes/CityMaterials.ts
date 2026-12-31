@@ -3,9 +3,13 @@ import { type Kit } from '@/geometry/kit'
 import { type CityAssets } from '@/scene/assets.js'
 
 export function cityMaterials(k: Kit, assets: CityAssets) {
-  const concrete = assets.concrete, relief = assets.concreteNormal
-  const pavement = assets.asphaltColor, roughness = assets.asphaltRough, normal = assets.asphaltNormal
-  for (const tex of [concrete, relief, assets.concreteRough]) tex.wrapS = tex.wrapT = T.MirroredRepeatWrapping
+  const concrete = assets.concrete,
+    relief = assets.concreteNormal
+  const pavement = assets.asphaltColor,
+    roughness = assets.asphaltRough,
+    normal = assets.asphaltNormal
+  for (const tex of [concrete, relief, assets.concreteRough])
+    tex.wrapS = tex.wrapT = T.MirroredRepeatWrapping
   for (const tex of [pavement, roughness, normal]) {
     tex.wrapS = tex.wrapT = T.RepeatWrapping
     tex.repeat.set(18.75, 30.26)
@@ -22,7 +26,9 @@ export function cityMaterials(k: Kit, assets: CityAssets) {
       shader.uniforms.cityRelief = { value: relief }
       shader.uniforms.cityRough = { value: assets.concreteRough }
       shader.vertexShader = 'varying vec3 cityP; varying vec3 cityN;\n' + shader.vertexShader
-      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
         #include <begin_vertex>
         vec4 cityLocal = vec4(position, 1.);
         vec3 cityNormal = normal;
@@ -32,9 +38,14 @@ export function cityMaterials(k: Kit, assets: CityAssets) {
         #endif
         cityP = (modelMatrix * cityLocal).xyz;
         cityN = normalize(mat3(modelMatrix) * cityNormal);
-      `)
-      shader.fragmentShader = 'uniform sampler2D cityConcrete, cityRelief, cityRough; varying vec3 cityP; varying vec3 cityN;\n' + shader.fragmentShader
-      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+      `,
+      )
+      shader.fragmentShader =
+        'uniform sampler2D cityConcrete, cityRelief, cityRough; varying vec3 cityP; varying vec3 cityN;\n' +
+        shader.fragmentShader
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
         #include <map_fragment>
         vec3 axis = pow(abs(normalize(cityN)), vec3(5.));
         axis /= max(dot(axis, vec3(1.)), .001);
@@ -42,42 +53,60 @@ export function cityMaterials(k: Kit, assets: CityAssets) {
                 + texture2D(cityConcrete, cityP.xz * .19).rgb * axis.y
                 + texture2D(cityConcrete, cityP.xy * .19).rgb * axis.z;
         diffuseColor.rgb *= clamp(pow(tx * 2.9 + .23, vec3(.8)), vec3(.42), vec3(1.55));
-      `)
-      shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
+      `,
+      )
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <roughnessmap_fragment>',
+        `
         #include <roughnessmap_fragment>
         vec3 rn = abs(normalize(cityN));
         vec2 ru = rn.y > .65 ? cityP.xz : (rn.x > rn.z ? cityP.zy : cityP.xy);
         roughnessFactor = clamp(.55 + .3 * texture2D(cityRough, ru * .19).g - .075 * (1. - rn.y), .55, .85);
-      `)
-      shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `
+      `,
+      )
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <normal_fragment_maps>',
+        `
         #include <normal_fragment_maps>
         vec3 ax = abs(normalize(cityN));
         vec2 detailUV = ax.y > .65 ? cityP.xz : (ax.x > ax.z ? cityP.zy : cityP.xy);
         vec2 reliefN = texture2D(cityRelief, detailUV * .19).xy * 2. - 1.;
         normal = normalize(normal + vec3(reliefN * .21, 0.));
-      `)
+      `,
+      )
     }
     mat.customProgramCacheKey = () => oldKey + '-city-concrete-v1'
     return mat
   }
   const street = new T.MeshStandardMaterial({
-    map: pavement, roughnessMap: roughness, normalMap: normal, roughness: 1,
-    metalness: .25, normalScale: new T.Vector2(.64, .64),
+    map: pavement,
+    roughnessMap: roughness,
+    normalMap: normal,
+    roughness: 1,
+    metalness: 0.25,
+    normalScale: new T.Vector2(0.64, 0.64),
   })
   street.onBeforeCompile = (shader) => {
     shader.uniforms.cityTime = k.shared.time
     shader.uniforms.cityAsphaltSource = { value: assets.asphalt }
     shader.fragmentShader = 'uniform sampler2D cityAsphaltSource;\n' + shader.fragmentShader
-    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `
       #include <map_fragment>
       diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(cityAsphaltSource, fract(vMapUv)).rgb, .06);
-    `)
+    `,
+    )
     shader.vertexShader = 'varying vec3 streetP;\n' + shader.vertexShader
-    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      `
       #include <begin_vertex>
       streetP = (modelMatrix * vec4(position, 1.)).xyz;
-    `)
-    shader.fragmentShader = `
+    `,
+    )
+    shader.fragmentShader =
+      `
       uniform float cityTime;
       varying vec3 streetP;
       vec2 rippleHash(vec2 p) {
@@ -97,22 +126,29 @@ export function cityMaterials(k: Kit, assets: CityAssets) {
         return local / max(d, .001) * (edge - echo) * life;
       }
     ` + shader.fragmentShader
-    shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>', `
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <roughnessmap_fragment>',
+      `
       #include <roughnessmap_fragment>
       roughnessFactor = .15 + .15 * roughnessFactor;
-    `)
-    shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `
+    `,
+    )
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <normal_fragment_maps>',
+      `
       #include <normal_fragment_maps>
       vec2 rings = rainRing(streetP.xz, .83, .48) + rainRing(streetP.zx + 8.3, 1.37, .67).yx * .62;
       float nearRing = 1. - smoothstep(9., 23., distance(cameraPosition, streetP));
       vec3 waveN = mat3(viewMatrix) * vec3(rings.x, 0., rings.y);
       normal = normalize(normal + waveN * nearRing * .85);
-    `)
+    `,
+    )
   }
   street.customProgramCacheKey = () => 'city-wet-rain-v1'
-  k.plane([-6, -.035, -12], 135, 115, street).rotation.x = -Math.PI / 2
+  k.plane([-6, -0.035, -12], 135, 115, street).rotation.x = -Math.PI / 2
   // Independent impact rings remain visible even when the street is seen at a grazing angle.
-  const ringMat = k.shader(`
+  const ringMat = k.shader(
+    `
     uniform float time, daylight;
     varying vec2 ringUV;
     varying float seed, distanceToEye;
@@ -130,7 +166,9 @@ export function cityMaterials(k: Kit, assets: CityAssets) {
       if (daylight > .5) tint = vec3(.5);
       gl_FragColor = vec4(tint, (edge + echo) * fade * visibility * .38);
     }
-  `, {}, `
+  `,
+    {},
+    `
     uniform float time;
     varying vec2 ringUV;
     varying float seed, distanceToEye;
@@ -141,24 +179,28 @@ export function cityMaterials(k: Kit, assets: CityAssets) {
       distanceToEye = distance(cameraPosition, w.xyz);
       gl_Position = projectionMatrix * viewMatrix * w;
     }
-  `)
+  `,
+  )
   ringMat.transparent = true
   ringMat.depthWrite = false
   ringMat.blending = T.AdditiveBlending
   const count = 520
   const rings = new T.InstancedMesh(new T.PlaneGeometry(1, 1), ringMat, count)
-  const matrix = new T.Matrix4(), rotation = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2, 0, 0))
+  const matrix = new T.Matrix4(),
+    rotation = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2, 0, 0))
   let random = 1951
-  const rand = () => { random = (random * 1664525 + 1013904223) >>> 0; return random / 4294967296 }
+  const rand = () => {
+    random = (random * 1664525 + 1013904223) >>> 0
+    return random / 4294967296
+  }
   for (let i = 0; i < count; i++) {
     const x = i < 170 ? -32 + rand() * 20 : -52 + rand() * 94
     const z = i < 170 ? -9 + rand() * 24 : -44 + rand() * 64
-    const size = .12 + rand() * .43
-    matrix.compose(new T.Vector3(x, .025 + rand() * .002, z), rotation, new T.Vector3(size, size, 1))
+    const size = 0.12 + rand() * 0.43
+    matrix.compose(new T.Vector3(x, 0.025 + rand() * 0.002, z), rotation, new T.Vector3(size, size, 1))
     rings.setMatrixAt(i, matrix)
   }
   rings.frustumCulled = false
   k.root.add(rings)
   return { concreteDetail }
 }
-

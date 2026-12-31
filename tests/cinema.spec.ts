@@ -111,9 +111,10 @@ test('opening plays, scrubs in both directions and zooms', async ({ page }, info
   await expect.poll(async () => Number(await c.getAttribute('data-offset'))).toBeGreaterThan(0)
   await page.keyboard.press('ArrowLeft')
   for (const position of [187, 375, 460, 531, 719, 875, 1000, 460, 0]) {
-    await seek(page, position / 1000 * .78)
-    await expect.poll(async () => Number(await c.getAttribute('data-offset')))
-      .toBeCloseTo(position / 1000 * .78, 2)
+    await seek(page, (position / 1000) * 0.78)
+    await expect
+      .poll(async () => Number(await c.getAttribute('data-offset')))
+      .toBeCloseTo((position / 1000) * 0.78, 2)
     if ([0, 375, 531, 875].includes(position))
       await page.screenshot({ path: info.outputPath('intro-' + position + '.jpg'), quality: 92 })
   }
@@ -140,12 +141,15 @@ test('the city plays through and enters the passage without a button press', asy
   await page.goto('/?measure')
   await rendered(page)
   await expect(page.locator('.copy button:visible, .scene-cta')).toHaveCount(0)
-  await expect.poll(async () => Number(await canvas(page).getAttribute('data-offset')), {
-    timeout: 45_000,
-  }).toBeGreaterThan(.5)
+  await expect
+    .poll(async () => Number(await canvas(page).getAttribute('data-offset')), {
+      timeout: 45_000,
+    })
+    .toBeGreaterThan(0.5)
   await expect(page.locator('main')).toHaveAttribute('data-scene', '1', { timeout: 45_000 })
-  await expect.poll(async () => Number(await canvas(page).getAttribute('data-offset')), { timeout: 15_000 })
-    .toBeCloseTo(.91, 2)
+  await expect
+    .poll(async () => Number(await canvas(page).getAttribute('data-offset')), { timeout: 15_000 })
+    .toBeCloseTo(0.91, 2)
 })
 
 test('full bleed expansion, keyboard wrap, scroll lock, focus and precise return', async ({
@@ -154,7 +158,7 @@ test('full bleed expansion, keyboard wrap, scroll lock, focus and precise return
   await page.setViewportSize({ width: 840, height: 560 })
   await page.goto('/?measure')
   await rendered(page)
-  await seek(page, room.gallery + .13)
+  await seek(page, room.gallery + 0.13)
   const list = page.locator('.projects button')
   const start = await page.evaluate(() => scrollY)
   await list.first().focus()
@@ -217,14 +221,12 @@ test('mobile details leave control space below every caption and support horizon
   expect(axe.violations.map((v) => v.id)).toEqual([])
 })
 
-test('system reduced motion disables travel and cuts directly to full artwork', async ({
-  page,
-}) => {
+test('system reduced motion disables travel and cuts directly to full artwork', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 440 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?measure')
   await rendered(page)
-  await seek(page, room.gallery - .52)
+  await seek(page, room.gallery - 0.52)
   await expect(canvas(page)).toHaveAttribute('data-take', '0.000')
   await expect(canvas(page)).toHaveAttribute('data-blend', '0.000')
   await expect(page.locator('article')).toHaveCSS('opacity', '1')
