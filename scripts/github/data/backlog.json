@@ -1,0 +1,1275 @@
+[
+  {
+    "id": "STRATA-01-001",
+    "title": "Initialize repository and development environment",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "architecture"
+    ],
+    "priority": "P2",
+    "commits": [
+      "f71be37"
+    ],
+    "acceptance": "Initial application and package configuration are committed."
+  },
+  {
+    "id": "STRATA-01-002",
+    "title": "Configure continuous integration",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "ci/cd"
+    ],
+    "priority": "P1",
+    "commits": [
+      "77d2b50",
+      "6f4d750"
+    ],
+    "acceptance": "Quality and production build checks pass on PR #10."
+  },
+  {
+    "id": "STRATA-01-003",
+    "title": "Configure Playwright CI",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "testing"
+    ],
+    "priority": "P1",
+    "commits": [
+      "77d2b50",
+      "6f4d750"
+    ],
+    "acceptance": "Playwright check passes on PR #10."
+  },
+  {
+    "id": "STRATA-01-004",
+    "title": "Configure Dependabot",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "dependencies"
+    ],
+    "priority": "P2",
+    "commits": [
+      "77d2b50"
+    ],
+    "acceptance": "Dependency update configuration is merged."
+  },
+  {
+    "id": "STRATA-01-005",
+    "title": "Remediate minimatch vulnerability",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "security"
+    ],
+    "priority": "P1",
+    "commits": [
+      "12b6773",
+      "6f4d750"
+    ],
+    "acceptance": "Installed minimatch is 11.0.31 and npm audit reports zero vulnerabilities."
+  },
+  {
+    "id": "STRATA-01-006",
+    "title": "Configure automated security audit",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "security"
+    ],
+    "priority": "P1",
+    "commits": [
+      "c2ad57c"
+    ],
+    "acceptance": "Security audit workflow passes on PR #10."
+  },
+  {
+    "id": "STRATA-01-007",
+    "title": "Configure CodeQL and dependency review",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "security"
+    ],
+    "priority": "P1",
+    "commits": [
+      "f779453"
+    ],
+    "acceptance": "Both security checks pass on PR #10."
+  },
+  {
+    "id": "STRATA-01-008",
+    "title": "Diagnose hosted runner availability",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "ci/cd"
+    ],
+    "priority": "P1",
+    "commits": [
+      "f9a5a98"
+    ],
+    "acceptance": "Ubuntu and Windows diagnostic checks pass."
+  },
+  {
+    "id": "STRATA-01-009",
+    "title": "Remove generated repository snapshots",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "architecture"
+    ],
+    "priority": "P2",
+    "commits": [
+      "66fdb05"
+    ],
+    "acceptance": "Generated snapshot is removed and ignored."
+  },
+  {
+    "id": "STRATA-01-010",
+    "title": "Document software and artistic asset licensing",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "licensing"
+    ],
+    "priority": "P2",
+    "commits": [
+      "0022410"
+    ],
+    "acceptance": "LICENSE and ASSET_LICENSE.md are merged."
+  },
+  {
+    "id": "STRATA-01-011",
+    "title": "Document AI asset provenance",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "licensing"
+    ],
+    "priority": "P2",
+    "commits": [
+      "0022410"
+    ],
+    "acceptance": "AI_DISCLOSURE.md and asset inventory are merged."
+  },
+  {
+    "id": "STRATA-01-012",
+    "title": "Generate dependency license inventory",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "licensing"
+    ],
+    "priority": "P2",
+    "commits": [
+      "0022410"
+    ],
+    "acceptance": "Inventory CSV, JSON and Markdown are merged."
+  },
+  {
+    "id": "STRATA-01-013",
+    "title": "Collect third-party notices",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "licensing"
+    ],
+    "priority": "P2",
+    "commits": [
+      "0022410"
+    ],
+    "acceptance": "Third-party notices and collected license files are merged."
+  },
+  {
+    "id": "STRATA-01-014",
+    "title": "Establish repository governance",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "documentation"
+    ],
+    "priority": "P2",
+    "commits": [
+      "7bba0d3"
+    ],
+    "acceptance": "Security, contribution and conduct policies are merged."
+  },
+  {
+    "id": "STRATA-01-015",
+    "title": "Configure CODEOWNERS and editor standards",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "architecture"
+    ],
+    "priority": "P2",
+    "commits": [
+      "7bba0d3"
+    ],
+    "acceptance": "CODEOWNERS, EditorConfig and Git attributes are merged."
+  },
+  {
+    "id": "STRATA-01-016",
+    "title": "Create changelog",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "documentation"
+    ],
+    "priority": "P2",
+    "commits": [
+      "7bba0d3"
+    ],
+    "acceptance": "CHANGELOG.md is merged."
+  },
+  {
+    "id": "STRATA-01-017",
+    "title": "Create structured issue forms",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "documentation"
+    ],
+    "priority": "P2",
+    "commits": [
+      "b09369c"
+    ],
+    "acceptance": "Four issue forms and configuration are merged."
+  },
+  {
+    "id": "STRATA-01-018",
+    "title": "Create pull request template",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "documentation"
+    ],
+    "priority": "P2",
+    "commits": [
+      "b09369c"
+    ],
+    "acceptance": "Pull request template is merged."
+  },
+  {
+    "id": "STRATA-01-019",
+    "title": "Merge repository infrastructure",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "ci/cd"
+    ],
+    "priority": "P1",
+    "commits": [
+      "6f4d750"
+    ],
+    "acceptance": "PR #10 is merged with 13 successful checks."
+  },
+  {
+    "id": "STRATA-01-020",
+    "title": "Configure repository labels and milestones",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "documentation"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Existing labels and eight milestones are recorded in the repository inventory."
+  },
+  {
+    "id": "STRATA-01-021",
+    "title": "Create GitHub Project and fields",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "architecture"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Project #2 and its fields exist in the repository inventory."
+  },
+  {
+    "id": "STRATA-01-022",
+    "title": "Resolve redundant Dependabot pull request",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "dependencies"
+    ],
+    "priority": "P2",
+    "commits": [
+      "12b6773"
+    ],
+    "acceptance": "PR #11 is closed and the requested version is already installed."
+  },
+  {
+    "id": "STRATA-01-023",
+    "title": "Synchronize development branch",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "ci/cd"
+    ],
+    "priority": "P1",
+    "commits": [
+      "4be94822d7df45eb3c7c4226ff5230ac04bee5a6",
+      "6d20e5e331ecccfde1ee063dc051fe95e47a5ec1",
+      "b44f7ab98f0ebbb8e9a18e82e739759cc8d7d059"
+    ],
+    "acceptance": "Synchronize protected branches through reviewed pull requests, pass required checks and verify the expected repository tree."
+  },
+  {
+    "id": "STRATA-01-024",
+    "title": "Import historical engineering backlog",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "architecture"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Issues are imported with stable identifiers and verified project membership."
+  },
+  {
+    "id": "STRATA-01-025",
+    "title": "Configure project views and automation",
+    "milestone": 1,
+    "status": "In progress",
+    "labels": [
+      "architecture"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Native workflows and useful views are configured and tested."
+  },
+  {
+    "id": "STRATA-01-026",
+    "title": "Confirm copyright ownership and license scope",
+    "milestone": 1,
+    "status": "Backlog",
+    "labels": [
+      "licensing"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Maintainer confirms copyright holder and software license scope."
+  },
+  {
+    "id": "STRATA-01-027",
+    "title": "Review AI generation tool terms",
+    "milestone": 1,
+    "status": "Backlog",
+    "labels": [
+      "licensing"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Record tools and applicable usage terms."
+  },
+  {
+    "id": "STRATA-01-028",
+    "title": "Review third-party redistribution requirements",
+    "milestone": 1,
+    "status": "Backlog",
+    "labels": [
+      "licensing"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Review GSAP, fonts and native dependency notices for distribution."
+  },
+  {
+    "id": "STRATA-01-029",
+    "title": "Harden branch protection and required checks",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "security",
+      "ci/cd"
+    ],
+    "priority": "P0",
+    "commits": [
+      "de61910d70ce0e0b6c8433e2560d69f39fa332eb"
+    ],
+    "acceptance": "Both protected branches enforce required status checks and pull request integration without bypass permissions."
+  },
+  {
+    "id": "STRATA-01-030",
+    "title": "Validate controlled dependency upgrades",
+    "milestone": 1,
+    "status": "Done",
+    "labels": [
+      "dependencies",
+      "testing"
+    ],
+    "priority": "P1",
+    "commits": [
+      "4a4b183051fb646238dcef165c04a60e2d85c86e",
+      "7486ae2b3942aaca7eec5f5b7d7113bea260c04b",
+      "af20c4bbfcc82b302b28d103825a1e94ad0d2b24",
+      "8d69abe43d5d68bbb2dfd2e4d3ffc1e787c13d27",
+      "fb1c6ffe6f1518f8bf90123c365ff258fe0e42e4",
+      "adbb86c2d91417fc0658dc81e11197be3bd1fcd7"
+    ],
+    "acceptance": "Dependency upgrades pass applicable automated quality, security, build and end-to-end checks before integration."
+  },
+  {
+    "id": "STRATA-02-001",
+    "title": "Establish lint and TypeScript validation",
+    "milestone": 2,
+    "status": "Done",
+    "labels": [
+      "testing"
+    ],
+    "priority": "P1",
+    "commits": [
+      "f71be37"
+    ],
+    "acceptance": "Lint and typecheck scripts exist and CI passes."
+  },
+  {
+    "id": "STRATA-02-002",
+    "title": "Establish unit and end-to-end testing",
+    "milestone": 2,
+    "status": "Done",
+    "labels": [
+      "testing"
+    ],
+    "priority": "P1",
+    "commits": [
+      "f71be37"
+    ],
+    "acceptance": "Test infrastructure exists and PR #10 checks pass."
+  },
+  {
+    "id": "STRATA-02-003",
+    "title": "Add labyrinth and anatomy regression tests",
+    "milestone": 2,
+    "status": "Done",
+    "labels": [
+      "testing"
+    ],
+    "priority": "P1",
+    "commits": [
+      "a955415",
+      "07501c7"
+    ],
+    "acceptance": "Relevant test files are committed."
+  },
+  {
+    "id": "STRATA-02-004",
+    "title": "Investigate duplicate page metadata",
+    "milestone": 2,
+    "status": "Ready",
+    "labels": [
+      "bug"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Verify exactly one description meta tag per editorial page."
+  },
+  {
+    "id": "STRATA-02-005",
+    "title": "Confirm mobile navigation regression resolution",
+    "milestone": 2,
+    "status": "Done",
+    "labels": [
+      "testing"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Repeat mobile navigation tests against a clean production build."
+  },
+  {
+    "id": "STRATA-02-006",
+    "title": "Configure Prettier CI checks",
+    "milestone": 2,
+    "status": "Backlog",
+    "labels": [
+      "testing"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Formatting checks run without modifying files."
+  },
+  {
+    "id": "STRATA-02-007",
+    "title": "Configure code coverage and reporting",
+    "milestone": 2,
+    "status": "Backlog",
+    "labels": [
+      "testing"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Coverage report is generated and published with documented thresholds."
+  },
+  {
+    "id": "STRATA-02-008",
+    "title": "Automate license inventory validation",
+    "milestone": 2,
+    "status": "Backlog",
+    "labels": [
+      "licensing"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Dependency changes trigger a reproducible license review."
+  },
+  {
+    "id": "STRATA-02-009",
+    "title": "Implement visual regression testing",
+    "milestone": 2,
+    "status": "Backlog",
+    "labels": [
+      "testing"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Stable scene baselines and regression checks are documented."
+  },
+  {
+    "id": "STRATA-02-010",
+    "title": "Resolve viewport synchronization in E2E tests",
+    "milestone": 2,
+    "status": "Done",
+    "labels": [
+      "testing",
+      "bug"
+    ],
+    "priority": "P1",
+    "commits": [
+      "c4a4c1742834bdd03c901c1f91ccb27c0d4a71fa"
+    ],
+    "acceptance": "Viewport resizing is synchronized before scene navigation, and repeated regression tests and the full E2E suite pass."
+  },
+  {
+    "id": "STRATA-03-001",
+    "title": "Implement rendering architecture and scene orchestration",
+    "milestone": 3,
+    "status": "Done",
+    "labels": [
+      "rendering"
+    ],
+    "priority": "P2",
+    "commits": [
+      "f71be37"
+    ],
+    "acceptance": "Initial rendering engine and scene architecture are committed."
+  },
+  {
+    "id": "STRATA-03-002",
+    "title": "Implement custom shader and transition infrastructure",
+    "milestone": 3,
+    "status": "Done",
+    "labels": [
+      "shaders"
+    ],
+    "priority": "P2",
+    "commits": [
+      "f71be37"
+    ],
+    "acceptance": "Shader and transition implementation is committed."
+  },
+  {
+    "id": "STRATA-03-003",
+    "title": "Implement urban rendering and materials",
+    "milestone": 3,
+    "status": "Done",
+    "labels": [
+      "rendering"
+    ],
+    "priority": "P2",
+    "commits": [
+      "f801fbf",
+      "a30f5ad",
+      "b3d5c1c"
+    ],
+    "acceptance": "City rendering iterations are committed."
+  },
+  {
+    "id": "STRATA-03-004",
+    "title": "Implement skull geometry pipeline",
+    "milestone": 3,
+    "status": "Done",
+    "labels": [
+      "rendering"
+    ],
+    "priority": "P2",
+    "commits": [
+      "07501c7"
+    ],
+    "acceptance": "Skull generation and related assets are committed."
+  },
+  {
+    "id": "STRATA-03-005",
+    "title": "Validate GPU resource disposal",
+    "milestone": 3,
+    "status": "Ready",
+    "labels": [
+      "memory"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Repeat scene traversal and record GPU resource counts."
+  },
+  {
+    "id": "STRATA-03-006",
+    "title": "Configure Lighthouse CI",
+    "milestone": 3,
+    "status": "Backlog",
+    "labels": [
+      "performance"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Automated audits produce reproducible reports."
+  },
+  {
+    "id": "STRATA-03-007",
+    "title": "Establish performance budgets",
+    "milestone": 3,
+    "status": "Backlog",
+    "labels": [
+      "performance"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Document measurable loading and runtime targets."
+  },
+  {
+    "id": "STRATA-03-008",
+    "title": "Configure bundle analysis",
+    "milestone": 3,
+    "status": "Backlog",
+    "labels": [
+      "performance"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Identify major client bundle contributors."
+  },
+  {
+    "id": "STRATA-03-009",
+    "title": "Benchmark desktop and mobile rendering",
+    "milestone": 3,
+    "status": "Backlog",
+    "labels": [
+      "performance"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Record FPS and frame time on representative devices."
+  },
+  {
+    "id": "STRATA-03-010",
+    "title": "Validate long-session memory stability",
+    "milestone": 3,
+    "status": "Backlog",
+    "labels": [
+      "memory"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Record memory and resource behavior during extended sessions."
+  },
+  {
+    "id": "STRATA-03-011",
+    "title": "Measure Core Web Vitals",
+    "milestone": 3,
+    "status": "Backlog",
+    "labels": [
+      "performance"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Record LCP, CLS and INP with methodology."
+  },
+  {
+    "id": "STRATA-04-001",
+    "title": "Implement interface preferences and volume controls",
+    "milestone": 4,
+    "status": "Done",
+    "labels": [
+      "ui"
+    ],
+    "priority": "P2",
+    "commits": [
+      "cd0adcd"
+    ],
+    "acceptance": "Menu and volume controls are committed."
+  },
+  {
+    "id": "STRATA-04-002",
+    "title": "Validate keyboard navigation and focus",
+    "milestone": 4,
+    "status": "Ready",
+    "labels": [
+      "accessibility"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "All essential controls are keyboard accessible with visible focus."
+  },
+  {
+    "id": "STRATA-04-003",
+    "title": "Validate reduced motion and static fallback",
+    "milestone": 4,
+    "status": "Done",
+    "labels": [
+      "accessibility"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Reduced motion and WebGL fallback are verified."
+  },
+  {
+    "id": "STRATA-04-004",
+    "title": "Validate camera consent and stream cleanup",
+    "milestone": 4,
+    "status": "Done",
+    "labels": [
+      "privacy"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Permission and stream termination tests pass."
+  },
+  {
+    "id": "STRATA-04-005",
+    "title": "Validate touch navigation",
+    "milestone": 4,
+    "status": "Ready",
+    "labels": [
+      "mobile"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Touch controls work across representative mobile viewports."
+  },
+  {
+    "id": "STRATA-04-006",
+    "title": "Conduct manual WCAG evaluation",
+    "milestone": 4,
+    "status": "Backlog",
+    "labels": [
+      "accessibility"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Document findings and remediation tasks."
+  },
+  {
+    "id": "STRATA-04-007",
+    "title": "Conduct screen reader testing",
+    "milestone": 4,
+    "status": "Backlog",
+    "labels": [
+      "accessibility"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Record navigation and control announcements."
+  },
+  {
+    "id": "STRATA-04-008",
+    "title": "Validate color contrast across themes",
+    "milestone": 4,
+    "status": "Backlog",
+    "labels": [
+      "accessibility"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Measure contrast for essential interface elements."
+  },
+  {
+    "id": "STRATA-04-009",
+    "title": "Validate English and Spanish localization",
+    "milestone": 4,
+    "status": "Backlog",
+    "labels": [
+      "i18n"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Review translations and language switching."
+  },
+  {
+    "id": "STRATA-05-001",
+    "title": "Implement initial immersive scenes",
+    "milestone": 5,
+    "status": "Done",
+    "labels": [
+      "rendering"
+    ],
+    "priority": "P2",
+    "commits": [
+      "f71be37"
+    ],
+    "acceptance": "Initial scene implementation is committed."
+  },
+  {
+    "id": "STRATA-05-002",
+    "title": "Iterate Human Element portrait rendering",
+    "milestone": 5,
+    "status": "Done",
+    "labels": [
+      "rendering"
+    ],
+    "priority": "P2",
+    "commits": [
+      "109967d",
+      "8001327"
+    ],
+    "acceptance": "Portrait iterations and 2.5D strategy are committed."
+  },
+  {
+    "id": "STRATA-05-003",
+    "title": "Implement audio volume interface",
+    "milestone": 5,
+    "status": "Done",
+    "labels": [
+      "audio"
+    ],
+    "priority": "P2",
+    "commits": [
+      "cd0adcd"
+    ],
+    "acceptance": "Volume controls are committed."
+  },
+  {
+    "id": "STRATA-05-004",
+    "title": "Implement cinematic city introduction",
+    "milestone": 5,
+    "status": "Done",
+    "labels": [
+      "animation"
+    ],
+    "priority": "P2",
+    "commits": [
+      "f801fbf"
+    ],
+    "acceptance": "City introduction is committed."
+  },
+  {
+    "id": "STRATA-05-005",
+    "title": "Refine procedural city environment",
+    "milestone": 5,
+    "status": "Done",
+    "labels": [
+      "rendering"
+    ],
+    "priority": "P2",
+    "commits": [
+      "a30f5ad",
+      "b3d5c1c"
+    ],
+    "acceptance": "City refinement commits are present."
+  },
+  {
+    "id": "STRATA-05-006",
+    "title": "Implement labyrinth environment",
+    "milestone": 5,
+    "status": "Done",
+    "labels": [
+      "rendering"
+    ],
+    "priority": "P2",
+    "commits": [
+      "a955415"
+    ],
+    "acceptance": "Labyrinth scene is committed."
+  },
+  {
+    "id": "STRATA-05-007",
+    "title": "Implement labyrinth scene transitions",
+    "milestone": 5,
+    "status": "Done",
+    "labels": [
+      "animation"
+    ],
+    "priority": "P2",
+    "commits": [
+      "678c5f3"
+    ],
+    "acceptance": "Transitions to adjacent scenes are committed."
+  },
+  {
+    "id": "STRATA-05-008",
+    "title": "Refine immersive interface",
+    "milestone": 5,
+    "status": "Done",
+    "labels": [
+      "ui"
+    ],
+    "priority": "P2",
+    "commits": [
+      "f2f9829"
+    ],
+    "acceptance": "Interface iteration is committed."
+  },
+  {
+    "id": "STRATA-05-009",
+    "title": "Refine labyrinth and anatomical experience",
+    "milestone": 5,
+    "status": "Done",
+    "labels": [
+      "rendering"
+    ],
+    "priority": "P2",
+    "commits": [
+      "07501c7"
+    ],
+    "acceptance": "Labyrinth iteration is committed."
+  },
+  {
+    "id": "STRATA-05-010",
+    "title": "Implement labyrinth movement fix",
+    "milestone": 5,
+    "status": "Done",
+    "labels": [
+      "bug"
+    ],
+    "priority": "P1",
+    "commits": [
+      "bf2309c"
+    ],
+    "acceptance": "Movement fix is merged; further regression validation is tracked separately."
+  },
+  {
+    "id": "STRATA-05-011",
+    "title": "Review labyrinth creative direction",
+    "milestone": 5,
+    "status": "Backlog",
+    "labels": [
+      "ux"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Decide whether to retain, replace or remove the labyrinth."
+  },
+  {
+    "id": "STRATA-05-012",
+    "title": "Refine portfolio project content",
+    "milestone": 5,
+    "status": "Backlog",
+    "labels": [
+      "enhancement"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Replace placeholder content with approved portfolio material."
+  },
+  {
+    "id": "STRATA-05-013",
+    "title": "Review scene visual consistency",
+    "milestone": 5,
+    "status": "Backlog",
+    "labels": [
+      "ux"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Review visual direction and transitions across scenes."
+  },
+  {
+    "id": "STRATA-05-014",
+    "title": "Validate Lenis scrolling and scene transitions",
+    "milestone": 5,
+    "status": "Ready",
+    "labels": [
+      "testing"
+    ],
+    "priority": "P1",
+    "commits": [
+      "fb1c6ffe6f1518f8bf90123c365ff258fe0e42e4"
+    ],
+    "acceptance": "Manually verify scrolling, scene transitions, touch navigation, resizing and reduced-motion behavior after the Lenis upgrade."
+  },
+  {
+    "id": "STRATA-06-001",
+    "title": "Validate production build and preview checks",
+    "milestone": 6,
+    "status": "Done",
+    "labels": [
+      "ci/cd"
+    ],
+    "priority": "P1",
+    "commits": [
+      "77d2b50"
+    ],
+    "acceptance": "Production build and Vercel preview checks pass on PR #10."
+  },
+  {
+    "id": "STRATA-06-002",
+    "title": "Review duplicate Vercel projects",
+    "milestone": 6,
+    "status": "Done",
+    "labels": [
+      "ci/cd"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Identify intended deployment and document both configurations."
+  },
+  {
+    "id": "STRATA-06-003",
+    "title": "Validate production deployment",
+    "milestone": 6,
+    "status": "Done",
+    "labels": [
+      "ci/cd"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Verify intended production URL and deployment behavior."
+  },
+  {
+    "id": "STRATA-06-004",
+    "title": "Review production environment configuration",
+    "milestone": 6,
+    "status": "Done",
+    "labels": [
+      "security"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Verify required configuration without exposing secrets."
+  },
+  {
+    "id": "STRATA-06-005",
+    "title": "Configure release automation",
+    "milestone": 6,
+    "status": "Backlog",
+    "labels": [
+      "ci/cd"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Release workflow generates reviewed release proposals."
+  },
+  {
+    "id": "STRATA-06-006",
+    "title": "Establish semantic versioning workflow",
+    "milestone": 6,
+    "status": "Backlog",
+    "labels": [
+      "documentation"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Document versioning and release conventions."
+  },
+  {
+    "id": "STRATA-06-007",
+    "title": "Restore compatible production dependencies",
+    "milestone": 6,
+    "status": "Done",
+    "labels": [
+      "dependencies",
+      "bug",
+      "deployment"
+    ],
+    "priority": "P0",
+    "commits": [
+      "c4a4c1742834bdd03c901c1f91ccb27c0d4a71fa"
+    ],
+    "acceptance": "Restore a compatible dependency tree, complete npm ci without forced peer dependency resolution, pass automated checks and recover production deployment."
+  },
+  {
+    "id": "STRATA-06-008",
+    "title": "Standardize Node.js 24 across environments",
+    "milestone": 6,
+    "status": "Done",
+    "labels": [
+      "ci/cd",
+      "deployment"
+    ],
+    "priority": "P1",
+    "commits": [
+      "2d3789be29a42c4083d983b276ebf32baabf1bb9",
+      "6b826d28981d21e76c1887d2e1a9917e6035fe87"
+    ],
+    "acceptance": "Align the supported Node.js runtime across package configuration, continuous integration and Vercel production."
+  },
+  {
+    "id": "STRATA-07-001",
+    "title": "Add README and CI badges",
+    "milestone": 7,
+    "status": "Done",
+    "labels": [
+      "documentation"
+    ],
+    "priority": "P2",
+    "commits": [
+      "07018b7",
+      "d737377"
+    ],
+    "acceptance": "README and badge commits are present."
+  },
+  {
+    "id": "STRATA-07-002",
+    "title": "Integrate final English README",
+    "milestone": 7,
+    "status": "Done",
+    "labels": [
+      "documentation"
+    ],
+    "priority": "P2",
+    "commits": [
+      "19a8f7758bfaf2a57a337528d84a6a2ed00d7585",
+      "42659a1404fb218997496190840d35a92bd7d096",
+      "ef2f2f5efb0db9c30a74c9714362f838f3440679"
+    ],
+    "acceptance": "Review and merge final English documentation."
+  },
+  {
+    "id": "STRATA-07-003",
+    "title": "Verify dynamic README badges",
+    "milestone": 7,
+    "status": "Backlog",
+    "labels": [
+      "documentation"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Every badge resolves to an existing and relevant resource."
+  },
+  {
+    "id": "STRATA-07-004",
+    "title": "Review repository topics and social preview",
+    "milestone": 7,
+    "status": "Backlog",
+    "labels": [
+      "documentation"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Publish accurate topics and preview artwork."
+  },
+  {
+    "id": "STRATA-07-005",
+    "title": "Create architecture diagrams",
+    "milestone": 7,
+    "status": "Backlog",
+    "labels": [
+      "documentation"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Document rendering and application architecture."
+  },
+  {
+    "id": "STRATA-07-006",
+    "title": "Document project management toolkit",
+    "milestone": 7,
+    "status": "In progress",
+    "labels": [
+      "documentation"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Document import, recovery and ongoing tracking."
+  },
+  {
+    "id": "STRATA-08-001",
+    "title": "Complete final regression testing",
+    "milestone": 8,
+    "status": "Backlog",
+    "labels": [
+      "testing"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "All release-blocking regression tests pass."
+  },
+  {
+    "id": "STRATA-08-002",
+    "title": "Complete cross-browser validation",
+    "milestone": 8,
+    "status": "Backlog",
+    "labels": [
+      "testing"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Supported browsers are tested and limitations documented."
+  },
+  {
+    "id": "STRATA-08-003",
+    "title": "Complete production performance review",
+    "milestone": 8,
+    "status": "Backlog",
+    "labels": [
+      "performance"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Release performance targets are measured."
+  },
+  {
+    "id": "STRATA-08-004",
+    "title": "Complete accessibility review",
+    "milestone": 8,
+    "status": "Backlog",
+    "labels": [
+      "accessibility"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Release-blocking accessibility findings are resolved."
+  },
+  {
+    "id": "STRATA-08-005",
+    "title": "Complete security review",
+    "milestone": 8,
+    "status": "Backlog",
+    "labels": [
+      "security"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Security findings are reviewed and release blockers resolved."
+  },
+  {
+    "id": "STRATA-08-006",
+    "title": "Complete licensing review",
+    "milestone": 8,
+    "status": "Backlog",
+    "labels": [
+      "licensing"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Distribution obligations and asset terms are reviewed."
+  },
+  {
+    "id": "STRATA-08-007",
+    "title": "Prepare release notes",
+    "milestone": 8,
+    "status": "Backlog",
+    "labels": [
+      "documentation"
+    ],
+    "priority": "P2",
+    "commits": [],
+    "acceptance": "Release notes reflect actual changes."
+  },
+  {
+    "id": "STRATA-08-008",
+    "title": "Publish first stable release",
+    "milestone": 8,
+    "status": "Backlog",
+    "labels": [
+      "ci/cd"
+    ],
+    "priority": "P1",
+    "commits": [],
+    "acceptance": "Publish v1.0.0 only after release criteria are met."
+  }
+]
