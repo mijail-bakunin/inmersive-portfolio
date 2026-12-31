@@ -1,0 +1,38 @@
+# Strata — Code Ownership
+#
+# The last matching pattern takes precedence.
+
+# Default ownership
+* @mijail-bakunin
+
+# GitHub configuration and automation
+/.github/ @mijail-bakunin
+
+# Application source code
+/src/ @mijail-bakunin
+
+# Rendering and artistic resources
+/public/ @mijail-bakunin
+
+# Automated tests
+/tests/ @mijail-bakunin
+
+# Build and utility scripts
+/scripts/ @mijail-bakunin
+
+# Technical documentation
+/docs/ @mijail-bakunin
+
+# Dependency management
+/package.json @mijail-bakunin
+/package-lock.json @mijail-bakunin
+
+# Security and licensing
+/SECURITY.md @mijail-bakunin
+/LICENSE @mijail-bakunin
+/ASSET_LICENSE.md @mijail-bakunin
+/AI_DISCLOSURE.md @mijail-bakunin
+/THIRD_PARTY_NOTICES.md @mijail-bakunin
+
+# Ownership configuration
+/.github/CODEOWNERS @mijail-bakunin

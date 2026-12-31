@@ -1,0 +1,125 @@
+name: Performance Issue
+description: Report rendering, memory, loading, or runtime performance problems.
+title: '[Performance]: '
+labels:
+  - performance
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Performance problem
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Performance category
+      multiple: true
+      options:
+        - Low frame rate
+        - Frame timing instability
+        - GPU memory consumption
+        - JavaScript memory consumption
+        - CPU utilization
+        - GPU utilization
+        - Slow initial loading
+        - Slow scene transitions
+        - Shader compilation
+        - Texture loading
+        - Geometry complexity
+        - WebGL context loss
+        - Mobile overheating
+        - Battery consumption
+        - Bundle size
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: scene
+    attributes:
+      label: Affected scene or component
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+
+  - type: input
+    id: cpu
+    attributes:
+      label: CPU
+
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU
+
+  - type: input
+    id: ram
+    attributes:
+      label: RAM
+
+  - type: input
+    id: device
+    attributes:
+      label: Device, operating system and browser
+
+  - type: input
+    id: resolution
+    attributes:
+      label: Screen resolution and device pixel ratio
+
+  - type: dropdown
+    id: quality
+    attributes:
+      label: Rendering quality
+      options:
+        - Automatic
+        - Low
+        - Medium
+        - High
+        - Unknown
+        - Not applicable
+
+  - type: input
+    id: fps
+    attributes:
+      label: Observed FPS
+      placeholder: Average, minimum, maximum
+
+  - type: input
+    id: frame-time
+    attributes:
+      label: Frame time
+      placeholder: Measured in milliseconds
+
+  - type: input
+    id: memory
+    attributes:
+      label: Observed memory consumption
+
+  - type: textarea
+    id: metrics
+    attributes:
+      label: Additional performance measurements
+      description: Include measurement tools and test conditions.
+
+  - type: textarea
+    id: profiling
+    attributes:
+      label: Profiling evidence
+      description: Include DevTools recordings, screenshots or profiler results.
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected performance
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional information

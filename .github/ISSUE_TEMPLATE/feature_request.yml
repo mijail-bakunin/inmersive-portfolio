@@ -1,0 +1,89 @@
+name: Feature Request
+description: Propose a technical, functional, or creative improvement.
+title: '[Feature]: '
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature summary
+      description: Describe the proposed improvement.
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: Explain why this improvement would be useful.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - New immersive scene
+        - Creative direction
+        - Rendering and shaders
+        - Animation
+        - Interaction
+        - User interface
+        - Navigation
+        - Audio
+        - Accessibility
+        - Performance
+        - Architecture
+        - Developer experience
+        - Testing
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe how the feature could work.
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+
+  - type: textarea
+    id: visual
+    attributes:
+      label: Visual references
+      description: Include sketches, references, or mockups if relevant.
+
+  - type: textarea
+    id: implications
+    attributes:
+      label: Technical implications
+      description: Consider rendering, architecture, dependencies and performance.
+
+  - type: textarea
+    id: accessibility
+    attributes:
+      label: Accessibility implications
+
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Suggested acceptance criteria
+      placeholder: |
+        - The feature should...
+        - The interaction should...
+        - The implementation should...
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Confirmation
+      options:
+        - label: I searched for similar feature requests.
+          required: true

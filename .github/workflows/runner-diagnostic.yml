@@ -1,0 +1,35 @@
+
+name: Runner Diagnostic
+
+on:
+  push:
+    branches:
+      - chore/ci-cd-infrastructure
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostic:
+    name: Test ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - ubuntu-24.04
+          - windows-latest
+
+    steps:
+      - name: Check runner
+        run: echo "Runner successfully assigned"
+
+      - name: Check Node.js
+        run: node --version
+
+      - name: Check npm
+        run: npm --version
