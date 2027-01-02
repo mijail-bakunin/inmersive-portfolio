@@ -13,6 +13,18 @@ https://semver.org/
 
 ## [Unreleased]
 
+### Performance Engineering
+
+- Introduced Lighthouse CI 0.18.0 for synthetic performance auditing.
+- Established desktop and mobile baselines across six application routes.
+- Added route-specific performance regression budgets in warning mode.
+- Added a dedicated Performance Audit GitHub Actions workflow.
+- Added downloadable Lighthouse reports with 14-day artifact retention.
+- Documented performance methodology, limitations and quality objectives.
+- Recorded production observability data reception.
+- Updated dependency license inventories and third-party notices.
+
+
 ### Added
 
 - Production-only Vercel Web Analytics integration.

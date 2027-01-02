@@ -502,6 +502,77 @@ Strata™ is in active development. This README describes the experience documen
 
 ## Engineering Tooling
 
+### Performance Engineering
+
+[![Lighthouse CI](https://img.shields.io/badge/Lighthouse_CI-0.18.0-F44B21?logo=lighthouse&logoColor=white)](https://github.com/GoogleChrome/lighthouse-ci)
+[![Performance Audit](https://github.com/mijail-bakunin/inmersive-portfolio/actions/workflows/performance.yml/badge.svg)](https://github.com/mijail-bakunin/inmersive-portfolio/actions/workflows/performance.yml)
+
+The project uses Lighthouse CI to monitor synthetic performance
+and identify regressions across desktop and mobile profiles.
+
+| Capability | Implementation |
+| --- | --- |
+| Performance auditing | Lighthouse CI 0.18.0 |
+| Audit engine | Lighthouse 13.9.0 |
+| Browser profiles | Desktop and mobile |
+| Audited routes | 6 |
+| Runs per route and profile | 3 |
+| Initial baseline reports | 36 |
+| Regression budgets | Route-specific, warning mode |
+| CI integration | Performance Audit workflow |
+| Report retention | 14 days |
+
+#### Initial Performance Baseline
+
+| Route | Desktop | Mobile |
+| --- | ---: | ---: |
+| / | 64 | 62 |
+| /about | 100 | 85 |
+| /articles | 100 | 91 |
+| /contact | 90 | 89 |
+| /credits | 100 | 83 |
+| /tools | 100 | 93 |
+
+All route and profile medians achieved scores of 100 in
+Accessibility, Best Practices and SEO during the initial
+local baseline.
+
+The immersive home page requires further rendering and
+main-thread performance optimization.
+
+These results represent controlled synthetic measurements,
+not real-user production performance.
+
+#### Local Performance Audits
+
+Build the production application before running the audits:
+
+```bash
+npm run build
+```
+
+Run desktop or mobile audits independently:
+
+```bash
+npm run lighthouse:desktop
+npm run lighthouse:mobile
+```
+
+Both profiles can also be executed with:
+
+```bash
+npm run lighthouse
+```
+
+Reports are generated locally in:
+
+- `reports/lighthouse/desktop/`
+- `reports/lighthouse/mobile/`
+
+For methodology, budgets and known limitations, see
+[Performance Engineering](docs/operations/PERFORMANCE.md).
+
+
 | Command | Purpose |
 | --- | --- |
 | `npm run format` | Apply Prettier formatting. |

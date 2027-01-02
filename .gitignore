@@ -15,3 +15,7 @@ repomix-output.xml
 
 # Generated repository snapshots
 repomix-output.xml
+
+# Lighthouse CI
+/.lighthouseci/
+/reports/lighthouse/
