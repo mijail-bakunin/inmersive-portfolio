@@ -17,8 +17,8 @@ The observability strategy prioritizes:
 
 | Service | Purpose | Status |
 | --- | --- | --- |
-| Vercel Web Analytics | Audience and navigation metrics | Integrated; production verification pending |
-| Vercel Speed Insights | Real-user web performance metrics | Integrated; production verification pending |
+| Vercel Web Analytics | Audience and navigation metrics | Production data reception verified |
+| Vercel Speed Insights | Real-user web performance metrics | Production data reception verified |
 | UptimeRobot | External HTTPS availability monitoring | Operational |
 | Sentry | Application error monitoring | Deferred |
 
@@ -129,3 +129,32 @@ Keep SDK versions pinned and subject to the existing dependency
 review, security audit and continuous integration workflows.
 
 Do not bypass security controls to introduce monitoring tools.
+
+
+## Production Verification Record
+
+Production data reception was confirmed on January 1, 2027,
+for Vercel Web Analytics and Vercel Speed Insights.
+
+The initial sample size is insufficient to establish
+representative production performance conclusions.
+
+The following checks remain pending:
+
+- Preview telemetry exclusion verification.
+- Representative mobile field measurements.
+- UptimeRobot incident notification delivery.
+- Hosted service commercial-use eligibility review.
+
+## Synthetic Performance Monitoring
+
+Lighthouse CI complements real-user observability through
+controlled desktop and mobile performance audits.
+
+Synthetic measurements and field telemetry must be
+interpreted independently.
+
+Performance budgets, baseline measurements and local
+execution instructions are documented in:
+
+[Performance Engineering](PERFORMANCE.md)
