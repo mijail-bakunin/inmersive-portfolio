@@ -151,3 +151,23 @@ the terms governing their associated hosted services.
 
 The dependency inventory includes direct, transitive and
 platform-specific optional packages recorded in package-lock.json.
+
+## Performance Engineering Dependencies
+
+| Package | Version | License |
+| --- | --- | --- |
+| @lhci/cli | 0.18.0 | Apache-2.0 |
+| @lhci/utils | 0.18.0 | Apache-2.0 |
+| lighthouse | 13.9.0 | Apache-2.0 |
+
+These packages support synthetic performance auditing and
+regression detection during development and continuous integration.
+
+Original distributed license texts:
+
+- [Lighthouse CI CLI](docs/licenses/notices/lhci-cli-0.18.0-LICENSE.txt)
+- [Lighthouse CI Utilities](docs/licenses/notices/lhci-utils-0.18.0-LICENSE.txt)
+- [Lighthouse](docs/licenses/notices/lighthouse-13.9.0-LICENSE.txt)
+
+Lighthouse CI is installed as a development dependency.
+No Lighthouse SDK is introduced into the application runtime.
